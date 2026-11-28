@@ -6,7 +6,7 @@ import * as THREE from "three";
  * con el plano lejano a 260 m y volvería el cielo negro). La niebla no la tiñe.
  * En carrera hay que recentrarla en la cámara: la pista es más grande que el radio.
  */
-export function createGradientSky(zenith: number, horizon: number, radius = 230, glow?: number): THREE.Mesh {
+export function createGradientSky(zenith: number, horizon: number, radius = 230, glow?: number, deep?: { rise: number; mid: number; midMix: number }): THREE.Mesh {
   // Con toque de color en el horizonte hace falta más resolución vertical para que el degradado no se vea a franjas.
   const geo = glow === undefined ? new THREE.SphereGeometry(radius, 16, 8) : new THREE.SphereGeometry(radius, 24, 20);
   const pos = geo.attributes.position!;
@@ -14,11 +14,15 @@ export function createGradientSky(zenith: number, horizon: number, radius = 230,
   const top = new THREE.Color(zenith);
   const hor = new THREE.Color(horizon);
   const tint = new THREE.Color(glow ?? horizon);
+  const mid = new THREE.Color(deep?.mid ?? horizon);
   const c = new THREE.Color();
   for (let i = 0; i < pos.count; i++) {
     const y = pos.getY(i) / radius;
-    const t = THREE.MathUtils.smoothstep(y, -0.05, 0.72);
+    // `deep` (Ánimas): en vertical la cámara solo ve unos 30° sobre el horizonte, así que el cenit tiene que llegar antes
+    // (`rise`) y pasar por un tono medio más saturado (Ánima prof.) para que no quede un gris lavanda.
+    const t = THREE.MathUtils.smoothstep(y, -0.05, deep?.rise ?? 0.72);
     c.copy(hor).lerp(top, t);
+    if (deep) c.lerp(mid, deep.midMix * Math.sin(Math.PI * t));
     // Franja del toque (#9B6BFF) justo sobre el horizonte, suave.
     if (glow !== undefined) c.lerp(tint, 0.38 * Math.exp(-Math.pow((y - 0.07) / 0.09, 2)));
     colors[i * 3] = c.r;
