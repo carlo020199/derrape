@@ -5,12 +5,13 @@ ESTADO: COMPLETO
 - Capturas «antes» y «después» 390×844 de Pilotos y coche (Lía+Hueso, Calavera+Medianoche) y de cada kart en carrera en la Laguna, con `npm run capturas`.
 - Lista de Hydrogen real (`gemini-4-hydrogen`, 1 llamada; sin Plan B): 10 diferencias en `docs/release-v1/HYDROGEN_PILOTOS_29.md`. La CLI no lee fuera del repo ni acepta @rutas con -p fuera del texto del prompt: se pasaron copias de las referencias/capturas dentro del repo.
 - 3 cambios viables, un commit cada uno (solo esos 2 pilotos y 2 karts):
-  1. Medianoche: ribete de hombro en Niebla (dif. 2). Poco contraste en carrera.
+  1. Medianoche: ribete de hombro, Niebla y después Hueso sombra (dif. 2): Hydrogen lo vio de bajo contraste.
   2. Calavera Chispas: pupilas Ánima mayores con núcleo Espectro (dif. 6).
-  3. Hueso y Medianoche: tapa circular plana Llama en el volante en vez del cubo (dif. 10).
+  3. (Revertido) tapa plana Llama en el volante: contradice DALI («cubo en Ánima»). Cubo restaurado.
   Dif. 1, 3, 4, 5 justificadas/pendientes en el documento de Hydrogen.
 - Un ajuste: el primer ribete (caja redondeada) llevó Lía+Medianoche a 10 110 triángulos (>10 000); se cambió a caja simple y quedó en 9 910.
-- 1 verificación con Hydrogen tras los cambios: aprobado con matices (pupilas y volante se notan; el ribete casi no).
+- 1 verificación con Hydrogen (antes de revertir el volante y cambiar el ribete): pupilas y volante se notaban, el ribete no. La corrección posterior no se volvió a verificar con Hydrogen.
+- Leídos DALI_direccion_arte.md y comprobadas con \`cmp\` las copias de referencias: idénticas a /workspace/derrape-look-ejemplos/.
 
 ## Archivos producidos (rutas absolutas)
 - /workspace/derrape-release/NOCHE_T2_HECHO.md
@@ -20,7 +21,7 @@ ESTADO: COMPLETO
 
 ## Cifras
 - `npm test` 292/292; bot «piloto automático» OK; `npm run lint` 0; `npm run build` 0.
-- Piloto+coche de cerca: Lía+Medianoche 9 910 (antes 9 866); Calavera+Medianoche 8 384 (antes 8 300); Hueso +20 (4 020). Subida ≈ +0,4 % máx. (límite 5 %, tope 10 000).
+- Piloto+coche de cerca: Lía+Medianoche 9 910 (antes 9 866); Calavera+Medianoche 8 384 (antes 8 300); Hueso sin cambios. Subida ≈ +0,4 % máx. (límite 5 %, tope 10 000).
 - `npm run medir` Laguna: 59 llamadas · 78 407 triángulos, idéntico al de main.
 - `renderer.info` en capturas (antes → después): Lía d-laguna 74 · 104 406 → 104 402; Calavera d-laguna 71 · 102 484 → 102 616 (+0,13 %). Llamadas sin cambio.
 
@@ -36,6 +37,6 @@ ESTADO: COMPLETO
 - Ninguno. Un 503 de Hydrogen fue reintentado por la propia CLI y resolvió.
 
 ## Decisiones para Carlo
-- ¿Subir el ribete de Medianoche a Hueso sombra #C8B597 para que se lea en carrera?
+- DALI y Hydrogen discrepan (volante, dientes cuadrados): se siguió DALI.
 - ¿Abordar el contorno por piezas (dif. 1) aunque suba llamadas?
 - El núcleo Espectro de las pupilas de Calavera se acerca al cian de Lía: ¿lo prefieres Llama?

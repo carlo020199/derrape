@@ -61,15 +61,15 @@ Lista priorizada de diferencias (de mayor a menor impacto en lectura móvil y fi
 | # | Estado | Detalle |
 |---|--------|---------|
 | 1 | Justificada, no hecha | El contorno es un casco invertido sobre la malla fusionada de cuerpo/cabeza: no se puede excluir ojos/dientes sin partir las mallas (más llamadas y más triángulos de contorno). Pendiente de rediseño. |
-| 2 | **Hecha (parcial)** | Medianoche: ribete de hombro en Niebla `#5B4E7A` (commit 1). El aclarado de neumáticos se descarta: en las capturas las ruedas oscuras ya contrastan con el asfalto `#3A3352`; aclararlas lo reduciría. |
+| 2 | **Hecha (parcial)** | Medianoche: ribete de hombro, primero Niebla `#5B4E7A` y luego Hueso sombra `#C8B597` (más legible en carrera). El aclarado de neumáticos se descarta: en las capturas las ruedas oscuras ya contrastan con el asfalto `#3A3352`; aclararlas lo reduciría. |
 | 3 | Justificada, ya cubierto | Las ruedas de Hueso y Medianoche ya son toroides 6×14 con aro de flanco y llanta (`kartSkins.ts`), no octógonos; el 3×6 solo es el modelo barato (lejos). |
 | 4 | Pendiente | Rediseño de chasis: fuera del alcance de un cambio pequeño y del presupuesto de triángulos. |
 | 5 | Pendiente | Bajar piloto/asiento exige iterar contra el cockpit; riesgo de solapes. |
 | 6 | **Hecha (parte pupilas)** | Calavera Chispas: pupila Ánima más grande con núcleo Espectro (commit 2). Calidez del hueso no tocada. |
 | 7–9 | Pendiente | Pelo en mechones, colores de traje, escapes: cambios mayores. |
-| 10 | **Hecha (parte volante)** | Cubo Ánima del volante → tapa circular plana Llama (commit 3). No existe «llave inglesa» en el modelo actual (la lista la supone). |
+| 10 | **Descartada (revertida)** | Se probó una tapa plana Llama en el volante, pero DALI_direccion_arte.md (kart «Hueso») pide «volante en Noche con un cubo en Ánima». Se revirtió. No existe «llave inglesa» en el modelo (la lista la supone). |
 
-Como las dif. 1, 3, 4 y 5 no eran viables como cambio pequeño, las «3 primeras viables» son 2, 6 y 10.
+Como las dif. 1, 3, 4 y 5 no eran viables como cambio pequeño, las implementadas son 2 y 6, más el ajuste de contraste del ribete de la 2 (3 commits de cambio; el de la 10 se revirtió por contradecir DALI). Nota: la dif. 1 también choca con DALI, que pide «4-5 dientes cuadrados».
 
 ## Verificación con Hydrogen (1 llamada, tras los cambios)
 
@@ -78,3 +78,5 @@ Como las dif. 1, 3, 4 y 5 no eran viables como cambio pequeño, las «3 primeras
 3. Tapa del volante: «mejora el conjunto», coherente con la dirección de arte; invisible desde la cámara trasera.
 
 Veredicto de Hydrogen: aprobado con matices; en carrera real (cámara trasera) el impacto es mínimo y el ribete tiene poco contraste. Decisión de Carlo: ¿subir el ribete a Hueso sombra `#C8B597`?
+
+> Corrección: la verificación de Hydrogen de arriba se hizo con el ribete Niebla y la tapa Llama; ambos se cambiaron después (ribete Hueso sombra, cubo Ánima restaurado). Las capturas actuales están en `docs/screenshots/release1/`. No se repitió la llamada a Hydrogen tras la corrección.
