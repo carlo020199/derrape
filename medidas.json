@@ -267,5 +267,16 @@
       "dentroDePresupuesto": true,
       "fps": "pendiente de prueba en dispositivo"
     }
+  },
+  "desvan_pulido29": {
+    "antes": {
+      "llamadas": 43,
+      "triangulos": 53710
+    },
+    "despues": {
+      "llamadas": 46,
+      "triangulos": 54412
+    },
+    "nota": "Suelo de tablones/alfombras (1 llamada, shader), 2 mallas de charcos y haces de luna turquesa, calzada con tablones (mismo material, sin llamadas extra). Presupuesto Desván ≤90 / ≤110 000. fps en iPhone: pendiente de prueba en dispositivo."
   }
 }
