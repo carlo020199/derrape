@@ -10,7 +10,7 @@ ESTADO: COMPLETO
   3. (Revertido) tapa plana Llama en el volante: contradice DALI («cubo en Ánima»). Cubo restaurado.
   Dif. 1, 3, 4, 5 justificadas/pendientes en el documento de Hydrogen.
 - Un ajuste: el primer ribete (caja redondeada) llevó Lía+Medianoche a 10 110 triángulos (>10 000); se cambió a caja simple y quedó en 9 910.
-- 1 verificación con Hydrogen (antes de revertir el volante y cambiar el ribete): pupilas y volante se notaban, el ribete no. La corrección posterior no se volvió a verificar con Hydrogen.
+- 1 verificación con Hydrogen (antes de revertir el volante y cambiar el ribete): pupilas y volante se notaban, el ribete no. 
 - Leídos DALI_direccion_arte.md y comprobadas con `cmp` las copias de referencias: idénticas a /workspace/derrape-look-ejemplos/.
 
 ## Archivos producidos (rutas absolutas)
@@ -21,7 +21,7 @@ ESTADO: COMPLETO
 
 ## Cifras
 - `npm test` 292/292; bot «piloto automático» OK; `npm run lint` 0; `npm run build` 0.
-- Piloto+coche de cerca: Lía+Medianoche 9 910 (antes 9 866); Calavera+Medianoche 8 384 (antes 8 300); Hueso sin cambios. Subida ≈ +0,4 % máx. (límite 5 %, tope 10 000).
+- Piloto+coche de cerca: Lía+Medianoche 9 910 (antes 9 866); Calavera+Medianoche 8 384 (antes 8 300); Hueso sin cambios. Subida ≈ +0,77 % máx. (valores definitivos al final del documento) (límite 5 %, tope 10 000).
 - `npm run medir` Laguna: 59 llamadas · 78 407 triángulos, idéntico al de main.
 - `renderer.info` en capturas (antes → después): Lía d-laguna 74 · 104 406 → 104 402; Calavera d-laguna 71 · 102 484 → 102 616 (+0,13 %). Llamadas sin cambio.
 
@@ -40,3 +40,8 @@ ESTADO: COMPLETO
 - DALI y Hydrogen discrepan (volante, dientes cuadrados): se siguió DALI.
 - ¿Abordar el contorno por piezas (dif. 1) aunque suba llamadas?
 - El núcleo Espectro de las pupilas de Calavera se acerca al cian de Lía: ¿lo prefieres Llama?
+
+## Verificación final (versión corregida)
+- Hydrogen, 2.ª llamada sobre las capturas finales: aprobado (ribete Hueso sombra se lee en carrera; pupilas se notan en selección y frontal).
+- Triángulos tras los cambios finales (pareja de cerca, tope 10 000): Lía+Hueso 9 380 (sin cambio); Lía+Medianoche 9 890 (antes 9 866, +0,24 %); Calavera+Medianoche 8 364 (antes 8 300, +0,77 %).
+- \`renderer.info\` en capturas (antes → después): Lía −0,02 % a 0,00 %; Calavera +0,04 % a +0,09 %; llamadas idénticas (55–74). \`npm run medir\` Laguna: 59 llamadas · 78 407 triángulos (igual que main). Máximo de subida: +0,77 % (límite 5 %).

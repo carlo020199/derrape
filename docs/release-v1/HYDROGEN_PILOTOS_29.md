@@ -79,4 +79,10 @@ Como las dif. 1, 3, 4 y 5 no eran viables como cambio pequeño, las implementada
 
 Veredicto de Hydrogen: aprobado con matices; en carrera real (cámara trasera) el impacto es mínimo y el ribete tiene poco contraste. Decisión de Carlo: ¿subir el ribete a Hueso sombra `#C8B597`?
 
-> Corrección: la verificación de Hydrogen de arriba se hizo con el ribete Niebla y la tapa Llama; ambos se cambiaron después (ribete Hueso sombra, cubo Ánima restaurado). Las capturas actuales están en `docs/screenshots/release1/`. No se repitió la llamada a Hydrogen tras la corrección.
+> Corrección: la verificación de Hydrogen de arriba se hizo con el ribete Niebla y la tapa Llama; ambos se cambiaron después (ribete Hueso sombra, cubo Ánima restaurado). Las capturas actuales están en `docs/screenshots/release1/`. 
+
+## Verificación final con Hydrogen (versión corregida, 1 llamada)
+
+- Ribete Hueso sombra: «se nota tanto en selección como en carrera trasera… mejora claramente la lectura de silueta», coherente con la paleta.
+- Pupilas con núcleo Espectro: se nota de inmediato en selección y plano frontal (no en cámara trasera); mejora la expresividad.
+- Veredicto de Hydrogen: **aprobado**; el cubo Ánima del volante no se altera.
