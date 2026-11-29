@@ -44,4 +44,4 @@ ESTADO: COMPLETO
 ## Verificación final (versión corregida)
 - Hydrogen, 2.ª llamada sobre las capturas finales: aprobado (ribete Hueso sombra se lee en carrera; pupilas se notan en selección y frontal).
 - Triángulos tras los cambios finales (pareja de cerca, tope 10 000): Lía+Hueso 9 380 (sin cambio); Lía+Medianoche 9 890 (antes 9 866, +0,24 %); Calavera+Medianoche 8 364 (antes 8 300, +0,77 %).
-- \`renderer.info\` en capturas (antes → después): Lía −0,02 % a 0,00 %; Calavera +0,04 % a +0,09 %; llamadas idénticas (55–74). \`npm run medir\` Laguna: 59 llamadas · 78 407 triángulos (igual que main). Máximo de subida: +0,77 % (límite 5 %).
+- `renderer.info` en capturas (antes → después): Lía −0,02 % a 0,00 %; Calavera +0,04 % a +0,09 %; llamadas idénticas (55–74). `npm run medir` Laguna: 59 llamadas · 78 407 triángulos (igual que main). Máximo de subida: +0,77 % (límite 5 %).
