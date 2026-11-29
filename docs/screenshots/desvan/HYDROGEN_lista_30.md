@@ -23,3 +23,20 @@ Respuesta íntegra, sin editar:
 | 6 | **Cielo apagado, nubes opacas planas y luna ausente/cortada**: el degradado celeste tiende a gris-malva sin el cenit oscuro `#120F1E`/`#1E1830` de `ejemplo1`; las nubes son discos opacos uniformes; la luna se corta en `c` y falta en `b`/`d`. | C4 | `a`, `b`, `c`, `d` | Ajustar shader de cúpula de cielo a `#120F1E` (cenit) → `#1E1830` → `#2E2547` → `#5B4E7A` (horizonte); dar a las nubes un gradiente vertical (`#5B4E7A` arriba / `#2E2547` abajo) con alpha suave (0,65–0,8); posicionar luna `#F3E7D3`/`#C8B597` con halo aditivo `#9B6BFF` visible en los tramos `a` y `b`. |
 | 7 | **Detalle trasero del kart/piloto (Lía + Hueso)**: las ruedas se ven como bloques negros sin llanta (`ejemplo2`), la coleta `#3FF2C8` presenta artefactos oscuros del casco invertido y mechones rígidos, y falta lectura cálida en escapes/faros cuando no acelera. | C8, C5 | `a`, `b`, `c`, `d` | Añadir anillo de llanta en `#C8B597`/`#FF6A1F` sobre la textura/geometría de rueda; suavizar normales del outline (`#120F1E`) en la coleta `#3FF2C8` para evitar líneas negras rotas y añadir brillo en `#FFF7EA`/`#3FF2C8` + chispas aditivas `#FFB423`/`#3FF2C8` en los escapes en todo momento. |
 | 8 | **HUD con ruido visual y menor contraste/jerarquía**: aparecen un cronómetro (`0:00.00`) y un botón de engranaje ausentes en `ejemplo1`; `0 km/h` es pequeño, las 3 monedas están vacías y el botón de objeto sin icono pierde presencia. | C9, C1 | `a`, `b`, `c`, `d` | Alinear HUD con `ejemplo1`: agrandar `0 km/h` en `#FFF7EA` con borde `#120F1E`, rellenar las monedas activas en `#FFB423`, dar fondo `#1E1830` al 80 % al hueco de objeto con borde `#FF6A1F` y reducir/ocultar elementos secundarios (`0:00.00`, engranaje) durante carrera. |
+
+---
+
+# Estado tras el pulido 30 (Claude)
+
+| # Hydrogen | Estado | Qué se hizo / por qué |
+|---|---|---|
+| 1 — agua turquesa no se ve (C3) | **Corregido en lo pedido; C3 sigue sin llegar al 6 %** | Charco extra a ~130 m delante de las eses (d=720) y radio 30→40 m (`desvanLuz.ts`, commit 6eecf5d). Ahora se ven el haz y una banda cian en `b`. El agua queda en parte tapada por el borde de la pista (el suelo está 12 m bajo la calzada); C3 en `b`: 0,20 % → 0,34 %. Llegar al 6 % pediría un río serpenteante nuevo (rediseño), fuera de alcance. |
+| 2 — sin farolillos cálidos | **Corregido** | 26 farolillos instanciados con halo aditivo, sin luces (`animas.ts`, reutiliza `createLanterns`): +3 llamadas, +~4 000 triángulos. Visibles en `a` y `c`. **Justificado, no tocado:** el desplazamiento de las llamas de escape en `b` es el turbo con el kart girando en foto fija (el mismo efecto que en la Laguna); es física/VFX compartida. |
+| 3 — paleta contaminada / lunares | **Corregido en lo concreto; resto justificado** | Los lunares eran la gravilla de la Laguna, que volvió al Desván por un `replace` roto tras el merge de `main` (`materials.ts`). Los marrones/beige/rosas de oso, libros y lámparas son la identidad de «muebles gigantes de juguete»: remapearlos a toon morado cambiaría el circuito entero y queda como decisión de Carlo. |
+| 4–8 | Sin tocar | Bordillos/postes-calavera, cielo, rueda/coleta de Lía y HUD son del release 1 o de otras fases. |
+
+## Verificación final de Hydrogen (1 llamada, con capturas nuevas y antiguas)
+1. Agua/haz en `b`: **Sí**, haz vertical turquesa y resplandor cian en la base; la lámina de agua queda parcialmente tapada por el borde y se percibe más como foco.
+2. Farolillos en `a`: **Sí**, varios naranja-amarillos con halo a ambos lados (también en `c`).
+3. Calzada sin lunares: **Sí**, en las cuatro capturas.
+4. Pendiente frente a `ejemplo1`: (a) agua con superficie orgánica/espuma y haz con bordes suaves (hoy es un cono recto de bordes duros que nace de una nube); (b) cielo índigo más oscuro y bruma por capas, nubes poligonales de contorno duro; (c) bordillos más gruesos con postes, vegetación voluminosa y farolillos cerca de cámara en `b`/`d`.
