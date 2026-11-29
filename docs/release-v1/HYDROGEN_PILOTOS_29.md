@@ -60,7 +60,7 @@ Lista priorizada de diferencias (de mayor a menor impacto en lectura móvil y fi
 
 | # | Estado | Detalle |
 |---|--------|---------|
-| 1 | Justificada, no hecha (Hydrogen, al revisarla, tampoco la acepta) | El contorno es un casco invertido sobre la malla fusionada de cuerpo/cabeza: no se puede excluir ojos/dientes sin partir las mallas (más llamadas y más triángulos de contorno). Pendiente de rediseño. |
+| 1 | **Corregida en parte; Hydrogen: «parcial»** | El contorno de Lía y Calavera Chispas pasa de casco escalado 1,04 a malla inflada 0,025 m por las normales (grosor uniforme, Noche `#120F1E`, medida de DALI), sin triángulos extra (`kartModel.ts`, `inflated()`; test actualizado). Hydrogen: «el contorno exterior sí está más limpio y uniforme», pero ve manchas oscuras en cuencas, nariz y dientes: son las cuencas y la nariz hundida que pide DALI (y los 4-5 dientes cuadrados), no contorno. No se tocan. |
 | 2 | **Hecha (parcial)** | Medianoche: ribete de hombro, primero Niebla `#5B4E7A` y luego Hueso sombra `#C8B597` (más legible en carrera). El aclarado de neumáticos se descarta (DALI fija el neumático en `#141018`); además, en las capturas las ruedas oscuras ya contrastan con el asfalto `#3A3352`; aclararlas lo reduciría. |
 | 3 | **Corregida en parte; Hydrogen NO la acepta** | El código ya usaba toroides 6×14 (la premisa de «8 caras» era falsa), pero Hydrogen, mirando las capturas, mantuvo que se ven angulosas. Se pasó el perfil a 4×24 segmentos (`kartSkins.ts:29`): silueta más redonda a ojo, +0,2 % de triángulos como máximo, Lía+Medianoche en 9 986 (tope 10 000: sin margen para más). En dos consultas posteriores Hydrogen dijo «No» (mejora mínima). DALI fija neumático `#141018` y llanta Hueso sombra/Ánima prof. Para redondearlas más habría que suavizar normales o subir presupuesto: decide Carlo. |
 | 4 | Pendiente | Rediseño de chasis: fuera del alcance de un cambio pequeño y del presupuesto de triángulos. |
@@ -91,3 +91,5 @@ Veredicto de Hydrogen: aprobado con matices; en carrera real (cámara trasera) e
 
 - Revisión de las justificaciones 1-3: dif. 1 **No** (ve rebabas de contorno y boca rígida); dif. 2 **Parcial** (acepta el ribete; la goma delantera sigue fundiéndose con el faldón en `e-frontal`); dif. 3 **No** (ruedas angulosas).
 - Tras subir a 20 y luego 24 segmentos: sigue en **No** (mejora «mínima»). Queda registrado como desacuerdo abierto, no como resuelto.
+
+- Tras el contorno uniforme (dif. 1): Hydrogen **acepta parcialmente** (exterior más limpio; persisten manchas internas de cuencas/nariz/dientes, que son geometría de DALI).

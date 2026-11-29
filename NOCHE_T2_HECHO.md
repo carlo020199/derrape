@@ -50,3 +50,7 @@ ESTADO: COMPLETO
 - Se subió el neumático de Hueso y Medianoche a 4×24 segmentos (commit propio). Cifras finales: Lía+Hueso 9 476; Lía+Medianoche 9 986 (≤ 10 000); Calavera+Medianoche 8 460. `renderer.info` en capturas: +0,07 % a +0,18 % de triángulos, llamadas idénticas. Tests 292/292, bot OK, lint 0, build 0; `npm run medir` sin cambios (59 · 78 407).
 - **Hydrogen no acepta** esa corrección ni la justificación de las dif. 1 y 3 (ver `HYDROGEN_PILOTOS_29.md`). Lo dejo como desacuerdo abierto.
 - Decisión para Carlo: ¿subir el tope de 10 000 o suavizar normales para redondear de verdad las ruedas y limpiar el contorno de las calaveras?
+
+## Actualización: dif. 1 (contorno)
+- Contorno de Lía y Calavera Chispas inflado 0,025 m por las normales (commit propio). Hydrogen: aceptación **parcial**. Cifras tras este cambio: triángulos en capturas +0,05 % a +0,18 % frente a antes; llamadas idénticas; tests 292/292, bot OK, lint 0, build 0.
+- Estado de las 3 primeras: dif. 1 corregida en parte (Hydrogen: parcial); dif. 2 corregida (Hydrogen: parcial); dif. 3 corregida en parte (Hydrogen: no). Las tres tienen cambio y/o justificación documentada; Hydrogen no da por cerrada ninguna del todo.
