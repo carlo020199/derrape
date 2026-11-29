@@ -83,10 +83,9 @@ function lampara(P: Pieces, L: Pieces, m: THREE.Matrix4) {
   P.solid(m, new THREE.SphereGeometry(1.1, 8, 6), FURNITURE.metal, 0, 6, 0);
   P.solid(m, new THREE.SphereGeometry(1.0, 8, 6), FURNITURE.metal, 0, H - 2, 0);
   // Pantalla: tronco de cono abierto (de tela) y bombilla/luz interior que brilla.
-  const shade = new THREE.CylinderGeometry(3.2, 6, 6, 12, 1, true);
-  P.solid(m, shade, DESVAN.crema, 0, H + 2.4, 0);
+  // Solo la pantalla que brilla (MeshBasic): la tela toon encima se veía rosa polvo y apagaba la luz.
   L.solid(m, new THREE.SphereGeometry(1.6, 8, 6), DESVAN.luz, 0, H + 2.2, 0);
-  L.solid(m, new THREE.CylinderGeometry(3.0, 5.7, 5.6, 12, 1, true), 0xe8cf94, 0, H + 2.4, 0);
+  L.solid(m, new THREE.CylinderGeometry(3.0, 5.7, 5.6, 12, 1, true), 0xffd98a, 0, H + 2.4, 0);
 }
 
 function cajaJuguetes(P: Pieces, L: Pieces, m: THREE.Matrix4, rnd: () => number) {
