@@ -1,4 +1,4 @@
-ESTADO: COMPLETO
+ESTADO: PARCIAL
 
 ## Qué se ha hecho
 - Rama `pilotos/noche-29` desde `origin/main` (sin tocar `desvan/*` ni `laguna/*`).
@@ -26,6 +26,7 @@ ESTADO: COMPLETO
 - `renderer.info` en capturas (antes → después): Lía d-laguna 74 · 104 406 → 104 402; Calavera d-laguna 71 · 102 484 → 102 616 (+0,13 %). Llamadas sin cambio.
 
 ## Qué falta
+- **Motivo de PARCIAL:** las 3 primeras diferencias de Hydrogen tienen cambio y justificación, pero su última revisión es: dif. 1 «parcial», dif. 2 «parcial», dif. 3 «No». No hay cierre aceptado por Hydrogen; redondear más las ruedas y limpiar cuencas/dientes exige subir el tope de 10 000 triángulos (Lía+Medianoche está en 9 978) o suavizar normales.
 - Dif. 1 (contorno limpio/mandíbula), 4 (chasis esculpidos), 5 (postura), 7–9 (pelo, colores de traje, escapes).
 - Fps en iPhone/Android: pendiente de prueba en dispositivo.
 
