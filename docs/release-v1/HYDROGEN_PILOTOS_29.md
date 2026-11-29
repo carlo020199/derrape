@@ -61,8 +61,8 @@ Lista priorizada de diferencias (de mayor a menor impacto en lectura móvil y fi
 | # | Estado | Detalle |
 |---|--------|---------|
 | 1 | Justificada, no hecha | El contorno es un casco invertido sobre la malla fusionada de cuerpo/cabeza: no se puede excluir ojos/dientes sin partir las mallas (más llamadas y más triángulos de contorno). Pendiente de rediseño. |
-| 2 | **Hecha (parcial)** | Medianoche: ribete de hombro, primero Niebla `#5B4E7A` y luego Hueso sombra `#C8B597` (más legible en carrera). El aclarado de neumáticos se descarta: en las capturas las ruedas oscuras ya contrastan con el asfalto `#3A3352`; aclararlas lo reduciría. |
-| 3 | Justificada, ya cubierto | Las ruedas de Hueso y Medianoche ya son toroides 6×14 con aro de flanco y llanta (`kartSkins.ts`), no octógonos; el 3×6 solo es el modelo barato (lejos). |
+| 2 | **Hecha (parcial)** | Medianoche: ribete de hombro, primero Niebla `#5B4E7A` y luego Hueso sombra `#C8B597` (más legible en carrera). El aclarado de neumáticos se descarta (DALI fija el neumático en `#141018`); además, en las capturas las ruedas oscuras ya contrastan con el asfalto `#3A3352`; aclararlas lo reduciría. |
+| 3 | Justificada con evidencia | La premisa es falsa: `kartSkins.ts:29` construye cada neumático como `TorusGeometry(…, 6, 14)` (14 segmentos radiales, no 8) con aro de flanco `TorusGeometry(…, 3, 12)`, llanta y buje; Hueso (líneas 98-101) y Medianoche (159-162) usan esa misma función `wheel`. Los 3×6 solo existen en el modelo barato de lejos (`kartModel.ts:491`), que no se ve de cerca. Subir a 16 segmentos costaría triángulos sin cambio visible. Además DALI fija el neumático en `#141018` con llanta Hueso sombra/Ánima prof., así que tampoco procede aclararlo. |
 | 4 | Pendiente | Rediseño de chasis: fuera del alcance de un cambio pequeño y del presupuesto de triángulos. |
 | 5 | Pendiente | Bajar piloto/asiento exige iterar contra el cockpit; riesgo de solapes. |
 | 6 | **Hecha (parte pupilas)** | Calavera Chispas: pupila Ánima más grande con núcleo Espectro (commit 2). Calidez del hueso no tocada. |
