@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { closestPoint, pointAt, RAMP, surfaceNormal, surfaceY, type Track, type TrackDef } from "@derrape/shared";
 import { createAnimasMoon, createClouds, createHaze, createHills } from "./sky";
-import { PALETTE, animasTerrainMaterial, boneToonMaterial, sharedBoneToon, toonMaterial } from "./materials";
+import { PALETTE, animasTerrainMaterial, sharedBoneToon, toonMaterial } from "./materials";
 import { createFences, createFireflies, createLanterns, createRocks, createTrees } from "./animasProps";
 import { desvanScenery } from "./desvanProps";
 import { groundBoostMesh } from "./groundBoost";
@@ -532,15 +532,20 @@ export function terrainMeshes(height: (x: number, z: number) => number, groundY:
   const hi = new THREE.Color(0x9b6bff);
   const tmp = new THREE.Color();
   const meshes: THREE.Mesh[] = [];
-  const cells = n / chunks;
+  // Fronteras de los trozos en celdas (el último puede ser un poco mayor si n no es múltiplo de `chunks`).
+  const edge = (k: number) => Math.round((k * n) / chunks);
   for (let cj = 0; cj < chunks; cj++) {
     for (let ci = 0; ci < chunks; ci++) {
       const pos: number[] = [];
       const nor: number[] = [];
       const col: number[] = [];
       const idx: number[] = [];
-      for (let j = cj * cells; j <= (cj + 1) * cells; j++) {
-        for (let i = ci * cells; i <= (ci + 1) * cells; i++) {
+      const i0 = edge(ci);
+      const j0 = edge(cj);
+      const cellsX = edge(ci + 1) - i0;
+      const cellsZ = edge(cj + 1) - j0;
+      for (let j = j0; j <= j0 + cellsZ; j++) {
+        for (let i = i0; i <= i0 + cellsX; i++) {
           const y = at(i, j);
           pos.push(px(i), y, pz(j));
           const nx = (at(i - 1, j) - at(i + 1, j)) / (2 * step);
@@ -552,9 +557,9 @@ export function terrainMeshes(height: (x: number, z: number) => number, groundY:
           col.push(tmp.r, tmp.g, tmp.b);
         }
       }
-      const row = cells + 1;
-      for (let j = 0; j < cells; j++) {
-        for (let i = 0; i < cells; i++) {
+      const row = cellsX + 1;
+      for (let j = 0; j < cellsZ; j++) {
+        for (let i = 0; i < cellsX; i++) {
           const a = j * row + i;
           idx.push(a, a + row, a + 1, a + 1, a + row, a + row + 1);
         }
@@ -691,17 +696,16 @@ export function decorateAnimas(scene: THREE.Object3D, track: Track, def: TrackDe
   const spot = pointAt(track, 92, 16);
   const towerFoot = { x: spot.x, z: spot.z };
   const placeTower = (groundY: number) => {
-    const tower = new THREE.Mesh(campanarioGeometry(), bone);
+    // El aro de la campana va horneado en la malla del campanario (misma piel de hueso): una llamada menos.
+    const ring = new THREE.TorusGeometry(1.15, 0.12, 8, 16);
+    const tower = new THREE.Mesh(merge([campanarioGeometry(), bake(ring, M(0, 9.2, 1.85, Math.PI / 2), HUESO)]), bone);
+    ring.dispose();
     tower.position.set(spot.x, groundY - 0.4, spot.z);
     tower.scale.setScalar(2.1);
     // De cara a la parrilla (d = 18), no a la calzada de al lado: así la campana y las ventanas se ven desde la salida.
     const grid = pointAt(track, 18, 0);
     tower.rotation.y = Math.atan2(grid.x - spot.x, grid.z - spot.z);
     tower.add(new THREE.Mesh(campanarioLuz(), new THREE.MeshBasicMaterial({ vertexColors: true })));
-    const bellRing = new THREE.Mesh(new THREE.TorusGeometry(1.15, 0.12, 8, 16), boneToonMaterial());
-    bellRing.position.set(0, 9.2, 1.85);
-    bellRing.rotation.x = Math.PI / 2;
-    tower.add(bellRing);
     tower.name = "campanario";
     scene.add(tower);
   };
@@ -714,20 +718,18 @@ export function decorateAnimas(scene: THREE.Object3D, track: Track, def: TrackDe
     const jaw = new THREE.Mesh(jawLocalGeometry(), bone);
     placeOnTrack(jaw, lip.x, lip.y, lip.z, lip.heading);
     jaw.name = "mandibula";
-    const brasaMat = new THREE.MeshBasicMaterial({ color: BRASA });
-    const bandBox = new THREE.BoxGeometry(7.4, 0.22, 0.42);
-    jaw.add(new THREE.Mesh(merge([0, 1, 2].map((i) => bake(bandBox, M(0, 0.85 + i * 0.48, -0.35), BRASA))), brasaMat));
-    bandBox.dispose();
-    scene.add(jaw);
-    const eyeGeo = new THREE.SphereGeometry(0.78, 12, 10);
-    const eyes = new THREE.InstancedMesh(eyeGeo, new THREE.MeshBasicMaterial({ color: ANIMA }), 2);
+    // Bandas Brasa y ojos Ánima: emisivos (sin luz), en una sola malla con color por vértice y en coordenadas de mundo.
     const base = new THREE.Matrix4().makeRotationY(lip.heading);
     base.setPosition(lip.x, lip.y, lip.z);
+    const bandBox = new THREE.BoxGeometry(7.4, 0.22, 0.42);
+    const eyeGeo = new THREE.SphereGeometry(0.78, 12, 10);
+    const glow: THREE.BufferGeometry[] = [0, 1, 2].map((i) => bake(bandBox, base.clone().multiply(M(0, 0.85 + i * 0.48, -0.35)), BRASA));
     // Cuencas en la cara del cráneo, mirando a quien se acerca.
-    for (const [i, x] of [-1.35, 1.35].entries()) {
-      const local = M(x, 11.4, -1.15);
-      eyes.setMatrixAt(i, base.clone().multiply(local));
-    }
+    for (const x of [-1.35, 1.35]) glow.push(bake(eyeGeo, base.clone().multiply(M(x, 11.4, -1.15)), ANIMA));
+    bandBox.dispose();
+    eyeGeo.dispose();
+    scene.add(jaw);
+    const eyes = new THREE.Mesh(merge(glow), new THREE.MeshBasicMaterial({ vertexColors: true }));
     eyes.frustumCulled = false;
     eyes.name = "ojos-calavera";
     scene.add(eyes);
