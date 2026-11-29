@@ -11,7 +11,7 @@ ESTADO: COMPLETO
   Dif. 1, 3, 4, 5 justificadas/pendientes en el documento de Hydrogen.
 - Un ajuste: el primer ribete (caja redondeada) llevó Lía+Medianoche a 10 110 triángulos (>10 000); se cambió a caja simple y quedó en 9 910.
 - 1 verificación con Hydrogen (antes de revertir el volante y cambiar el ribete): pupilas y volante se notaban, el ribete no. La corrección posterior no se volvió a verificar con Hydrogen.
-- Leídos DALI_direccion_arte.md y comprobadas con \`cmp\` las copias de referencias: idénticas a /workspace/derrape-look-ejemplos/.
+- Leídos DALI_direccion_arte.md y comprobadas con `cmp` las copias de referencias: idénticas a /workspace/derrape-look-ejemplos/.
 
 ## Archivos producidos (rutas absolutas)
 - /workspace/derrape-release/NOCHE_T2_HECHO.md
