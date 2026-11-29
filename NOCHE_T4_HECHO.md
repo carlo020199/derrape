@@ -24,6 +24,7 @@ ESTADO: PARCIAL
 
 ## Bloqueos
 - Hydrogen (`gemini -m gemini-4-hydrogen`): «must specify GEMINI_API_KEY». No se usan claves de API por regla del turno.
+- Reintento a las 03:2x: `~/.gemini/settings.json` tiene `selectedType: gemini-api-key` y no existe `oauth_creds.json` (la sesión de las noches anteriores ya no está). Sin login interactivo ni clave no hay forma legítima de llamar a Hydrogen; no he tocado `~/.gemini` (fuera de la carpeta permitida).
 
 ## Decisiones para Carlo
 - ¿Reautenticar la CLI de Gemini en el box para que Hydrogen pueda hacer la pasada pendiente?
