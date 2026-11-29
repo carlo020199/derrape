@@ -130,6 +130,8 @@ export function buildMedianocheKart(look: KartLook): BuiltKartSkin {
     p.rounded(0.1, 0.07, 1.3, BRASA, [s * (wid * 0.41 + 0.03), 0.64, -0.12], undefined, 0.03);
   }
   p.rounded(wid * 0.6, 0.07, 0.1, BRASA, [0, 0.66, fz + 0.66], undefined, 0.03);
+  // Ribete de hombro en Niebla (#5B4E7A): recorta la carrocería oscura sobre el asfalto a tamaño de móvil.
+  for (const s of [-1, 1] as const) p.rounded(0.09, 0.07, 1.5, PALETTE.niebla, [s * (wid * 0.34), 0.74, -0.05], undefined, 0.02);
   // Morro redondeado y paragolpes de hueso.
   p.add(new THREE.SphereGeometry(0.4, 12, 8), SOMBRA, [0, 0.5, fz + 0.52], [0, 0, 0], [1.3, 0.8, 0.9]);
   p.rounded(wid * 0.6, 0.09, 0.14, HUESO, [0, 0.36, fz + 0.9], undefined, 0.04);
