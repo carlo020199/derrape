@@ -6,7 +6,7 @@ ESTADO: PARCIAL
 - `scripts/capturas-release.ts`: variable `TRACK` para capturar otros circuitos.
 - `npm run medir` Desván: 43 llamadas · 53 710 triángulos (antes 43 · 53 782); límites 90 / 110 000 respetados.
 - lint, build, `npm test` (292) y bot «piloto automático» en verde.
-- PR abierto sin fusionar.
+- PR abierto sin fusionar: https://github.com/carlo020199/derrape/pull/23
 
 ## Archivos producidos (rutas absolutas)
 - /workspace/derrape-release/docs/screenshots/desvan/{a-salida,b-eses-muebles,c-rail-triturbo,d-plataforma}.png (+ metricas.json)
