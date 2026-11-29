@@ -126,7 +126,9 @@ function eyes(r: number, sc: Vec3, socket: number, mode: "lia" | "chispas"): THR
       p.add(new THREE.SphereGeometry(r * socket * 0.8, 8, 6), LLAMA, [s * ex, ey, ez + r * 0.1], [0, 0, 0], [1, 1.1, 0.6]);
       p.add(new THREE.SphereGeometry(r * socket * 0.4, 6, 4), BRASA, [s * ex, ey - r * 0.005, ez + r * 0.17], [0, 0, 0], [1, 1.1, 0.6]);
     } else {
-      p.add(new THREE.SphereGeometry(r * socket * 0.24, 6, 4), mix(NOCHE, ANIMA, 0.6), [s * ex + s * r * 0.045, ey + r * 0.07, ez + r * 0.14], [0, 0, 0], [1, 1.1, 0.5]);
+      // Pupila Ánima más grande con núcleo Espectro: se lee a 48 px dentro de la cuenca negra.
+      p.add(new THREE.SphereGeometry(r * socket * 0.34, 6, 4), ANIMA, [s * ex + s * r * 0.04, ey + r * 0.06, ez + r * 0.14], [0, 0, 0], [1, 1.1, 0.5]);
+      p.add(new THREE.SphereGeometry(r * socket * 0.15, 5, 3), ESPECTRO, [s * ex + s * r * 0.05, ey + r * 0.08, ez + r * 0.17], [0, 0, 0], [1, 1.1, 0.5]);
     }
   }
   return p.build();
