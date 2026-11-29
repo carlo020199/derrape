@@ -81,3 +81,17 @@ Comando: `gemini -m gemini-4-hydrogen -p "Compara @docs/screenshots/release1/a-s
 | 8 (HUD) | Casilla de objeto vacía conserva el borde brasa vivo; círculos de turbo con contorno Hueso | **Aplicado** (commit propio), 0 llamadas/triángulos extra |
 | 2 (árboles/vallas), 4 (cámara más alta) | No aplicados: los árboles grandes ya se revertieron el 25/11 por tapar campanario y laguna; la cámara cambia la jugabilidad y rompe C3/C5 | Descartado |
 | 3, 5, 6, 7 | Ruedas ya llevan llanta Brasa; resto exige rehacer terreno/modelos | Pendiente (decisión de Carlo) |
+
+## 2026-11-28 · Noche T2 (pulido/noche-28): Hydrogen NO disponible, lista hecha por Claude
+
+- Comando: `gemini -m gemini-4-hydrogen -p "…" @docs/release-v1/noche28/antes/*.png @docs/release-v1/referencias/*` (prompt completo: pedía ≤ 8 diferencias priorizadas, excluyendo lo ya descartado).
+- Resultado: **1,5 s, sin respuesta**. Error: `When using Gemini API, you must specify the GEMINI_API_KEY environment variable`. `~/.gemini/settings.json` tiene `selectedType: gemini-api-key` pero no hay ninguna clave en el entorno (en sesiones anteriores se pasaba por variable). No es un 429/503, así que reintentar no sirve, y las reglas del turno prohíben claves de API: **no se buscó ni se usó ninguna**. No se hizo ningún reintento.
+- Por tanto **no existe opinión de Hydrogen** esta noche. Lo que sigue es la comparación de Claude con `ejemplo1`/`ejemplo3` (medida con píxeles, no solo a ojo).
+
+| # | Diferencia (medida) | Cambio | Resultado |
+|---|---|---|---|
+| 1 | Cielo alto `#3C3353` (sat. ~40 %, gris lavanda) vs ref `#150939` (~84 %, índigo) | `skyDeep`: el cenit llega antes y pasa por Ánima prof. (solo Ánimas) | **Aplicado** `a278d1b` → `#33245D`, sin bandas |
+| 2 | Calzada gris-lavanda con moteado de adoquín vs índigo satinado con línea guía turquesa | Emisivo Ánima prof., línea Espectro en el shader, gravilla algo menos densa | **Aplicado** `f694faa`. Una primera prueba con menos gravilla subió la región plana a 12–16 % (C7 < 10 %) y se descartó; la versión final queda en 3,7–8,1 % en carrera |
+| 3 | Colinas lejanas como bandas oscuras sin niebla intermedia | Capas violetas con perspectiva aérea + bruma entre Niebla y Ánima más densa (solo Laguna) | **Aplicado** `7ec8fa6`; efecto sutil porque el terreno tapa buena parte del horizonte |
+
+No se repitió nada de lo descartado (nubes traslúcidas, sombra de contacto, cámara más alta, bajar más el terraplén, árboles gigantes) ni la toma d.
