@@ -45,3 +45,8 @@ ESTADO: COMPLETO
 - Hydrogen, 2.ª llamada sobre las capturas finales: aprobado (ribete Hueso sombra se lee en carrera; pupilas se notan en selección y frontal).
 - Triángulos tras los cambios finales (pareja de cerca, tope 10 000): Lía+Hueso 9 380 (sin cambio); Lía+Medianoche 9 890 (antes 9 866, +0,24 %); Calavera+Medianoche 8 364 (antes 8 300, +0,77 %).
 - `renderer.info` en capturas (antes → después): Lía −0,02 % a 0,00 %; Calavera +0,04 % a +0,09 %; llamadas idénticas (55–74). `npm run medir` Laguna: 59 llamadas · 78 407 triángulos (igual que main). Máximo de subida: +0,77 % (límite 5 %).
+
+## Actualización: dif. 3 (ruedas)
+- Se subió el neumático de Hueso y Medianoche a 4×24 segmentos (commit propio). Cifras finales: Lía+Hueso 9 476; Lía+Medianoche 9 986 (≤ 10 000); Calavera+Medianoche 8 460. `renderer.info` en capturas: +0,07 % a +0,18 % de triángulos, llamadas idénticas. Tests 292/292, bot OK, lint 0, build 0; `npm run medir` sin cambios (59 · 78 407).
+- **Hydrogen no acepta** esa corrección ni la justificación de las dif. 1 y 3 (ver `HYDROGEN_PILOTOS_29.md`). Lo dejo como desacuerdo abierto.
+- Decisión para Carlo: ¿subir el tope de 10 000 o suavizar normales para redondear de verdad las ruedas y limpiar el contorno de las calaveras?
