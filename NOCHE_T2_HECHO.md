@@ -3,7 +3,7 @@ ESTADO: PARCIAL
 Motivo del PARCIAL: Hydrogen no pudo responder (falta `GEMINI_API_KEY`, y las reglas del turno prohíben claves de API), así que "las 3 diferencias que más pesan según Hydrogen" no se pueden cumplir al pie de la letra. Las 3 diferencias implementadas salen de una comparación hecha por Claude con medidas de píxeles. Todo lo demás está hecho y verificado.
 
 ## Qué se ha hecho
-- **Hydrogen**: `gemini -m gemini-4-hydrogen -p "…" @capturas @referencias` devolvió en 1,5 s `You must specify the GEMINI_API_KEY environment variable` (`~/.gemini/settings.json` pide `gemini-api-key` y no hay clave en el entorno). No es 429/503, así que no hubo reintentos. No se buscó ni se usó ninguna clave. **No hay opinión final de Hydrogen esta noche**; la última suya es la del 27-nov en `docs/release-v1/HYDROGEN_vs_referencias.md`.
+- **Hydrogen**: `gemini -m gemini-4-hydrogen -p "…" @capturas @referencias` devolvió en 1,5 s `You must specify the GEMINI_API_KEY environment variable` (`~/.gemini/settings.json` pide `gemini-api-key` y no hay clave en el entorno). No es 429/503, así que no hubo reintentos. Segundo intento, con `GOOGLE_GENAI_USE_GCA=true` (login de Google en vez de clave): mismo error, porque `~/.gemini` no tiene `oauth_creds.json` y el login es interactivo. No se buscó ni se usó ninguna clave. **No hay opinión final de Hydrogen esta noche**; la última suya es la del 27-nov en `docs/release-v1/HYDROGEN_vs_referencias.md`.
 - **Comparación de Claude** con `ejemplo1`/`ejemplo3` y C1–C10 (medida con píxeles). Se excluyó lo descartado (nubes traslúcidas, sombra de contacto, cámara más alta, bajar más el terraplén) y la toma d.
 - **3 cambios, un commit cada uno** (rama `pulido/noche-28` desde `origin/main`):
   1. `a278d1b` Cielo más saturado: alto de pantalla `#3C3353` → `#33245D` (ref. `#150939`). Solo Ánimas (`themes.skyDeep`); Desván intacto.
@@ -38,7 +38,7 @@ Motivo del PARCIAL: Hydrogen no pudo responder (falta `GEMINI_API_KEY`, y las re
 - Capturas nuevas: `npm run dev -w @derrape/client` y `npm run capturas -- http://localhost:5173 <dir> calavera-chispas medianoche`.
 
 ## Bloqueos
-- Hydrogen: sin `GEMINI_API_KEY` (ver arriba). No se eludió.
+- Hydrogen: sin `GEMINI_API_KEY` ni credenciales OAuth guardadas (ver arriba). No se eludió. **Es el único requisito del objetivo que no se puede cumplir sin que Carlo aporte una credencial o haga `gemini` login**; una vez hecho, basta repetir el comando de `docs/release-v1/HYDROGEN_vs_referencias.md` (prompt en el PR) con las capturas de `docs/release-v1/noche28/despues/`.
 - Tests intermitentes con la máquina cargada: `track.test.ts` (Playa Dorada, dos tests distintos) y `groundBoost.test.ts` fallaron una vez cada uno mientras había dev server y otras sesiones activas; pasan en aislamiento y en la corrida en frío. No se tocó su código; conviene revisar sus timeouts.
 
 ## Decisiones para Carlo
