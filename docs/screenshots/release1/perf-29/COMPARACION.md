@@ -13,3 +13,7 @@ Método: diferencia de píxeles por captura (390×844 @2x, `diff-*.png`: blanco 
 | e-frontal | 0,13 % | animación del piloto | No |
 
 Árboles, rocas, terreno, campanario, mandíbula, vallas y farolillos no aparecen en ninguna máscara de diferencia.
+
+## Hydrogen (respuesta real, 1 de 5 pares)
+Tras un 503 pasajero, `gemini-4-hydrogen` contestó para **a-salida**: «No se aprecia ninguna diferencia visual en los árboles, rocas, terreno, farolillos, campanario, vallas, paleta de color ni composición» (ignorando agua, llamas, piloto y cajas, que están animados).
+Para **b, c, d y e** volvió `TerminalQuotaError` (cuota diaria agotada) tras los reintentos: esos cuatro siguen con el Plan B de Claude de la tabla de arriba.
