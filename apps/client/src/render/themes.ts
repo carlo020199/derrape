@@ -1068,6 +1068,7 @@ const desvan: ThemeKit = {
   fog: [80, 260],
   ground: 0x201838,
   light: { hemiSky: 0xfff0e0, hemiGround: 0x6a4a78, hemi: 0.85, key: 0xffe2b8, keyIntensity: 1.4 },
+  track: { ...animas.track, planks: true },
   decorate(scene, track, def) {
     decorateAnimas(scene, track, def);
   },

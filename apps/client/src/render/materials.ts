@@ -214,6 +214,50 @@ export function animasAsphaltMaterial(): THREE.MeshToonMaterial {
   return animasRoad;
 }
 
+let desvanRoad: THREE.MeshToonMaterial | null = null;
+/**
+ * Calzada del Desván: el asfalto de Ánimas sin gravilla y con tablones de madera (2,7 m de ancho, de 9 m de largo a tresbolillo),
+ * un tono distinto por tablón, juntas oscuras y veta. Sigue siendo un solo material y sin triángulos extra.
+ */
+export function desvanAsphaltMaterial(): THREE.MeshToonMaterial {
+  if (!desvanRoad) {
+    const mat = new THREE.MeshToonMaterial({
+      color: PALETTE.ciruela,
+      emissive: PALETTE.ciruela,
+      emissiveIntensity: 1.4,
+      gradientMap: animasAsphaltGradient(),
+      side: THREE.DoubleSide,
+    });
+    mottle(mat);
+    const base = mat.onBeforeCompile;
+    mat.onBeforeCompile = (shader, renderer) => {
+      base.call(mat, shader, renderer);
+      shader.fragmentShader = shader.fragmentShader
+        .replace("mottle += 1.6 * dot_", "mottle += 0.0 * dot_")
+        .replace("mottle += 1.2 * dot_", "mottle += 0.0 * dot_")
+        .replace(
+          "diffuseColor.rgb *= mottle;",
+          `{
+  float pw = 2.7;
+  float pi_ = floor((vRoad.x + 60.0) / pw);
+  float along = (vRoad.y + mh(vec2(pi_, 1.0)) * 9.0) / 9.0;
+  float tone = mh(vec2(pi_, floor(along)));
+  float grain = mn(vec2(vRoad.y * 0.35, vRoad.x * 5.0));
+  float wood = 0.8 + 1.0 * tone + 0.3 * grain;
+  float seamL = min(fract((vRoad.x + 60.0) / pw), 1.0 - fract((vRoad.x + 60.0) / pw)) * pw;
+  float seamA = min(fract(along), 1.0 - fract(along)) * 9.0;
+  float aa = fwidth(vRoad.x) + fwidth(vRoad.y);
+  float seam = 1.0 - smoothstep(0.02, 0.06 + aa, min(seamL, seamA));
+  mottle *= wood * (1.0 - 0.7 * seam);
+}
+diffuseColor.rgb *= mottle;`,
+        );
+    };
+    desvanRoad = markShared(mat);
+  }
+  return desvanRoad;
+}
+
 let animasLine: THREE.MeshToonMaterial | null = null;
 /** Misma luz que el asfalto, con el color en los vértices (línea y trazos). */
 export function animasAsphaltLineMaterial(): THREE.MeshToonMaterial {
