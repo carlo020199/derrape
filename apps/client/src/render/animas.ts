@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { closestPoint, pointAt, RAMP, surfaceNormal, surfaceY, type Track, type TrackDef } from "@derrape/shared";
 import { createAnimasMoon, createClouds, createHaze, createHills } from "./sky";
 import { PALETTE, animasTerrainMaterial, boneToonMaterial, sharedBoneToon, toonMaterial } from "./materials";
-import { createFences, createFillTrees, createFireflies, createLanterns, createRocks, createTrees } from "./animasProps";
+import { createFences, createFireflies, createLanterns, createRocks, createTrees } from "./animasProps";
 import { desvanScenery } from "./desvanProps";
 import { groundBoostMesh } from "./groundBoost";
 import { furnitureMesh } from "./furniture";
@@ -795,8 +795,7 @@ export function decorateAnimas(scene: THREE.Object3D, track: Track, def: TrackDe
 
     // Árboles, farolillos y vallas de hueso. `height` es el mismo terreno que se dibuja.
     for (const mesh of createTrees(track, height, (x, z) => lagoonDistance(shape, x, z).d > 8)) scene.add(mesh);
-    for (const mesh of createFillTrees(track, height, (x, z) => lagoonDistance(shape, x, z).d > 8)) scene.add(mesh);
-    scene.add(createRocks(track, height, (x, z) => lagoonDistance(shape, x, z).d > 8));
+    for (const mesh of createRocks(track, height, (x, z) => lagoonDistance(shape, x, z).d > 8)) scene.add(mesh);
     const lanterns = createLanterns(track, height, { x: shape.mid.x, z: shape.mid.z, y: waterY, rx: shape.rx, rz: shape.rz });
     scene.add(lanterns.bodies, lanterns.halos);
     if (lanterns.poles) scene.add(lanterns.poles);
