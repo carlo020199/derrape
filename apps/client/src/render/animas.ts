@@ -511,14 +511,14 @@ export function terrainHeightField(track: Track, shape: LagoonShape, waterY: num
 
 /**
  * Terreno de hierba toon morada a los lados de la pista: rejilla con la altura de `terrainHeightField`,
- * partida en 4×4 trozos para que el frustum culling descarte lo que no se ve (cada trozo, una llamada).
+ * partida en 3×3 trozos para que el frustum culling descarte lo que no se ve (cada trozo, una llamada).
  * Color por vértice #2E2547 → #5B4E7A (más claro en las lomas). Normales por diferencias centrales: sin costuras.
  */
 export function terrainMeshes(height: (x: number, z: number) => number, groundY: number, material: THREE.Material): THREE.Mesh[] {
   const x0 = -380;
   const z0 = -300;
   const n = 100;
-  const chunks = 4;
+  const chunks = 3;
   const step = 760 / n;
   const stepZ = step * 1.05;
   const W = n + 1;
