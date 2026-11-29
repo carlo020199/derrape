@@ -239,8 +239,8 @@ export function desvanAsphaltMaterial(): THREE.MeshToonMaterial {
     mat.onBeforeCompile = (shader, renderer) => {
       base.call(mat, shader, renderer);
       shader.fragmentShader = shader.fragmentShader
-        .replace("mottle += 1.6 * dot_", "mottle += 0.0 * dot_")
-        .replace("mottle += 1.2 * dot_", "mottle += 0.0 * dot_")
+        // Sin gravilla, sea cual sea la fuerza que tenga en el asfalto de Ánimas (cambió de 1,6/1,2 a 1,3/1,0 y esto dejó de coincidir).
+        .replace(/mottle \+= [\d.]+ \* dot_/g, "mottle += 0.0 * dot_")
         .replace(
           "diffuseColor.rgb *= mottle;",
           `{
