@@ -53,3 +53,28 @@ Lista priorizada de diferencias (de mayor a menor impacto en lectura móvil y fi
     - **Qué se ve:** La llave inglesa de Lía queda pequeña y semioculta tras el respaldo; ambos karts tienen un cubo morado flotando sobre el volante y los faros de *Medianoche* parecen cilindros amarillos planos pegados delante.
     - **Qué debería verse:** La llave inglesa debe sobresalir como rasgo icónico en diagonal sobre el hombro en ambas vistas (ref. 2), con volante y faros integrados de forma limpia.
     - **Cambio concreto en modelo/material:** Escalar la llave inglesa ~1,6× en color `#F3E7D3` inclinándola claramente fuera de la silueta del asiento; reemplazar el cubo morado del volante por una tapa circular plana (`#2E2547`/`#FFB423`) y encastrar los faros de *Medianoche* en carcasas redondeadas con lente emisiva degradada (`#FFB423` → `#FF6A1F`).
+
+---
+
+## Qué se hizo con cada diferencia (noche 29)
+
+| # | Estado | Detalle |
+|---|--------|---------|
+| 1 | Justificada, no hecha | El contorno es un casco invertido sobre la malla fusionada de cuerpo/cabeza: no se puede excluir ojos/dientes sin partir las mallas (más llamadas y más triángulos de contorno). Pendiente de rediseño. |
+| 2 | **Hecha (parcial)** | Medianoche: ribete de hombro en Niebla `#5B4E7A` (commit 1). El aclarado de neumáticos se descarta: en las capturas las ruedas oscuras ya contrastan con el asfalto `#3A3352`; aclararlas lo reduciría. |
+| 3 | Justificada, ya cubierto | Las ruedas de Hueso y Medianoche ya son toroides 6×14 con aro de flanco y llanta (`kartSkins.ts`), no octógonos; el 3×6 solo es el modelo barato (lejos). |
+| 4 | Pendiente | Rediseño de chasis: fuera del alcance de un cambio pequeño y del presupuesto de triángulos. |
+| 5 | Pendiente | Bajar piloto/asiento exige iterar contra el cockpit; riesgo de solapes. |
+| 6 | **Hecha (parte pupilas)** | Calavera Chispas: pupila Ánima más grande con núcleo Espectro (commit 2). Calidez del hueso no tocada. |
+| 7–9 | Pendiente | Pelo en mechones, colores de traje, escapes: cambios mayores. |
+| 10 | **Hecha (parte volante)** | Cubo Ánima del volante → tapa circular plana Llama (commit 3). No existe «llave inglesa» en el modelo actual (la lista la supone). |
+
+Como las dif. 1, 3, 4 y 5 no eran viables como cambio pequeño, las «3 primeras viables» son 2, 6 y 10.
+
+## Verificación con Hydrogen (1 llamada, tras los cambios)
+
+1. Ribete Niebla: se nota poco en `e-frontal` y es imperceptible en cámara de carrera; mejora levemente la selección. Bajo contraste.
+2. Pupilas: «se nota con claridad… mejora mucho la expresividad».
+3. Tapa del volante: «mejora el conjunto», coherente con la dirección de arte; invisible desde la cámara trasera.
+
+Veredicto de Hydrogen: aprobado con matices; en carrera real (cámara trasera) el impacto es mínimo y el ribete tiene poco contraste. Decisión de Carlo: ¿subir el ribete a Hueso sombra `#C8B597`?
