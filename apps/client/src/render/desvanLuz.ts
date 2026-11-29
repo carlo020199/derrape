@@ -56,9 +56,9 @@ float fn(vec2 p) {
   return mat;
 }
 
-/** Radio de los charcos (m) y puntos de la pista donde se busca sitio para ellos. */
-const POOL_R = 30;
-const POOL_AT = [60, 260, 640, 1000, 1450];
+/** Radio de los charcos (m) y puntos de la pista donde se busca sitio para ellos. El de 720 queda delante de la cámara de las eses (captura b). */
+const POOL_R = 40;
+const POOL_AT = [60, 260, 640, 720, 1000, 1450];
 
 export interface Pool {
   x: number;
