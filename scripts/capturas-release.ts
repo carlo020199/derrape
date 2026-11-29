@@ -15,7 +15,7 @@ const out = process.argv[3] ?? "docs/release-v1/capturas";
 const character = process.argv[4] ?? "lia";
 // Cada piloto del release va con su coche (Lía + Hueso, Calavera Chispas + Medianoche).
 const kart = process.argv[5] ?? (character === "calavera-chispas" ? "medianoche" : "hueso");
-const TRACK = "laguna-de-las-animas";
+const TRACK = process.env.TRACK ?? "laguna-de-las-animas";
 
 // ?foto=<metros>,<lateral>,<giro°>. Ajustar al trazado si cambia la Laguna.
 const SHOTS_BASE = [
