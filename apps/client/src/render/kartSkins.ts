@@ -53,7 +53,7 @@ function seatAndWheel(p: Parts, seatY: number, seatZ: number, back: number) {
   const wy = seatY + 0.3;
   const wz = seatZ + 0.62 + back;
   p.add(new THREE.TorusGeometry(0.19, 0.036, 6, 14), NOCHE, [0, wy, wz], [-0.95, 0, 0]);
-  p.add(new THREE.CylinderGeometry(0.07, 0.07, 0.035, 10), LLAMA, [0, wy, wz], [half - 0.95, 0, 0]);
+  p.add(new THREE.CylinderGeometry(0.07, 0.07, 0.035, 8), LLAMA, [0, wy, wz], [half - 0.95, 0, 0]);
   p.capsule(0.03, 0.34, NOCHE, [0, wy - 0.15, wz - 0.12], [-0.7, 0, 0], undefined, 5);
 }
 
@@ -131,7 +131,7 @@ export function buildMedianocheKart(look: KartLook): BuiltKartSkin {
   }
   p.rounded(wid * 0.6, 0.07, 0.1, BRASA, [0, 0.66, fz + 0.66], undefined, 0.03);
   // Ribete de hombro en Niebla (#5B4E7A): recorta la carrocería oscura sobre el asfalto a tamaño de móvil.
-  for (const s of [-1, 1] as const) p.rounded(0.09, 0.07, 1.5, PALETTE.niebla, [s * (wid * 0.34), 0.74, -0.05], undefined, 0.02);
+  for (const s of [-1, 1] as const) p.add(new THREE.BoxGeometry(0.09, 0.07, 1.5), PALETTE.niebla, [s * (wid * 0.34), 0.74, -0.05]);
   // Morro redondeado y paragolpes de hueso.
   p.add(new THREE.SphereGeometry(0.4, 12, 8), SOMBRA, [0, 0.5, fz + 0.52], [0, 0, 0], [1.3, 0.8, 0.9]);
   p.rounded(wid * 0.6, 0.09, 0.14, HUESO, [0, 0.36, fz + 0.9], undefined, 0.04);
