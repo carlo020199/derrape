@@ -16,6 +16,8 @@ export interface ThemeKit {
   horizon: number;
   /** Horizonte del cielo si no coincide con la niebla (Ánimas: cielo #5B4E7A, niebla #4A3F66). */
   skyHorizon?: number;
+  /** Cielo más saturado: cenit antes (`rise`, 0–1 sobre el horizonte) y tono medio (`mid`) con peso `midMix`. Solo Ánimas. */
+  skyDeep?: { rise: number; mid: number; midMix: number };
   /** Distancias de la niebla (cerca, lejos), en metros. */
   fog: [number, number];
   ground: number;
@@ -1035,6 +1037,8 @@ const animas: ThemeKit = {
   sky: 0x1e1830,
   horizon: 0x4a3f66,
   skyHorizon: 0x5b4e7a,
+  // Ánima prof. #6B3FD6 como tono medio: el cielo de la referencia es índigo saturado, no gris lavanda.
+  skyDeep: { rise: 0.5, mid: 0x6b3fd6, midMix: 0.4 },
   // Un poco más lejos que 40 m: si no, el peralte de la siguiente curva se pierde en la niebla.
   fog: [50, 190],
   ground: 0x1a1430,
@@ -1065,6 +1069,7 @@ const desvan: ThemeKit = {
   sky: 0x241a3a,
   horizon: 0x6a4a78,
   skyHorizon: 0x8a5a86,
+  skyDeep: undefined,
   fog: [80, 260],
   ground: 0x201838,
   light: { hemiSky: 0xfff0e0, hemiGround: 0x6a4a78, hemi: 0.85, key: 0xffe2b8, keyIntensity: 1.4 },

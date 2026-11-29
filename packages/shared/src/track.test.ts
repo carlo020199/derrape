@@ -21,15 +21,24 @@ function checkShape(track: Track) {
   const pts = track.points;
   const n = pts.length;
   // Ninguna parte de la pista se solapa con otra (distancia > ancho entre tramos lejanos).
+  // Se busca el peor par con aritmética plana y se hace una sola aserción: un `expect` por par
+  // (decenas de miles) era lo que hacía lento el test y provocaba timeouts con la CPU cargada.
+  const outer = track.width + track.verge * 2;
+  const minAlong = outer * 2.5;
+  let worst = Infinity;
+  let worstPair = "";
   for (let i = 0; i < n; i++) {
     for (let j = i + 1; j < n; j++) {
-      const along = Math.min(Math.abs(track.lengths[i]! - track.lengths[j]!), track.length - Math.abs(track.lengths[i]! - track.lengths[j]!));
-      const outer = track.width + track.verge * 2;
-      if (along < outer * 2.5) continue;
+      const dl = Math.abs(track.lengths[i]! - track.lengths[j]!);
+      if (Math.min(dl, track.length - dl) < minAlong) continue;
       const d = Math.hypot(pts[i]!.x - pts[j]!.x, pts[i]!.z - pts[j]!.z);
-      expect(d, `tramos ${i} y ${j} demasiado cerca`).toBeGreaterThan(outer + 4);
+      if (d < worst) {
+        worst = d;
+        worstPair = `${i} y ${j}`;
+      }
     }
   }
+  expect(worst, `tramos ${worstPair} demasiado cerca`).toBeGreaterThan(outer + 4);
   // Las curvas no son tan cerradas que el borde interior se doble.
   for (let i = 0; i < n; i++) {
     const a = pts[(i - 1 + n) % n]!;

@@ -267,5 +267,51 @@
       "dentroDePresupuesto": true,
       "fps": "pendiente de prueba en dispositivo"
     }
+  },
+  "noche28": {
+    "fecha": "2026-11-28",
+    "nota": "Pulido visual (cielo, calzada, colinas/bruma). Solo shaders y colores: sin geometría ni llamadas nuevas.",
+    "antes": {
+      "lagunaLlamadas": 59,
+      "lagunaTriangulos": 78407,
+      "rendererInfoCapturas": "58-71 llamadas · 87 206-102 484 triángulos"
+    },
+    "despues": {
+      "lagunaLlamadas": 59,
+      "lagunaTriangulos": 78407,
+      "rendererInfoCapturas": "55-74 llamadas · 87 206-104 358 triángulos (máx. d-laguna con Lía)"
+    },
+    "limites": {
+      "llamadas": 90,
+      "triangulos": 110000
+    }
+  },
+  "perf_noche28": {
+    "fecha": "2026-11-29",
+    "laguna-de-las-animas": {
+      "medir": {
+        "calls": 59,
+        "triangles": 78407
+      },
+      "headless_parrilla": {
+        "calls": 63,
+        "triangles": 91564,
+        "msJs_x1": 1.06,
+        "msJs_x4": 3.43
+      }
+    },
+    "desvan-de-las-maravillas": {
+      "medir": {
+        "calls": 43,
+        "triangles": 53782
+      },
+      "headless_parrilla": {
+        "calls": 47,
+        "triangles": 65312,
+        "msJs_x1": 0.65,
+        "msJs_x4": 2.74
+      }
+    },
+    "nota": "msJs = tiempo de CPU en renderer.render por fotograma; el intervalo entre fotogramas (50-70 ms) es rasterizado por SwiftShader, no representa un móvil. Sin optimizaciones necesarias: ambas pistas bajo 90 llamadas/110 000 triángulos/16 ms. Pendiente de prueba en dispositivo."
   }
 }

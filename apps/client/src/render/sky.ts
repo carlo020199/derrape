@@ -6,7 +6,7 @@ import * as THREE from "three";
  * con el plano lejano a 260 m y volvería el cielo negro). La niebla no la tiñe.
  * En carrera hay que recentrarla en la cámara: la pista es más grande que el radio.
  */
-export function createGradientSky(zenith: number, horizon: number, radius = 230, glow?: number): THREE.Mesh {
+export function createGradientSky(zenith: number, horizon: number, radius = 230, glow?: number, deep?: { rise: number; mid: number; midMix: number }): THREE.Mesh {
   // Con toque de color en el horizonte hace falta más resolución vertical para que el degradado no se vea a franjas.
   const geo = glow === undefined ? new THREE.SphereGeometry(radius, 16, 8) : new THREE.SphereGeometry(radius, 24, 20);
   const pos = geo.attributes.position!;
@@ -14,11 +14,15 @@ export function createGradientSky(zenith: number, horizon: number, radius = 230,
   const top = new THREE.Color(zenith);
   const hor = new THREE.Color(horizon);
   const tint = new THREE.Color(glow ?? horizon);
+  const mid = new THREE.Color(deep?.mid ?? horizon);
   const c = new THREE.Color();
   for (let i = 0; i < pos.count; i++) {
     const y = pos.getY(i) / radius;
-    const t = THREE.MathUtils.smoothstep(y, -0.05, 0.72);
+    // `deep` (Ánimas): en vertical la cámara solo ve unos 30° sobre el horizonte, así que el cenit tiene que llegar antes
+    // (`rise`) y pasar por un tono medio más saturado (Ánima prof.) para que no quede un gris lavanda.
+    const t = THREE.MathUtils.smoothstep(y, -0.05, deep?.rise ?? 0.72);
     c.copy(hor).lerp(top, t);
+    if (deep) c.lerp(mid, deep.midMix * Math.sin(Math.PI * t));
     // Franja del toque (#9B6BFF) justo sobre el horizonte, suave.
     if (glow !== undefined) c.lerp(tint, 0.38 * Math.exp(-Math.pow((y - 0.07) / 0.09, 2)));
     colors[i * 3] = c.r;
@@ -158,11 +162,12 @@ export function createClouds(niebla: number, sombra: number, radius = 218): THRE
 }
 
 /** Colinas lejanas escalonadas: tres anillos de silueta morada, cada uno más claro cuanto más lejos. */
-export function createHills(radius = 204): THREE.Mesh {
+export function createHills(radius = 204, aerial = false): THREE.Mesh {
   const parts: { geo: THREE.BufferGeometry; color: number }[] = [];
   const layers = [
-    { r: radius, color: 0x4f4370, h: 26, seed: 3 },
-    { r: radius - 7, color: 0x3a3058, h: 20, seed: 8 },
+    // `aerial` (ejemplo1): la capa lejana se funde con la bruma lavanda y las cercanas se hunden en índigo.
+    { r: radius, color: aerial ? 0x5d4a9a : 0x4f4370, h: 26, seed: 3 },
+    { r: radius - 7, color: aerial ? 0x433470 : 0x3a3058, h: 20, seed: 8 },
     { r: radius - 14, color: 0x2e2547, h: 13, seed: 15 },
   ];
   const seg = 72;
@@ -212,13 +217,13 @@ export function createHills(radius = 204): THREE.Mesh {
  * Bruma baja: un anillo con alfa por vértice (Niebla) que vela las colinas y la base de las nubes, más densa pegada al horizonte.
  * Un solo mesh traslúcido que prueba profundidad sin escribirla: lo más cercano que 186 m lo tapa y solo vela el cielo y lo muy lejano. Cuelga de la cúpula.
  */
-export function createHaze(color: number, radius = 186): THREE.Mesh {
+export function createHaze(color: number, radius = 186, dense = false): THREE.Mesh {
   const seg = 48;
   const rows = [
     [-30, 0.0],
     [0, 0.0],
-    [5, 0.42],
-    [18, 0.2],
+    [5, dense ? 0.55 : 0.42],
+    [18, dense ? 0.3 : 0.2],
     [44, 0.0],
   ] as const;
   const c = new THREE.Color(color);
