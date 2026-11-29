@@ -1,4 +1,4 @@
-ESTADO: COMPLETO
+ESTADO: PARCIAL
 
 ## Qué se ha hecho
 - Rama `perf/noche-28` creada desde `origin/main`.
@@ -16,6 +16,7 @@ ESTADO: COMPLETO
 - /workspace/derrape-release/NOCHE_T3_HECHO.md
 
 ## Qué falta
+- **El objetivo «asegurar 60 fps en móvil» NO está verificado**: en el box no hay iPhone ni Android; solo hay métricas proxy (llamadas, triángulos, ms de CPU de dibujado con throttling 4×), todas bajo los presupuestos. Por eso el estado es PARCIAL.
 - Fps reales en iPhone/Android: solo los confirma Carlo (pendiente de prueba en dispositivo).
 
 ## Cómo comprobarlo
