@@ -54,3 +54,8 @@ ESTADO: COMPLETO
 ## Actualización: dif. 1 (contorno)
 - Contorno de Lía y Calavera Chispas inflado 0,025 m por las normales (commit propio). Hydrogen: aceptación **parcial**. Cifras tras este cambio: triángulos en capturas +0,05 % a +0,18 % frente a antes; llamadas idénticas; tests 292/292, bot OK, lint 0, build 0.
 - Estado de las 3 primeras: dif. 1 corregida en parte (Hydrogen: parcial); dif. 2 corregida (Hydrogen: parcial); dif. 3 corregida en parte (Hydrogen: no). Las tres tienen cambio y/o justificación documentada; Hydrogen no da por cerrada ninguna del todo.
+
+## Actualización final: dif. 3 (ruedas)
+- Causa real: sección del neumático de 4 lados + aro de flanco de 12. Ahora neumático 6×16 y aro 3×16, con recortes menores en Medianoche. Evidencia: docs/screenshots/release1/ruedas-antes-despues.png.
+- Cifras definitivas: Lía+Hueso 9 516; Lía+Medianoche 9 978 (≤ 10 000); Calavera+Medianoche 8 452. Capturas: triángulos +0,10 % a +0,20 %, llamadas idénticas; medir Laguna 59 · 78 407. Tests 292/292, bot OK, lint 0, build 0.
+- Hydrogen sigue sin aceptar la dif. 3 (y acepta solo parcialmente la 1 y la 2). Desacuerdo abierto, documentado.
