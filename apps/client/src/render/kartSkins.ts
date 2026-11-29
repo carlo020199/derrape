@@ -26,12 +26,12 @@ export interface BuiltKartSkin {
 function wheel(p: Parts, r: number, w: number, x: number, z: number, rim: number) {
   const sign = Math.sign(x || 1);
   const tube = r * 0.36;
-  p.add(new THREE.TorusGeometry(r * 0.66, tube, 4, 24), TYRE, [x, r, z], [0, half, 0], [1, 1, w / (2 * tube)]);
+  p.add(new THREE.TorusGeometry(r * 0.66, tube, 6, 16), TYRE, [x, r, z], [0, half, 0], [1, 1, w / (2 * tube)]);
   // Aro de flanco en morado medio (#4A3F66): da volumen y lee la rueda como neumático, no como mancha negra (3×12 = 72 triángulos).
-  p.add(new THREE.TorusGeometry(r * 0.86, r * 0.06, 3, 12), 0x4a3f66, [x + sign * w * 0.4, r, z], [0, half, 0]);
-  p.add(new THREE.CylinderGeometry(r * 0.5, r * 0.5, w * 0.56, 12), rim, [x + sign * w * 0.18, r, z], [0, 0, half]);
+  p.add(new THREE.TorusGeometry(r * 0.86, r * 0.06, 3, 16), 0x4a3f66, [x + sign * w * 0.4, r, z], [0, half, 0]);
+  p.add(new THREE.CylinderGeometry(r * 0.5, r * 0.5, w * 0.56, 10), rim, [x + sign * w * 0.18, r, z], [0, 0, half]);
   p.add(new THREE.CylinderGeometry(r * 0.2, r * 0.2, w * 0.64, 6), NOCHE, [x + sign * w * 0.18, r, z], [0, 0, half]);
-  p.add(new THREE.SphereGeometry(r * 0.2, 6, 4), HUESO, [x + sign * w * 0.47, r, z], [0, 0, 0], [0.4, 1, 1]);
+  p.add(new THREE.SphereGeometry(r * 0.2, 5, 4), HUESO, [x + sign * w * 0.47, r, z], [0, 0, 0], [0.4, 1, 1]);
 }
 
 /** Escape cilíndrico apuntando hacia atrás; devuelve la boca (donde nace la llama). */
@@ -140,7 +140,7 @@ export function buildMedianocheKart(look: KartLook): BuiltKartSkin {
   const lamps: THREE.Vector3[] = [];
   for (const s of [-1, 1] as const) {
     const lx = s * 0.4;
-    p.add(new THREE.TorusGeometry(0.16, 0.035, 6, 14), NOCHE, [lx, 0.56, fz + 0.86]);
+    p.add(new THREE.TorusGeometry(0.16, 0.035, 6, 12), NOCHE, [lx, 0.56, fz + 0.86]);
     g.add(new THREE.SphereGeometry(0.14, 10, 8), LLAMA, [lx, 0.56, fz + 0.88], [0, 0, 0], [1, 1, 0.55]);
     lamps.push(new THREE.Vector3(lx, 0.56, fz + 1.0));
     g.rounded(0.2, 0.09, 0.05, BRASA, [s * 0.42, 0.6, rz - 0.62], undefined, 0.02);
