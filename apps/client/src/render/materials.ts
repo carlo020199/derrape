@@ -175,8 +175,8 @@ float edgeW = smoothstep(0.5, 1.8, vRoad.z - abs(vRoad.x));
   vec2 off = vec2(mh(ci + 1.7), mh(ci + 5.1)) * 0.5 + 0.25;
   float rad = 0.18 + 0.14 * mh(ci + 9.9);
   float aa = max(fwidth(cell.x), fwidth(cell.y));
-  float dot_ = (1.0 - smoothstep(rad - aa, rad + aa, length(fract(cell) - off))) * step(0.55, mh(ci + 7.3));
-  mottle += 1.6 * dot_ * (1.0 - smoothstep(24.0, 40.0, cam)) * edgeW * (0.7 + 0.6 * mh(ci + 3.3));
+  float dot_ = (1.0 - smoothstep(rad - aa, rad + aa, length(fract(cell) - off))) * step(0.62, mh(ci + 7.3));
+  mottle += 1.3 * dot_ * (1.0 - smoothstep(24.0, 40.0, cam)) * edgeW * (0.7 + 0.6 * mh(ci + 3.3));
 }
 {
   vec2 cell = vWP.xz * 1.0 + 40.0;
@@ -184,13 +184,18 @@ float edgeW = smoothstep(0.5, 1.8, vRoad.z - abs(vRoad.x));
   vec2 off = vec2(mh(ci + 2.9), mh(ci + 6.1)) * 0.4 + 0.3;
   float rad = 0.14 + 0.1 * mh(ci + 4.4);
   float aa = max(fwidth(cell.x), fwidth(cell.y));
-  float dot_ = (1.0 - smoothstep(rad - aa, rad + aa, length(fract(cell) - off))) * step(0.5, mh(ci + 8.8));
-  mottle += 1.2 * dot_ * smoothstep(6.0, 12.0, cam) * (1.0 - smoothstep(34.0, 56.0, cam)) * edgeW * (0.7 + 0.6 * mh(ci + 5.5));
+  float dot_ = (1.0 - smoothstep(rad - aa, rad + aa, length(fract(cell) - off))) * step(0.58, mh(ci + 8.8));
+  mottle += 1.0 * dot_ * smoothstep(6.0, 12.0, cam) * (1.0 - smoothstep(34.0, 56.0, cam)) * edgeW * (0.7 + 0.6 * mh(ci + 5.5));
 }
-diffuseColor.rgb *= mottle;`,
+diffuseColor.rgb *= mottle;
+// Línea guía Espectro #3FF2C8 a ~0,5 m del borde (ejemplo1): fina, nítida, y más ancha de lo que mide un píxel para que no desaparezca lejos.
+float edgeD = vRoad.z - abs(vRoad.x);
+float lineW = max(0.1, fwidth(edgeD) * 1.1);
+float guide = (1.0 - smoothstep(lineW, lineW * 1.5, abs(edgeD - 0.55))) * step(0.3, vRoad.z);
+diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.05, 0.88, 0.58) * 0.5, guide);`,
       )
       // El emisivo aporta casi toda la luz del asfalto: también lleva las manchas.
-      .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance *= mottle;");
+      .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance *= mottle;\ntotalEmissiveRadiance = mix(totalEmissiveRadiance, vec3(0.05, 0.88, 0.58) * 0.85, guide);");
   };
   return mat;
 }
@@ -203,8 +208,9 @@ export function animasAsphaltMaterial(): THREE.MeshToonMaterial {
       mottle(
         new THREE.MeshToonMaterial({
           color: PALETTE.ciruela,
-          emissive: PALETTE.ciruela,
-          emissiveIntensity: 1.4,
+          // Índigo saturado (ejemplo1: #291F53 / #1F234C), no el gris lavanda de Ciruela: Ánima prof. a baja intensidad.
+          emissive: PALETTE.animaProfunda,
+          emissiveIntensity: 0.2,
           gradientMap: animasAsphaltGradient(),
           side: THREE.DoubleSide,
         }),

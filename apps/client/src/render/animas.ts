@@ -674,8 +674,10 @@ export function decorateAnimas(scene: THREE.Object3D, track: Track, def: TrackDe
   if (dome) {
     dome.add(stars());
     dome.add(createClouds(PALETTE.niebla, PALETTE.sombra));
-    dome.add(createHills());
-    dome.add(createHaze(PALETTE.niebla));
+    dome.add(createHills(204, def.theme !== "desvan"));
+    // Laguna: bruma entre Niebla y Ánima, luminosa y violeta (no gris) y algo más densa. Desván conserva la suya.
+    const lagunaAire = def.theme !== "desvan";
+    dome.add(createHaze(lagunaAire ? new THREE.Color(PALETTE.niebla).lerp(new THREE.Color(PALETTE.anima), 0.3).getHex() : PALETTE.niebla, 186, lagunaAire));
     const moon = createAnimasMoon(9);
     // Delante del kart en la salida (la recta mira a +z), alta y algo a la izquierda del eje.
     moon.position.set(40, 62, 200).setLength(214);
