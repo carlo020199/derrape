@@ -511,9 +511,25 @@ function buildLod(look: KartLook, color: number, c: CharacterDef): { kart: THREE
   return { kart: p.build(), driver: d.build() };
 }
 
-function outlined(geo: THREE.BufferGeometry, parent: THREE.Object3D) {
-  const shell = new THREE.Mesh(geo, outlineMat);
-  shell.scale.setScalar(1.04);
+const shellCache = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
+/** Copia de la malla inflada 0,025 m a lo largo de sus normales: grosor uniforme (el escalado desde el origen ensucia cuencas y dientes). */
+function inflated(geo: THREE.BufferGeometry, d = 0.025): THREE.BufferGeometry {
+  let out = shellCache.get(geo);
+  if (out) return out;
+  out = geo.clone();
+  const pos = out.getAttribute("position");
+  const nor = out.getAttribute("normal");
+  for (let i = 0; i < pos.count; i++) pos.setXYZ(i, pos.getX(i) + nor.getX(i) * d, pos.getY(i) + nor.getY(i) * d, pos.getZ(i) + nor.getZ(i) * d);
+  pos.needsUpdate = true;
+  out.userData.shared = true;
+  shellCache.set(geo, out);
+  return out;
+}
+
+/** Contorno + malla. `even`: contorno de grosor uniforme (pilotos del release); si no, el casco escalado de siempre. */
+function outlined(geo: THREE.BufferGeometry, parent: THREE.Object3D, even = false) {
+  const shell = new THREE.Mesh(even ? inflated(geo) : geo, outlineMat);
+  if (!even) shell.scale.setScalar(1.04);
   shell.name = "contorno";
   parent.add(shell);
   parent.add(new THREE.Mesh(geo, boneMat));
@@ -581,16 +597,16 @@ export function createKartModel(color: number = BRASA, characterId: string = DEF
   let eyes: THREE.Mesh;
 
   if (pilot) {
-    shells.push(outlined(pilot.body, driverBody));
+    shells.push(outlined(pilot.body, driverBody, true));
     head.position.copy(pilot.headPos);
-    shells.push(outlined(pilot.head, head));
+    shells.push(outlined(pilot.head, head, true));
     eyes = new THREE.Mesh(pilot.eyes, eyeMat);
     head.add(eyes);
     pilot.arms.forEach((a, i) => {
       const g = new THREE.Group();
       g.position.copy(a.pivot);
       g.rotation.set(ARM_REST, 0, 0);
-      shells.push(outlined(a.geo, g));
+      shells.push(outlined(a.geo, g, true));
       driver.add(g);
       armPivots[i] = g;
       hiExtra.push(g);

@@ -55,7 +55,19 @@ describe("pilotos y karts redondeados", () => {
           if (o.name === "contorno") shells.push(o as Mesh);
         });
         expect(shells.length).toBeGreaterThanOrEqual(2);
-        for (const s of shells) expect(s.scale.x).toBeCloseTo(1.04);
+        // Los demás conservan el casco escalado 1,04. Los pilotos del release llevan el contorno inflado 0,025 m por las normales (grosor uniforme), sin escalar.
+        const release = c.id === "lia" || c.id === "calavera-chispas";
+        if (!release) for (const s of shells) expect(s.scale.x).toBeCloseTo(1.04);
+        else for (const s of shells) {
+          expect(s.scale.x).toBeCloseTo(1);
+          const base = s.parent!.children.find((o) => o !== s && (o as Mesh).isMesh) as Mesh;
+          const a = s.geometry.getAttribute("position");
+          const b = base.geometry.getAttribute("position");
+          expect(a.count).toBe(b.count);
+          let moved = 0;
+          for (let i = 0; i < a.count; i += 37) moved = Math.max(moved, Math.hypot(a.getX(i) - b.getX(i), a.getY(i) - b.getY(i), a.getZ(i) - b.getZ(i)));
+          expect(moved).toBeCloseTo(0.025, 3);
+        }
         expect(m.exhausts.length).toBeGreaterThan(0);
         for (const e of m.exhausts) expect(e.position.z).toBeLessThan(0.2);
       }
