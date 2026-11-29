@@ -20,7 +20,7 @@ ESTADO: COMPLETO
 
 ## Cifras
 - `npm test` 292/292; bot «piloto automático» OK; `npm run lint` 0; `npm run build` 0.
-- Piloto+coche de cerca: Lía+Medianoche 9 910 (antes 9 866); Calavera+Medianoche 8 384 (antes 8 340); Hueso +20 (4 020). Subida ≈ +0,4 % máx. (límite 5 %, tope 10 000).
+- Piloto+coche de cerca: Lía+Medianoche 9 910 (antes 9 866); Calavera+Medianoche 8 384 (antes 8 300); Hueso +20 (4 020). Subida ≈ +0,4 % máx. (límite 5 %, tope 10 000).
 - `npm run medir` Laguna: 59 llamadas · 78 407 triángulos, idéntico al de main.
 - `renderer.info` en capturas (antes → después): Lía d-laguna 74 · 104 406 → 104 402; Calavera d-laguna 71 · 102 484 → 102 616 (+0,13 %). Llamadas sin cambio.
 
