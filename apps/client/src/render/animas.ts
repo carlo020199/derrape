@@ -715,11 +715,9 @@ export function decorateAnimas(scene: THREE.Object3D, track: Track, def: TrackDe
     placeOnTrack(jaw, lip.x, lip.y, lip.z, lip.heading);
     jaw.name = "mandibula";
     const brasaMat = new THREE.MeshBasicMaterial({ color: BRASA });
-    for (let i = 0; i < 3; i++) {
-      const band = new THREE.Mesh(new THREE.BoxGeometry(7.4, 0.22, 0.42), brasaMat);
-      band.position.set(0, 0.85 + i * 0.48, -0.35);
-      jaw.add(band);
-    }
+    const bandBox = new THREE.BoxGeometry(7.4, 0.22, 0.42);
+    jaw.add(new THREE.Mesh(merge([0, 1, 2].map((i) => bake(bandBox, M(0, 0.85 + i * 0.48, -0.35), BRASA))), brasaMat));
+    bandBox.dispose();
     scene.add(jaw);
     const eyeGeo = new THREE.SphereGeometry(0.78, 12, 10);
     const eyes = new THREE.InstancedMesh(eyeGeo, new THREE.MeshBasicMaterial({ color: ANIMA }), 2);
