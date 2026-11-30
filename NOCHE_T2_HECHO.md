@@ -10,6 +10,12 @@ ESTADO: COMPLETO
 - (5) `npm test` 295/295, `npm run build`, `npm run lint` y test del bot en verde.
 - Hydrogen: 1 llamada real (de 3 permitidas), sin 429/503: `docs/release-v1/HYDROGEN_DALI30_T2.md`. Veredicto: asfalto mejora mucho, nubes mejoran sutilmente, escapes igual que antes (ya brillaban), y señala suelo más plano.
 
+## Evidencia de los escapes (revisada en las capturas regeneradas)
+- Salida con el kart parado (0 km/h), Calavera+Medianoche, `calavera-chispas-a-salida.png`: los dos escapes traseros brillan con su llama saliendo hacia atrás.
+- Selección, `seleccion-lia.png` y `seleccion-calavera-chispas.png`: el escape visible brilla en Llama/Brasa y apunta hacia atrás y arriba, siguiendo el eje del tubo.
+- Lía+Hueso en `d-laguna.png` y `hoja-b-recta-campanario.png`: brillo naranja en la boca de ambos escapes, parada.
+- Antes/después de los escapes: el test de rigidez es de regresión (el modelo ya era rígido); el cambio real es el eje propio de la llama y el brillo fijo de boca.
+
 ## Cifras (`medidas.json` → `dali30_t2`)
 - `medir` con 8 karts, Laguna: 60 llamadas / 83 191 → 82 841 triángulos (no suben).
 - Capturas Lía: llamadas idénticas a antes; triángulos de d-laguna 82 442 → igual o menor (ver json). Calavera d-laguna: 51 llamadas, 80 564 → 80 262.
