@@ -615,5 +615,90 @@
         }
       }
     }
+  },
+  "dali30_t3": {
+    "fecha": "2026-12-01",
+    "nota": "Agua que se adapta al terreno: cuenca hundida, orilla irregular sobre el agua, malla del agua recortada por profundidad por vértice, ondulación 2,5 cm, degradado #1FA896→#7FFFE0. Cifras de capturas = renderer.info por software, pendiente de prueba en dispositivo.",
+    "antes": {
+      "medir_4_karts": {
+        "calls": 52,
+        "triangles": 81037
+      }
+    },
+    "despues": {
+      "medir_4_karts": {
+        "calls": 53,
+        "triangles": 84535
+      },
+      "capturas_lia": {
+        "a-salida": {
+          "calls": 64,
+          "triangles": 98860,
+          "c3_lagunaPct": 0.49,
+          "c7_regionPlanaMayorPctPantalla": 23.95
+        },
+        "b-recta-campanario": {
+          "calls": 62,
+          "triangles": 96364,
+          "c3_lagunaPct": 0.5,
+          "c7_regionPlanaMayorPctPantalla": 32.98
+        },
+        "c-curva-valla": {
+          "calls": 69,
+          "triangles": 104266,
+          "c3_lagunaPct": 0.78,
+          "c7_regionPlanaMayorPctPantalla": 30.18
+        },
+        "d-laguna": {
+          "calls": 54,
+          "triangles": 84810,
+          "c3_lagunaPct": 3.93,
+          "c7_regionPlanaMayorPctPantalla": 18.98
+        },
+        "e-frontal": {
+          "calls": 58,
+          "triangles": 96300,
+          "c3_lagunaPct": 0.68,
+          "c7_regionPlanaMayorPctPantalla": 32.04
+        }
+      },
+      "capturas_calavera_chispas": {
+        "a-salida": {
+          "calls": 61,
+          "triangles": 97006,
+          "c3_lagunaPct": 0.16,
+          "c7_regionPlanaMayorPctPantalla": 23.02
+        },
+        "b-recta-campanario": {
+          "calls": 59,
+          "triangles": 94514,
+          "c3_lagunaPct": 0.17,
+          "c7_regionPlanaMayorPctPantalla": 31.73
+        },
+        "c-curva-valla": {
+          "calls": 66,
+          "triangles": 102408,
+          "c3_lagunaPct": 0.43,
+          "c7_regionPlanaMayorPctPantalla": 28.93
+        },
+        "d-laguna": {
+          "calls": 51,
+          "triangles": 82960,
+          "c3_lagunaPct": 3.59,
+          "c7_regionPlanaMayorPctPantalla": 17.11
+        },
+        "e-frontal": {
+          "calls": 55,
+          "triangles": 94470,
+          "c3_lagunaPct": 0.13,
+          "c7_regionPlanaMayorPctPantalla": 31.11
+        }
+      }
+    },
+    "limites": {
+      "llamadas": 60,
+      "triangulos": 95000,
+      "karts": 4
+    }
   }
 }
