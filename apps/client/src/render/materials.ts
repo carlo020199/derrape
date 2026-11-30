@@ -164,28 +164,27 @@ float oil = mn(vec2(vRoad.y * 0.16, vRoad.x * 0.55 + 31.0));
 float oilZone = max(1.0 - smoothstep(0.0, 1.6, abs(vRoad.x)), rut);
 mottle *= 1.0 - 0.55 * smoothstep(0.58, 0.66, oil) * (0.45 + 0.55 * oilZone);
 mottle *= mix(0.38, 1.0, smoothstep(0.0, 2.2, vRoad.z - abs(vRoad.x)));
-// Gravilla y esquirlas de hueso: puntos redondos sueltos y claros en celdas del suelo, en dos capas para que el plano liso
-// se rompa a cualquier distancia: fina (celdas de 33 cm, hasta ~35 m) y gruesa (celdas de 1 m, de 7 a ~55 m).
-// Se desvanecen con la distancia para no brillar como estática.
+// Lunares sueltos, grandes y espaciados, de contraste muy bajo: ±4 % de valor (unos claros y otros oscuros), en dos capas
+// (celdas de 1,25 m hasta ~35 m y de 2,5 m de 7 a ~55 m). Se desvanecen con la distancia para no leerse como estática.
 float cam = distance(vWP, cameraPosition);
 float edgeW = smoothstep(0.5, 1.8, vRoad.z - abs(vRoad.x));
 {
-  vec2 cell = vWP.xz * 3.0;
+  vec2 cell = vWP.xz * 0.8;
   vec2 ci = floor(cell);
-  vec2 off = vec2(mh(ci + 1.7), mh(ci + 5.1)) * 0.5 + 0.25;
-  float rad = 0.18 + 0.14 * mh(ci + 9.9);
+  vec2 off = vec2(mh(ci + 1.7), mh(ci + 5.1)) * 0.4 + 0.3;
+  float rad = 0.2 + 0.12 * mh(ci + 9.9);
   float aa = max(fwidth(cell.x), fwidth(cell.y));
-  float dot_ = (1.0 - smoothstep(rad - aa, rad + aa, length(fract(cell) - off))) * step(0.62, mh(ci + 7.3));
-  mottle += 1.3 * dot_ * (1.0 - smoothstep(24.0, 40.0, cam)) * edgeW * (0.7 + 0.6 * mh(ci + 3.3));
+  float dot_ = (1.0 - smoothstep(rad - aa, rad + aa, length(fract(cell) - off))) * step(0.7, mh(ci + 7.3));
+  mottle *= 1.0 + 0.04 * (mh(ci + 3.3) < 0.5 ? -1.0 : 1.0) * dot_ * (1.0 - smoothstep(24.0, 40.0, cam)) * edgeW;
 }
 {
-  vec2 cell = vWP.xz * 1.0 + 40.0;
+  vec2 cell = vWP.xz * 0.4 + 40.0;
   vec2 ci = floor(cell);
   vec2 off = vec2(mh(ci + 2.9), mh(ci + 6.1)) * 0.4 + 0.3;
-  float rad = 0.14 + 0.1 * mh(ci + 4.4);
+  float rad = 0.16 + 0.1 * mh(ci + 4.4);
   float aa = max(fwidth(cell.x), fwidth(cell.y));
-  float dot_ = (1.0 - smoothstep(rad - aa, rad + aa, length(fract(cell) - off))) * step(0.58, mh(ci + 8.8));
-  mottle += 1.0 * dot_ * smoothstep(6.0, 12.0, cam) * (1.0 - smoothstep(34.0, 56.0, cam)) * edgeW * (0.7 + 0.6 * mh(ci + 5.5));
+  float dot_ = (1.0 - smoothstep(rad - aa, rad + aa, length(fract(cell) - off))) * step(0.66, mh(ci + 8.8));
+  mottle *= 1.0 + 0.04 * (mh(ci + 5.5) < 0.5 ? -1.0 : 1.0) * dot_ * smoothstep(6.0, 12.0, cam) * (1.0 - smoothstep(34.0, 56.0, cam)) * edgeW;
 }
 diffuseColor.rgb *= mottle;
 // Línea guía Espectro #3FF2C8 a ~0,5 m del borde (ejemplo1): fina, nítida, y más ancha de lo que mide un píxel para que no desaparezca lejos.

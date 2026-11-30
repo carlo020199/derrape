@@ -238,6 +238,8 @@ export function paintExhaust(
   const core = turbo ? t.core : PALETTE.llama;
   const mid = turbo ? t.mid : PALETTE.brasa;
   const edge = turbo ? t.edge : PALETTE.brasa;
+  // Brillo de la boca, siempre (kart parado, salida, carrera, selección): Llama en reposo, sin luz real.
+  fire.flame(at, core, Math.max(0.09, length * 0.3));
   const n = boost ? (tint === "tri" ? 15 : 12) : 9;
   _side.set(dir.z, 0, -dir.x);
   if (_side.lengthSq() < 1e-4) _side.set(1, 0, 0);

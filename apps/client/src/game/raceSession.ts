@@ -71,7 +71,7 @@ import type { Net } from "../net/net";
 import { BlobShadows } from "../render/blobShadow";
 import type { ChaseCamera } from "../render/chaseCamera";
 import { ItemsView } from "../render/itemsView";
-import { createKartModel, type KartModel } from "../render/kartModel";
+import { createKartModel, exhaustAxis, type KartModel } from "../render/kartModel";
 import { PALETTE, toonMaterial } from "../render/materials";
 import { Minimap } from "../render/minimap";
 import { createGradientSky, createMoon, lighten } from "../render/sky";
@@ -729,7 +729,6 @@ export function createRaceSession(view: GameView, opts: SessionOptions): RaceSes
   // --- Dibujo ---
   const wheelWorld = new THREE.Vector3();
   const flameDir = new THREE.Vector3();
-  const localFlame = new THREE.Vector3(0, 0.28, -1).normalize();
   function paintKartFire(
     m: KartModel,
     view: { driftDir: number; level: number; spinning: boolean; boosting: boolean; tint?: BoostTint },
@@ -741,8 +740,7 @@ export function createRaceSession(view: GameView, opts: SessionOptions): RaceSes
     const mode = view.boosting ? "boost" : view.driftDir !== 0 && view.level > 0 ? "drift" : "idle";
     const reach = (mode === "boost" ? (tint === "tri" ? 1.6 : tint === "orange" ? 1.4 : 1.2) : mode === "drift" ? 0.45 : 0.35) * (m.detail ? 1 : 0.4);
     for (const a of m.exhausts) {
-      a.updateWorldMatrix(true, false);
-      flameDir.copy(localFlame).transformDirection(a.matrixWorld);
+      exhaustAxis(a, flameDir);
       paintExhaust(fire, a.getWorldPosition(flameAt), flameDir, m.flameLength * reach * grow, mode, time, dt, tint);
     }
     for (const a of m.lamps) {
