@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { Parts, mix, type Vec3 } from "./parts";
-import { buildHuesoKart, buildMedianocheKart, type BuiltKartSkin } from "./kartSkins";
+import { buildHuesoKart, buildMedianocheKart, type BuiltKartSkin, type ExhaustDef } from "./kartSkins";
 import { buildChispas, buildLia, type BuiltPilot } from "./pilots";
 import { PALETTE, driverOutlineMaterial, sharedBoneToon, sharedVertexToon } from "./materials";
 import {
@@ -29,7 +29,7 @@ export interface KartModel {
   body: THREE.Group;
   /** Posiciones locales de las ruedas traseras, para las chispas. */
   rearWheels: THREE.Vector3[];
-  /** Bocas de escape, en el chasis. */
+  /** Bocas de escape: hijos rígidos de `body`, con posición y rotación locales fijas; su eje +Z es el de salida (ver `exhaustAxis`). */
   exhausts: THREE.Object3D[];
   /** Faros delanteros (Medianoche): reciben un halo aditivo. */
   lamps: THREE.Object3D[];
@@ -73,7 +73,7 @@ interface BuiltKart {
   lamps?: THREE.Vector3[];
   seat: THREE.Vector3;
   rear: THREE.Vector3[];
-  exhausts: THREE.Vector3[];
+  exhausts: ExhaustDef[];
 }
 
 interface BuiltDriver {
@@ -208,14 +208,14 @@ function buildKartGeometry(look: KartLook, color: number): BuiltKart {
   }
 
   // Escapes: 4 en los pesados, pareja central en Derrapín, 2 en el resto.
-  const exhausts: THREE.Vector3[] = [];
+  const exhausts: ExhaustDef[] = [];
   const tilt = -Math.PI / 2 + (25 * Math.PI) / 180;
   const dir = new THREE.Vector3(0, 1, 0).applyEuler(new THREE.Euler(tilt, 0, 0));
   const addExhaust = (x: number, y: number, z: number) => {
     const mouth = new THREE.Vector3(x, y, z);
     const center = mouth.clone().addScaledVector(dir, -0.28);
     p.cyl(0.09, 0.15, 0.7, MARFIL, [center.x, center.y, center.z], [tilt, 0, 0]);
-    exhausts.push(mouth);
+    exhausts.push({ pos: mouth, dir: dir.clone() });
   };
   const ey = yBody + 0.06;
   const ez = -len * 0.58;
@@ -478,6 +478,23 @@ function pin(parent: THREE.Object3D, pos: THREE.Vector3) {
   return o;
 }
 
+/** Boca de escape fija en el chasis: +Z local = eje de salida. No se toca nunca después (ni ruedas, ni volante, ni cámara). */
+function pinExhaust(parent: THREE.Object3D, e: ExhaustDef) {
+  const o = pin(parent, e.pos);
+  o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), e.dir);
+  o.matrixAutoUpdate = false;
+  o.updateMatrix();
+  o.name = "escape";
+  return o;
+}
+
+const _axisZ = new THREE.Vector3(0, 0, 1);
+/** Eje de salida del escape en el mundo (sale por detrás del chasis, nunca mira a la cámara). */
+export function exhaustAxis(pin: THREE.Object3D, out: THREE.Vector3) {
+  pin.updateWorldMatrix(true, false);
+  return out.copy(_axisZ).transformDirection(pin.matrixWorld);
+}
+
 /** Color de la carrocería del modelo barato: el de la piel si tiene paleta propia, si no el del jugador. */
 function lodBody(look: KartLook, color: number) {
   return look.skin === "hueso" ? HUESO : look.skin === "medianoche" ? SOMBRA : color;
@@ -572,7 +589,7 @@ export function createKartModel(color: number = BRASA, characterId: string = DEF
   body.add(hiKart);
   const glowMesh = parts.glow ? new THREE.Mesh(parts.glow, sharedGlowMaterial()) : null;
   if (glowMesh) body.add(glowMesh);
-  const exhausts = parts.exhausts.map((pos) => pin(body, pos));
+  const exhausts = parts.exhausts.map((e) => pinExhaust(body, e));
   const lamps = (parts.lamps ?? []).map((pos) => pin(body, pos));
   const lod = buildLod(kart.look, color, character);
   lod.kart.userData.shared = false;

@@ -11,13 +11,19 @@ const { noche: NOCHE, hueso: HUESO, huesoSombra: HUESO_SOMBRA, sombra: SOMBRA, c
 const TYRE = 0x141018;
 const half = Math.PI / 2;
 
+/** Boca de escape: posición y eje de salida (unitario), ambos en coordenadas del chasis y fijos. */
+export interface ExhaustDef {
+  pos: THREE.Vector3;
+  dir: THREE.Vector3;
+}
+
 export interface BuiltKartSkin {
   geo: THREE.BufferGeometry;
   /** Piezas emisivas (faros, pilotos traseros): material sin luz. */
   glow: THREE.BufferGeometry | null;
   seat: THREE.Vector3;
   rear: THREE.Vector3[];
-  exhausts: THREE.Vector3[];
+  exhausts: ExhaustDef[];
   /** Faros delanteros: reciben un halo aditivo. */
   lamps: THREE.Vector3[];
 }
@@ -35,14 +41,14 @@ function wheel(p: Parts, r: number, w: number, x: number, z: number, rim: number
 }
 
 /** Escape cilíndrico apuntando hacia atrás; devuelve la boca (donde nace la llama). */
-function exhaust(p: Parts, x: number, y: number, z: number, color: number, tiltDeg = 22, len = 0.5): THREE.Vector3 {
+function exhaust(p: Parts, x: number, y: number, z: number, color: number, tiltDeg = 22, len = 0.5): ExhaustDef {
   const tilt = -half + (tiltDeg * Math.PI) / 180;
   const dir = new THREE.Vector3(0, 1, 0).applyEuler(new THREE.Euler(tilt, 0, 0));
   const mouth = new THREE.Vector3(x, y, z);
   const c = mouth.clone().addScaledVector(dir, -len * 0.5);
   p.add(new THREE.CylinderGeometry(0.085, 0.13, len, 9), color, [c.x, c.y, c.z], [tilt, 0, 0]);
   p.add(new THREE.TorusGeometry(0.095, 0.022, 4, 10), NOCHE, [mouth.x, mouth.y, mouth.z], [tilt + half, 0, 0]);
-  return mouth;
+  return { pos: mouth, dir };
 }
 
 function seatAndWheel(p: Parts, seatY: number, seatZ: number, back: number) {
@@ -162,11 +168,11 @@ export function buildMedianocheKart(look: KartLook): BuiltKartSkin {
   wheel(p, look.rearWheel, look.rearWheelW, rx, rz, ANIMA_PROF);
 
   // Escapes laterales en Hueso sombra (casi horizontales).
-  const sideExhaust = (x: number): THREE.Vector3 => {
+  const sideExhaust = (x: number): ExhaustDef => {
     const mouth = new THREE.Vector3(x, 0.42, rz - 0.52);
     p.add(new THREE.CylinderGeometry(0.075, 0.115, 0.6, 9), HUESO_SOMBRA, [x, 0.42, rz - 0.22], [-half + 0.08, 0, 0]);
     p.add(new THREE.TorusGeometry(0.085, 0.02, 4, 10), NOCHE, [mouth.x, mouth.y, mouth.z], [0.08, 0, 0]);
-    return mouth;
+    return { pos: mouth, dir: new THREE.Vector3(0, Math.sin(0.08), -Math.cos(0.08)) };
   };
   const exhausts = [sideExhaust(-wid * 0.44), sideExhaust(wid * 0.44)];
 
