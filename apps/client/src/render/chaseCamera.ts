@@ -24,10 +24,18 @@ export const CAMERA = {
   reliefHeight: 2.2,
   /** Más campo de visión en vertical: se ven árboles, farolillos y vallas a los lados, como en la referencia. */
   reliefPortraitExtraFov: 14,
-  reliefPortraitDistance: 7.8,
-  reliefPortraitHeight: 4.4,
+  reliefPortraitDistance: 8.6,
+  reliefPortraitHeight: 4.7,
   reliefPortraitLookAhead: 10,
   reliefPortraitLookLift: 0.9,
+  /**
+   * Vista 3/4 en vertical (Dalí C1/C9): la cámara se desplaza hacia el lado izquierdo del kart
+   * este ángulo (°) sobre su eje, para ver el costado del cráneo y no solo la nuca. La mirada
+   * sigue la dirección de la pista (queda a ~7° de ella) y el kart conserva su sitio en pantalla.
+   */
+  reliefPortraitThreeQuarterDeg: 10,
+  /** Fracción del desplazamiento lateral de la cámara que se aplica, en sentido contrario, al punto de mira (acerca el kart al centro). */
+  reliefPortraitLookShift: -0.6,
 };
 
 /** Máxima velocidad de alabeo de la cámara (°/s) y salto vertical por fotograma a 60 fps (m). */
@@ -145,11 +153,19 @@ export class ChaseCamera {
     // En el suelo la cámara se apoya en la normal de la calzada (hacia el interior de la curva).
     // En el aire sigue el arriba del mundo, como hasta ahora.
     const n = cue.airborne ? this.worldUp.set(0, 1, 0) : this.smoothedNormal;
-    const behindX = x - fx * dist + n.x * height;
-    const behindZ = z - fz * dist + n.z * height;
+    // 3/4: la cámara orbita el kart `tq` radianes (lado izquierdo) y la mirada se queda en la dirección de la pista.
+    const tq = portrait ? THREE.MathUtils.degToRad(CAMERA.reliefPortraitThreeQuarterDeg) : 0;
+    const side = Math.sin(tq) * dist;
+    const back = Math.cos(tq) * dist;
+    // Lado de la cámara en el plano (hacia la izquierda del kart): (fz, -fx).
+    const rx = fz;
+    const rz = -fx;
+    const behindX = x - fx * back + rx * side + n.x * height;
+    const behindZ = z - fz * back + rz * side + n.z * height;
     let camBase = y + n.y * height;
-    const lookX = x + fx * lookAhead + n.x * lookLift;
-    const lookZ = z + fz * lookAhead + n.z * lookLift;
+    const lookShift = side * (portrait ? CAMERA.reliefPortraitLookShift : 0);
+    const lookX = x + fx * lookAhead + rx * lookShift + n.x * lookLift;
+    const lookZ = z + fz * lookAhead + rz * lookShift + n.z * lookLift;
     const lookBase = y + n.y * lookLift;
     const underCam = cue.floorAt(behindX, behindZ);
     const underLook = cue.floorAt(lookX, lookZ);

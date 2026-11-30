@@ -57,4 +57,27 @@ describe("cámara de persecución", () => {
     expect(worstY).toBeLessThanOrEqual(CAM_Y_STEP_MAX + 1e-6);
     expect(worstRoll).toBeLessThanOrEqual(ROLL_MAX_DEG + 1e-6);
   });
+
+  it("en vertical la cámara de Ánimas ve el kart en 3/4 (8-12°) y mira casi a lo largo de la pista (≤ 8°)", async () => {
+    const track = buildTrackFromDef(await TRACKS[11]!.load());
+    const cam = new THREE.PerspectiveCamera(66, 390 / 844, 0.1, 260);
+    const chase = new ChaseCamera(cam);
+    const p = pointAt(track, 40);
+    const cue: CameraCue = { relief: true, bankDeg: 0, airborne: false, groundY: p.y, bigJump: false, floorAt: () => p.y };
+    for (let i = 0; i < 240; i++) chase.update(p.x, p.y, p.z, p.heading, 0, 1 / 60, cue);
+    const fx = Math.sin(p.heading);
+    const fz = Math.cos(p.heading);
+    // Ángulo en planta entre el eje del kart y la línea cámara → kart.
+    const toKart = new THREE.Vector2(p.x - cam.position.x, p.z - cam.position.z).normalize();
+    const kartDeg = THREE.MathUtils.radToDeg(Math.acos(toKart.dot(new THREE.Vector2(fx, fz))));
+    expect(kartDeg).toBeGreaterThanOrEqual(8);
+    expect(kartDeg).toBeLessThanOrEqual(12);
+    // Dirección de mirada frente al rumbo de la pista.
+    const dir = new THREE.Vector3();
+    cam.getWorldDirection(dir);
+    const lookDeg = THREE.MathUtils.radToDeg(Math.acos(new THREE.Vector2(dir.x, dir.z).normalize().dot(new THREE.Vector2(fx, fz))));
+    expect(lookDeg).toBeLessThanOrEqual(8);
+    // Ligero picado: la cámara está por encima del kart.
+    expect(cam.position.y).toBeGreaterThan(p.y + 2);
+  });
 });

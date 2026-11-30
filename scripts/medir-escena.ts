@@ -1,6 +1,7 @@
 // Cuenta llamadas de dibujo y triángulos de una carrera en la parrilla.
 // Misma regla que el renderer: un objeto entra entero si su esfera toca el frustum
 // (un InstancedMesh no descarta instancias sueltas). Sin WebGL: el canvas se simula.
+// KARTS=4 npm run medir mide con 4 karts en la parrilla (por defecto 8).
 
 import * as THREE from "three";
 import { TRACKS, buildTrackFromDef, gridPose, pointAt } from "@derrape/shared";
@@ -104,10 +105,15 @@ async function one(id: string) {
   const dist = track.relief ? CAMERA.reliefPortraitDistance : CAMERA.portraitDistance;
   const height = track.relief ? CAMERA.reliefPortraitHeight : CAMERA.portraitHeight;
   const look = track.relief ? CAMERA.reliefPortraitLookAhead : CAMERA.lookAhead;
-  cam.position.set(pose.x - fx * dist, pose.y + height, pose.z - fz * dist);
-  cam.lookAt(pose.x + fx * look, pose.y + 0.8, pose.z + fz * look);
+  // Vista 3/4 de la cámara de relieve en vertical (mismo cálculo que ChaseCamera.updateRelief).
+  const tq = track.relief ? (CAMERA.reliefPortraitThreeQuarterDeg * Math.PI) / 180 : 0;
+  const side = Math.sin(tq) * dist;
+  const back = Math.cos(tq) * dist;
+  const lookShift = track.relief ? side * CAMERA.reliefPortraitLookShift : 0;
+  cam.position.set(pose.x - fx * back + fz * side, pose.y + height, pose.z - fz * back - fx * side);
+  cam.lookAt(pose.x + fx * look + fz * lookShift, pose.y + 0.8, pose.z + fz * look - fx * lookShift);
   cam.updateProjectionMatrix();
-  for (let i = 0; i < karts.length; i++) {
+  for (let i = 0; i < Math.min(karts.length, Number(process.env.KARTS ?? karts.length)); i++) {
     const [c, k, color] = karts[i] ?? karts[0]!;
     const model = createKartModel(color, c, k);
     // Delante de la cámara, como en una carrera: si no, la parrilla queda a la espalda y no cuenta.

@@ -198,9 +198,9 @@ export interface FenceResult {
  * Vallas de hueso en el borde exterior de las curvas: un poste cada ~3,4 m unidos por cuerda.
  * El tramo se corta donde la pista deja de curvar.
  */
-export function createFences(track: Track, spacing = 3.4, maxPosts = 150): FenceResult {
+export function createFences(track: Track, spacing = 3.4, maxPosts = 150, both: [number, number][] = []): FenceResult {
   const edgeLat = (w: number) => w / 2 + track.verge + 0.1;
-  type Post = { x: number; y: number; z: number; run: number; score: number; d: number };
+  type Post = { x: number; y: number; z: number; run: number; score: number; d: number; side: number };
   const all: Post[] = [];
   let run = 0;
   let prevSide = 0;
@@ -216,7 +216,7 @@ export function createFences(track: Track, spacing = 3.4, maxPosts = 150): Fence
     prevSide = side;
     const e = pointAt(track, d, side * edgeLat(p.width));
     const score = Math.abs(p.bank) / 30 + Math.abs(kappa) * 40;
-    all.push({ x: e.x, y: surfaceY({ y: e.y, lateral: side * edgeLat(p.width), bank: p.bank }) - 0.05, z: e.z, run, score, d });
+    all.push({ x: e.x, y: surfaceY({ y: e.y, lateral: side * edgeLat(p.width), bank: p.bank }) - 0.05, z: e.z, run, score, d, side });
   }
   // Presupuesto: nos quedamos con los tramos más curvados (puntuación media por tramo × longitud) hasta `maxPosts`.
   const byRun = new Map<number, Post[]>();
@@ -232,22 +232,45 @@ export function createFences(track: Track, spacing = 3.4, maxPosts = 150): Fence
     keep.add(id);
     total += list.length;
   }
-  const placed = all.filter((q) => keep.has(q.run));
+  // Tramos con valla en los dos bordes (encuadres de captura que piden postes a izquierda y derecha, como d-laguna).
+  // Se añaden aparte del presupuesto y no repiten un poste donde una valla de curva conservada ya lo pone en ese lado.
+  const curved = all.filter((q) => keep.has(q.run));
+  const forced: Post[] = [];
+  both.forEach(([from, to], idx) => {
+    [1, -1].forEach((side, k) => {
+      for (let d = from; d <= to; d += spacing) {
+        if (curved.some((q) => q.side === side && Math.abs(q.d - d) < spacing * 0.9)) continue;
+        const p = pointAt(track, d);
+        const e = pointAt(track, d, side * edgeLat(p.width));
+        forced.push({ x: e.x, y: surfaceY({ y: e.y, lateral: side * edgeLat(p.width), bank: p.bank }) - 0.05, z: e.z, run: 1000 + idx * 2 + k, score: 0, d, side });
+      }
+    });
+  });
+  const placed = [...curved, ...forced.sort((a, b) => a.run - b.run || a.d - b.d)];
   const posts = new THREE.Group();
   posts.name = "vallas-hueso";
   const postGeo = skullPostGeometry();
   const postMat = sharedBoneToon();
   const m = new THREE.Matrix4();
   const CHUNK = 25;
-  for (let c0 = 0; c0 < placed.length; c0 += CHUNK) {
-    const part = placed.slice(c0, c0 + CHUNK);
+  // Grupos de ≤ 25 postes seguidos; los tramos de los dos bordes (run ≥ 1000) van cada uno en su grupo, para que el descarte por esfera siga acotado.
+  const groups: Post[][] = [];
+  for (const q of placed) {
+    const last = groups[groups.length - 1];
+    const forced = q.run >= 1000;
+    if (last && last.length < CHUNK && (last[0]!.run >= 1000) === forced && (!forced || last[0]!.run === q.run)) last.push(q);
+    else groups.push([q]);
+  }
+  let idx = 0;
+  groups.forEach((part, g) => {
     const mesh = new THREE.InstancedMesh(postGeo, postMat, part.length);
-    part.forEach((q, i) => mesh.setMatrixAt(i, m.compose(new THREE.Vector3(q.x, q.y, q.z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), (c0 + i) * 1.7), new THREE.Vector3(POST_SCALE, POST_SCALE, POST_SCALE))));
+    part.forEach((q, i) => mesh.setMatrixAt(i, m.compose(new THREE.Vector3(q.x, q.y, q.z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), (idx + i) * 1.7), new THREE.Vector3(POST_SCALE, POST_SCALE, POST_SCALE))));
+    idx += part.length;
     mesh.count = part.length;
     mesh.computeBoundingSphere();
-    mesh.name = `vallas-hueso-${c0 / CHUNK + 1}`;
+    mesh.name = `vallas-hueso-${g + 1}`;
     posts.add(mesh);
-  }
+  });
 
   // Cuerda: prisma fino entre postes consecutivos del mismo tramo, un poco caída en el centro.
   const pos: number[] = [];
@@ -301,12 +324,13 @@ export function createFences(track: Track, spacing = 3.4, maxPosts = 150): Fence
     const l = byRun.get(id)!;
     ranges.push([Math.round(l[0]!.d), Math.round(l[l.length - 1]!.d)]);
   }
+  for (const [from, to] of both) ranges.push([from, to]);
   ranges.sort((a, b) => a[0] - b[0]);
   return { posts, rope, count: placed.length, ranges };
 }
 
 /** Grupo de árboles instanciados: una malla por modelo. `height` da el suelo en cada punto. */
-export function createTrees(track: Track, height: (x: number, z: number) => number, lagoonClear: (x: number, z: number) => boolean, target = 66): THREE.InstancedMesh[] {
+export function createTrees(track: Track, height: (x: number, z: number) => number, lagoonClear: (x: number, z: number) => boolean, target = 66, frameClear: (x: number, z: number) => boolean = lagoonClear): THREE.InstancedMesh[] {
   const geos = treeGeometries();
   const mat = toonMaterial({ vertexColors: true });
   const slots: { x: number; y: number; z: number; model: number; s: number; rot: number }[] = [];
@@ -355,6 +379,16 @@ export function createTrees(track: Track, height: (x: number, z: number) => numb
     const p = pointAt(track, 30);
     const at = pointAt(track, 30, p.width / 2 + track.verge + 14);
     if (lagoonClear(at.x, at.z)) slots.push({ x: at.x, y: height(at.x, at.z) - 0.15, z: at.z, model: 1, s: 3.4, rot: 2 });
+  }
+  // Marco de la toma d (laguna de frente, ~108 m): árboles ánima grandes a los dos bordes del encuadre, a 120–185 m de meta.
+  // Mismas mallas instanciadas: no suman llamadas de dibujo.
+  for (const [d, side, extra, model, s] of [
+    [118, 1, 6, 1, 1.7], [124, -1, 7, 0, 2.6], [140, 1, 9, 2, 1.8], [146, -1, 5, 1, 3], [162, 1, 8, 0, 2], [170, -1, 8, 2, 2],
+  ] as const) {
+    const p = pointAt(track, d);
+    const at = pointAt(track, d, side * (p.width / 2 + track.verge + extra));
+    if (!frameClear(at.x, at.z)) continue;
+    slots.push({ x: at.x, y: height(at.x, at.z) - 0.15, z: at.z, model, s, rot: d * 0.7 });
   }
   const out: THREE.InstancedMesh[] = [];
   const m = new THREE.Matrix4();
