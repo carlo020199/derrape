@@ -122,6 +122,16 @@ describe("pilotos y karts redondeados", () => {
     disposeKartModelCache();
   });
 
+  it("la llama sale por el eje propio de cada escape, no por un vector común (el de antes se desviaba del tubo)", () => {
+    const m = createKartModel(0xff6a1f, "lia", "derrapin");
+    const old = new Vector3(0, 0.28, -1).normalize();
+    const angles = m.exhausts.map((e) => (exhaustAxis(e, new Vector3()).angleTo(old) * 180) / Math.PI);
+    // Con el vector común de antes la llama se salía del tubo más de 5° (9,4° medidos).
+    expect(Math.max(...angles)).toBeGreaterThan(5);
+    for (const e of m.exhausts) expect(exhaustAxis(e, new Vector3()).length()).toBeCloseTo(1, 6);
+    disposeKartModelCache();
+  });
+
   it("C8: la cabeza mide entre el 45 y el 50 % del piloto sentado", () => {
     for (const p of [buildLia(), buildChispas()]) {
       const ratio = p.proportions.skull / p.proportions.seated;
