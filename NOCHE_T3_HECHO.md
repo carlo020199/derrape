@@ -21,7 +21,7 @@ Ver `docs/release-v1/HYDROGEN_AGUA30_T3.md`. Llamada 1: mejora clara, el agua ya
 
 ## Criterios de Dalí (leído `DALI_direccion_arte.md`, C1–C10) y comprobaciones
 - Agua según Dalí: centro #7FFFE0, orilla #1FA896, espuma de orilla. Es exactamente lo pedido; el «centro quemado» es opinión de Hydrogen y está como decisión para Carlo.
-- **C3 (laguna ≥ 6 % de píxeles): no se cumple, ni antes ni ahora.** d-laguna Lía bajó de 5,15 % a 3,93 % (Calavera 4,78 → 3,59 %) porque la tierra de la orilla tapa agua. No lo arreglé en este turno; propuesta: ensanchar la laguna o bajar el nivel de las vallas del encuadre.
+- **C3 (laguna ≥ 6 % de píxeles): no se cumple, ni antes ni ahora.** d-laguna Lía bajó de 5,15 % a 3,93 % (Calavera 4,78 → 3,59 %) porque la tierra de la orilla tapa agua. Probé ensanchar la laguna (rx 62→70, rz 72→78): empeora (2,85 %), porque el encuadre lo limitan terreno, árboles y vallas, no el tamaño del agua; revertido. Es un asunto de cámara/composición fuera del encargo. Propuesta: ensanchar la laguna o bajar el nivel de las vallas del encuadre.
 - **C7 (región plana > 10 %)**: sin cambio frente a T2 (la métrica oficial marca el asfalto liso; el agua y el terreno no son esas regiones). No se afirma mejora.
 - C10: 53 llamadas / 84 535 triángulos con 4 karts; `medir` con 8 karts no se repitió tras el cambio.
 - Verificado: `main`, `laguna/c3-terraplen` y `desvan/pulido-28/29/30` conservan sus SHA (f9d0434, 444a740, 0cd35a9, 4cafc5f, a537e8c); la pila de stashes sigue con 1 entrada que no es mía; el diff de la rama no toca `packages/` ni la pista.
