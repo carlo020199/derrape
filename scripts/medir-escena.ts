@@ -104,8 +104,13 @@ async function one(id: string) {
   const dist = track.relief ? CAMERA.reliefPortraitDistance : CAMERA.portraitDistance;
   const height = track.relief ? CAMERA.reliefPortraitHeight : CAMERA.portraitHeight;
   const look = track.relief ? CAMERA.reliefPortraitLookAhead : CAMERA.lookAhead;
-  cam.position.set(pose.x - fx * dist, pose.y + height, pose.z - fz * dist);
-  cam.lookAt(pose.x + fx * look, pose.y + 0.8, pose.z + fz * look);
+  // Vista 3/4 de la cámara de relieve en vertical (mismo cálculo que ChaseCamera.updateRelief).
+  const tq = track.relief ? (CAMERA.reliefPortraitThreeQuarterDeg * Math.PI) / 180 : 0;
+  const side = Math.sin(tq) * dist;
+  const back = Math.cos(tq) * dist;
+  const lookShift = track.relief ? side * CAMERA.reliefPortraitLookShift : 0;
+  cam.position.set(pose.x - fx * back + fz * side, pose.y + height, pose.z - fz * back - fx * side);
+  cam.lookAt(pose.x + fx * look + fz * lookShift, pose.y + 0.8, pose.z + fz * look - fx * lookShift);
   cam.updateProjectionMatrix();
   for (let i = 0; i < karts.length; i++) {
     const [c, k, color] = karts[i] ?? karts[0]!;
