@@ -313,5 +313,123 @@
       }
     },
     "nota": "msJs = tiempo de CPU en renderer.render por fotograma; el intervalo entre fotogramas (50-70 ms) es rasterizado por SwiftShader, no representa un móvil. Sin optimizaciones necesarias: ambas pistas bajo 90 llamadas/110 000 triángulos/16 ms. Pendiente de prueba en dispositivo."
+  },
+  "dali30_t1": {
+    "fecha": "2026-11-30",
+    "nota": "Cámara 3/4 de 10° en vertical (relieve), toma d a 113,5 m con giro 0 y laterales con árboles/valla. Cifras de capturas = renderer.info por software (SwiftShader), pendiente de prueba en dispositivo.",
+    "antes": {
+      "medir_8_karts": {
+        "calls": 59,
+        "triangles": 78407
+      },
+      "capturas_lia": {
+        "d-laguna": {
+          "calls": 74,
+          "triangles": 104518,
+          "c3_lagunaPct": 17.86,
+          "c7_regionPlanaMayorPctPantalla": 5.29
+        }
+      }
+    },
+    "despues": {
+      "medir_4_karts": {
+        "calls": 52,
+        "triangles": 81199
+      },
+      "medir_8_karts": {
+        "calls": 60,
+        "triangles": 83003
+      },
+      "capturas_lia": {
+        "a-salida": {
+          "calls": 64,
+          "triangles": 96296,
+          "c2_moradoPct": 92.59,
+          "c2_casiNegroPct": 1.6,
+          "c3_lagunaPct": 0.85,
+          "c7_regionPlanaMayorPctPantalla": 5.6
+        },
+        "b-recta-campanario": {
+          "calls": 62,
+          "triangles": 93800,
+          "c2_moradoPct": 92.36,
+          "c2_casiNegroPct": 0.8,
+          "c3_lagunaPct": 0.83,
+          "c7_regionPlanaMayorPctPantalla": 7.16
+        },
+        "c-curva-valla": {
+          "calls": 69,
+          "triangles": 101702,
+          "c2_moradoPct": 92.78,
+          "c2_casiNegroPct": 0.8,
+          "c3_lagunaPct": 0.7,
+          "c7_regionPlanaMayorPctPantalla": 2.49
+        },
+        "d-laguna": {
+          "calls": 54,
+          "triangles": 82246,
+          "c2_moradoPct": 87.54,
+          "c2_casiNegroPct": 1.38,
+          "c3_lagunaPct": 4.93,
+          "c7_regionPlanaMayorPctPantalla": 4.36
+        },
+        "e-frontal": {
+          "calls": 58,
+          "triangles": 93744,
+          "c2_moradoPct": 92.61,
+          "c2_casiNegroPct": 1.53,
+          "c3_lagunaPct": 0.6,
+          "c7_regionPlanaMayorPctPantalla": 10.89
+        }
+      },
+      "capturas_calavera_chispas": {
+        "a-salida": {
+          "calls": 61,
+          "triangles": 94446,
+          "c2_moradoPct": 93.61,
+          "c2_casiNegroPct": 1.7,
+          "c3_lagunaPct": 0.58,
+          "c7_regionPlanaMayorPctPantalla": 5.6
+        },
+        "b-recta-campanario": {
+          "calls": 59,
+          "triangles": 91954,
+          "c2_moradoPct": 93.43,
+          "c2_casiNegroPct": 0.94,
+          "c3_lagunaPct": 0.58,
+          "c7_regionPlanaMayorPctPantalla": 7.16
+        },
+        "c-curva-valla": {
+          "calls": 66,
+          "triangles": 99848,
+          "c2_moradoPct": 93.99,
+          "c2_casiNegroPct": 0.87,
+          "c3_lagunaPct": 0.43,
+          "c7_regionPlanaMayorPctPantalla": 2.49
+        },
+        "d-laguna": {
+          "calls": 51,
+          "triangles": 80400,
+          "c2_moradoPct": 88.71,
+          "c2_casiNegroPct": 1.49,
+          "c3_lagunaPct": 4.63,
+          "c7_regionPlanaMayorPctPantalla": 3.73
+        },
+        "e-frontal": {
+          "calls": 55,
+          "triangles": 91886,
+          "c2_moradoPct": 94.36,
+          "c2_casiNegroPct": 1.52,
+          "c3_lagunaPct": 0.13,
+          "c7_regionPlanaMayorPctPantalla": 10.27
+        }
+      }
+    },
+    "objetivo": {
+      "llamadas": 60,
+      "triangulos": 95000,
+      "karts": 4,
+      "cumple": "medir con 4 karts (52 / 81 199) y d-laguna (54 / 82 246 con Lía, 51 / 80 400 con Calavera Chispas) sí; en captura a, b y c (partida en solitario completa) superan 60 llamadas / 95 000 triángulos, como ya ocurría antes (c: 66 / 98 094)"
+    }
   }
 }
