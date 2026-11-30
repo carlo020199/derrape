@@ -666,7 +666,7 @@ void main() {
   float w = sin((vXZ.x * 0.35 + vXZ.y * 0.28) + n * 6.0 - uTime * 1.3);
   col = mix(col, vec3(0.80, 1.0, 0.94), step(0.82, w * 0.5 + 0.5) * smoothstep(0.4, 1.2, vDepth) * 0.45);
   // Espuma en la línea de contacto con la tierra (ancho irregular).
-  col = mix(col, vec3(0.86, 1.0, 0.96), (1.0 - smoothstep(0.12, 0.3 + 0.2 * n, vDepth)) * 0.9);
+  col = mix(col, vec3(0.86, 1.0, 0.96), (1.0 - smoothstep(0.25, 0.75 + 0.35 * n, vDepth)) * 0.95);
   gl_FragColor = vec4(col, 1.0);
   // La niebla solo apaga el agua a medias: el río lejano tiene que seguir brillando como un camino de luz.
   #ifdef USE_FOG
