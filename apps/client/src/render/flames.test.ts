@@ -34,7 +34,7 @@ describe("fuego aditivo", () => {
     fire.spark(at, 0xffb423, 4);
     fire.end(0.016);
     expect(scene.children.filter((o) => (o as THREE.InstancedMesh).isInstancedMesh)).toHaveLength(1);
-    expect(fire.mesh.count).toBe(13); // 9 de llama en reposo + 4 chispas
+    expect(fire.mesh.count).toBe(14); // brillo de la boca + 9 de llama en reposo + 4 chispas
     const mat = fire.mesh.material as THREE.MeshBasicMaterial;
     expect(mat.blending).toBe(THREE.AdditiveBlending);
     expect(mat.depthWrite).toBe(false);
@@ -43,7 +43,7 @@ describe("fuego aditivo", () => {
     paintExhaust(fire, at, dir, 2.4, "boost", 0.2);
     fire.end(0.5);
     // El turbo sigue siendo la misma malla; las chispas de antes ya se apagaron.
-    expect(fire.mesh.count).toBe(12);
+    expect(fire.mesh.count).toBe(13);
     expect(scene.children).toHaveLength(1);
   });
 
@@ -70,8 +70,8 @@ describe("fuego aditivo", () => {
       fire.end(0.5);
       return fire.mesh.count;
     };
-    expect(count("blue")).toBe(12);
-    expect(count("orange")).toBe(12);
-    expect(count("tri")).toBe(15);
+    expect(count("blue")).toBe(13);
+    expect(count("orange")).toBe(13);
+    expect(count("tri")).toBe(16);
   });
 });
