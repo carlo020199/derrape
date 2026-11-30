@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import * as THREE from "three";
 import { TRACKS, buildTrackFromDef, closestPoint, pointAt, surfaceY } from "@derrape/shared";
+import { createFences } from "./animasProps";
 import { ANIMAS_GROUND_Y, campanarioGeometry, flightCorridorMinY, jawLocalGeometry, lagoonShape, terrainHeightField, terrainMeshes, triangleCount } from "./animas";
 import { THEMES } from "./themes";
 import { createKartModel } from "./kartModel";
@@ -120,5 +121,27 @@ describe("apoyo del kart", () => {
       expect(min, kart).toBeGreaterThan(-0.02);
       expect(min, kart).toBeLessThan(0.05);
     }
+  });
+
+  it("la valla de calaveras con tramo a los dos bordes pone postes a izquierda y derecha de la calzada (toma d)", async () => {
+    const track = await lagunaTrack();
+    const sin = createFences(track);
+    const con = createFences(track, 3.4, 150, [[94, 150]]);
+    expect(con.count).toBeGreaterThan(sin.count);
+    // Cada grupo de postes sigue siendo ≤ 25 instancias (el descarte por esfera es por grupo).
+    for (const g of con.posts.children) expect((g as THREE.InstancedMesh).count).toBeLessThanOrEqual(25);
+    const sides = new Set<number>();
+    for (const g of con.posts.children) {
+      const mesh = g as THREE.InstancedMesh;
+      const m = new THREE.Matrix4();
+      const p = new THREE.Vector3();
+      for (let i = 0; i < mesh.count; i++) {
+        mesh.getMatrixAt(i, m);
+        p.setFromMatrixPosition(m);
+        const c = closestPoint(track, p.x, p.z);
+        if (c.distance >= 94 && c.distance <= 150) sides.add(Math.sign(c.lateral));
+      }
+    }
+    expect(sides.has(1) && sides.has(-1)).toBe(true);
   });
 });

@@ -801,7 +801,7 @@ export function decorateAnimas(scene: THREE.Object3D, track: Track, def: TrackDe
     scene.add(lanterns.bodies, lanterns.halos);
     if (lanterns.poles) scene.add(lanterns.poles);
     scene.add(createFireflies({ x: shape.mid.x, z: shape.mid.z, y: waterY, rx: shape.rx, rz: shape.rz }, shape.rivers));
-    const fences = createFences(track);
+    const fences = createFences(track, 3.4, 150, [[94, 150]]); // + postes a los dos bordes del encuadre de d-laguna
     scene.add(fences.posts, fences.rope);
   }
 
