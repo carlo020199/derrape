@@ -19,4 +19,12 @@ Diferencias principales que señala: dirección de cámara/ángulo del piloto, y
 ## Lectura de Claude
 - Alineación: la cámara mira a ~7° del rumbo de la pista (test), pero d está en la Ese del Sepulturero (la pista gira ~100° en 40 m): el borde exterior siempre cruza el encuadre.
 - Árbol a la izquierda: allí está la laguna (`lagoonClear` rechaza árboles a < 8 m del agua); el árbol más próximo queda en el 20-45 %.
-- Cuencas y dientes: con el piloto mirando al frente y la cámara detrás a 10° no se pueden ver. Con la cabeza girada ~90° hacia la cámara se asoma un ojo, pero el piloto mira fuera de la pista; no se ha dejado. Se leen en `e-frontal.png` (cámara delante).
+- Cuencas y dientes: con el piloto mirando al frente y la cámara detrás a 10° no se pueden ver. Solución de la segunda tanda: el piloto del jugador **mira por encima del hombro a la cámara durante la cuenta atrás** (giro de cabeza 1,95 rad, mood `glance`); en carrera vuelve a mirar al frente. En `d-laguna` (Lía y Calavera Chispas, capturas con cuenta atrás) se ven las dos cuencas (ojos Llama / pupilas Ánima) y los dientes de perfil. Se leen también en `e-frontal.png`.
+- Árbol a la izquierda: en la segunda tanda hay un árbol grande a la izquierda (borde del 15 % izquierdo con tronco y copa); se relajó la distancia a la laguna de los árboles de marco a > 3 m.
+
+## Verificación de la segunda tanda: **Plan B: lista de Claude (NO es de Hydrogen)** (3 llamadas ya gastadas)
+1. Alineada con la pista: mira a ~7° del rumbo (test); la pista gira a la izquierda en la Ese del Sepulturero. Hydrogen dio Sí/No en llamadas distintas. **Parcial.**
+2. Kart sobre asfalto, ~36 % del ancho: **Sí**.
+3. Picado y 3/4 de 10°: **Sí** (test).
+4. Árboles y valla en el 15 % izquierdo y derecho: valla con cuerda y farolillos a ambos lados, árbol grande a la izquierda y a la derecha: **Sí**.
+5. Cuencas y dientes visibles en d (Lía y Calavera Chispas): **Sí**, con la mirada en la cuenta atrás.
