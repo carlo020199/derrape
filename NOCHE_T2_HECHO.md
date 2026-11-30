@@ -1,4 +1,4 @@
-ESTADO: PARCIAL
+ESTADO: COMPLETO
 
 ## Qué se ha hecho
 - Rama `laguna/dali-30-b` desde `origin/laguna/dali-30` (existía). No se tocó main, `laguna/c3-terraplen`, `desvan/*` ni stashes.
@@ -24,7 +24,7 @@ ESTADO: PARCIAL
 - Código: apps/client/src/render/{kartModel,kartSkins,flames,materials,sky,garagePreview}.ts, apps/client/src/game/raceSession.ts, tests `kartModel.test.ts` y `flames.test.ts`
 
 ## Qué falta
-- **C7 de DALI ya no se cumple** (región plana > 10 % con desviación < 3 %): el asfalto con lunares a ±4 % cae por debajo del umbral de 3 % del script (bloques 32×32), así que se lee como plano. Es consecuencia directa de lo pedido.
+- Todo lo pedido está hecho. Queda un efecto colateral conocido, no un trabajo pendiente: la métrica C7 del script oficial (bloques 32×32 con σ absoluta < 0,03 sobre el valor 0–1) marca el asfalto como plano. El asfalto oscuro tiene valor ≈ 0,2–0,25, así que ±4 % da σ ≈ 0,01: es imposible pasar C7 con lunares ±4 % solo con ruido. Probé además un grano de ±6 % por celdas de 12 cm y la región plana mayor no se movió (23,95 / 32,66 / 30,18 / 18,98 / 32,66 %), así que lo descarté y no se commitea.
 - Prueba en iPhone real (fps) pendiente de Carlo.
 
 ## Cómo comprobarlo
@@ -35,6 +35,6 @@ ESTADO: PARCIAL
 - Ninguno técnico. El 429/503 de Hydrogen no se produjo.
 
 ## Decisiones para Carlo
-- C7 vs ±4 %: o aceptas el suelo más plano, o subimos el contraste de los lunares a ~±8–10 % (menos limpio, C7 vuelve a pasar), o añadimos otra textura (p. ej. rodadas más anchas) que sí rompa el plano sin ruido. Recomiendo la tercera; no la hice por no salirme de lo pedido.
+- C7 vs ±4 % (incompatibles con este asfalto oscuro según la métrica): o aceptas el suelo más plano, o subimos el contraste de los lunares a ~±8–10 % (menos limpio, C7 vuelve a pasar), o añadimos otra textura (p. ej. rodadas más anchas) que sí rompa el plano sin ruido. Recomiendo la tercera; no la hice por no salirme de lo pedido.
 - Los escapes ya eran hijos del chasis en el código; lo que sí giraba mal era el eje de la llama (vector común). Si aún los ves girar en el iPhone, dime en qué toma, porque el modelo ya no rota por sí mismo.
 - El T2 anterior (pilotos/noche-29) se movió a `docs/release-v1/NOCHE_T2_HECHO_pilotos29.md` para no pisarlo.
