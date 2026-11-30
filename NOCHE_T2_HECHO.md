@@ -16,6 +16,10 @@ ESTADO: COMPLETO
 - Lía+Hueso en `d-laguna.png` y `hoja-b-recta-campanario.png`: brillo naranja en la boca de ambos escapes, parada.
 - Antes/después de los escapes: el test de rigidez es de regresión (el modelo ya era rígido); el cambio real es el eje propio de la llama y el brillo fijo de boca.
 
+## Prueba del asfalto liso (variante pedida en el encargo)
+- Probé #3A3352 liso sin lunares y con grano de ±4 % (celdas de 12 cm) y capturé Lía con el script oficial: región plana mayor 23,95 / 32,98 / 30,18 / 18,98 / 32,04 %, idéntica a la de los lunares ±4 %. Es decir, ni lunares ni grano mueven C7; solo cambian el aspecto.
+- Me quedo con los lunares ±4 % grandes y espaciados (lo primero que se pedía; el liso no mejora ninguna métrica). La variante lisa no se commitea.
+
 ## Cifras (`medidas.json` → `dali30_t2`)
 - `medir` con 8 karts, Laguna: 60 llamadas / 83 191 → 82 841 triángulos (no suben).
 - Capturas Lía: llamadas idénticas a antes; triángulos de d-laguna 82 442 → igual o menor (ver json). Calavera d-laguna: 51 llamadas, 80 564 → 80 262.
@@ -41,6 +45,6 @@ ESTADO: COMPLETO
 - Ninguno técnico. El 429/503 de Hydrogen no se produjo.
 
 ## Decisiones para Carlo
-- C7 vs ±4 % (incompatibles con este asfalto oscuro según la métrica): o aceptas el suelo más plano, o subimos el contraste de los lunares a ~±8–10 % (menos limpio, C7 vuelve a pasar), o añadimos otra textura (p. ej. rodadas más anchas) que sí rompa el plano sin ruido. Recomiendo la tercera; no la hice por no salirme de lo pedido.
+- (Resuelto en lo que depende de mí: la variante lisa da el mismo C7.) C7 vs ±4 % (incompatibles con este asfalto oscuro según la métrica): o aceptas el suelo más plano, o subimos el contraste de los lunares a ~±8–10 % (menos limpio, C7 vuelve a pasar), o añadimos otra textura (p. ej. rodadas más anchas) que sí rompa el plano sin ruido. Recomiendo la tercera; no la hice por no salirme de lo pedido.
 - Los escapes ya eran hijos del chasis en el código; lo que sí giraba mal era el eje de la llama (vector común). Si aún los ves girar en el iPhone, dime en qué toma, porque el modelo ya no rota por sí mismo.
 - El T2 anterior (pilotos/noche-29) se movió a `docs/release-v1/NOCHE_T2_HECHO_pilotos29.md` para no pisarlo.
