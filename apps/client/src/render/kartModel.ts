@@ -18,7 +18,10 @@ import {
 // El coche es una malla; el piloto son cuerpo + cabeza, cada uno con contorno por escala.
 // Las llamas no van en la malla: cuelgan de anclas que lee `flames.ts`.
 
-export type Mood = "idle" | "celebrate" | "angry";
+/** Giro de la cabeza (rad) al mirar a la cámara en la cuenta atrás. */
+const GLANCE_YAW = 1.95;
+
+export type Mood = "idle" | "celebrate" | "angry" | "glance";
 
 export interface KartModel {
   root: THREE.Group;
@@ -651,6 +654,7 @@ export function createKartModel(color: number = BRASA, characterId: string = DEF
   let lastHeading: number | null = null;
   let steer = 0;
   let armsUp = 0;
+  let glanceYaw = 0;
   let wasBoosting = false;
   let bounceT = 1;
   const baseEyeColor = eyeMat.color.getHex();
@@ -718,7 +722,9 @@ export function createKartModel(color: number = BRASA, characterId: string = DEF
         g.rotation.set(ARM_REST - 2.2 * armsUp + Math.sin(time * 12 + i * Math.PI) * 0.25 * armsUp, 0, side * (0.1 + 0.35 * armsUp));
       });
       const bounce = bounceT < 1 ? Math.sin(Math.PI * bounceT) * 0.08 : 0;
-      head.rotation.y = steer * 0.4;
+      // Mirada por encima del hombro hacia la cámara (que va a la izquierda del kart): enseña cuencas y dientes.
+      glanceYaw += ((next === "glance" ? GLANCE_YAW : 0) - glanceYaw) * Math.min(1, dt * 6);
+      head.rotation.y = steer * 0.4 + glanceYaw;
       if (next === "celebrate") {
         driver.position.y = baseY + Math.abs(Math.sin(time * 8)) * 0.12 + bounce;
         driver.rotation.set(0, Math.sin(time * 6) * 0.35, 0);

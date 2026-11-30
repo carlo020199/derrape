@@ -330,7 +330,7 @@ export function createFences(track: Track, spacing = 3.4, maxPosts = 150, both: 
 }
 
 /** Grupo de árboles instanciados: una malla por modelo. `height` da el suelo en cada punto. */
-export function createTrees(track: Track, height: (x: number, z: number) => number, lagoonClear: (x: number, z: number) => boolean, target = 66): THREE.InstancedMesh[] {
+export function createTrees(track: Track, height: (x: number, z: number) => number, lagoonClear: (x: number, z: number) => boolean, target = 66, frameClear: (x: number, z: number) => boolean = lagoonClear): THREE.InstancedMesh[] {
   const geos = treeGeometries();
   const mat = toonMaterial({ vertexColors: true });
   const slots: { x: number; y: number; z: number; model: number; s: number; rot: number }[] = [];
@@ -383,11 +383,11 @@ export function createTrees(track: Track, height: (x: number, z: number) => numb
   // Marco de la toma d (laguna de frente, ~108 m): árboles ánima grandes a los dos bordes del encuadre, a 120–185 m de meta.
   // Mismas mallas instanciadas: no suman llamadas de dibujo.
   for (const [d, side, extra, model, s] of [
-    [118, 1, 6, 1, 1.7], [124, -1, 11, 0, 1.7], [140, 1, 9, 2, 1.8], [146, -1, 9, 1, 1.9], [162, 1, 8, 0, 2], [170, -1, 8, 2, 2],
+    [118, 1, 6, 1, 1.7], [124, -1, 7, 0, 2.6], [140, 1, 9, 2, 1.8], [146, -1, 5, 1, 3], [162, 1, 8, 0, 2], [170, -1, 8, 2, 2],
   ] as const) {
     const p = pointAt(track, d);
     const at = pointAt(track, d, side * (p.width / 2 + track.verge + extra));
-    if (!lagoonClear(at.x, at.z)) continue;
+    if (!frameClear(at.x, at.z)) continue;
     slots.push({ x: at.x, y: height(at.x, at.z) - 0.15, z: at.z, model, s, rot: d * 0.7 });
   }
   const out: THREE.InstancedMesh[] = [];

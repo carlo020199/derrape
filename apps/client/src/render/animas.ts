@@ -794,7 +794,7 @@ export function decorateAnimas(scene: THREE.Object3D, track: Track, def: TrackDe
     scene.add(riverGlow(shape, waterY));
 
     // Árboles, farolillos y vallas de hueso. `height` es el mismo terreno que se dibuja.
-    for (const mesh of createTrees(track, height, (x, z) => lagoonDistance(shape, x, z).d > 8)) scene.add(mesh);
+    for (const mesh of createTrees(track, height, (x, z) => lagoonDistance(shape, x, z).d > 8, 66, (x, z) => lagoonDistance(shape, x, z).d > 3)) scene.add(mesh);
     for (const mesh of createFillTrees(track, height, (x, z) => lagoonDistance(shape, x, z).d > 8)) scene.add(mesh);
     scene.add(createRocks(track, height, (x, z) => lagoonDistance(shape, x, z).d > 8));
     const lanterns = createLanterns(track, height, { x: shape.mid.x, z: shape.mid.z, y: waterY, rx: shape.rx, rz: shape.rz });

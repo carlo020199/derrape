@@ -784,6 +784,8 @@ export function createRaceSession(view: GameView, opts: SessionOptions): RaceSes
       shield: boolean;
       shieldLeft: number;
       finished: boolean;
+      /** El piloto del jugador mira por encima del hombro a la cámara (cuenta atrás): se ven cuencas y dientes. */
+      glance?: boolean;
     },
     dt: number,
     time: number,
@@ -799,7 +801,7 @@ export function createRaceSession(view: GameView, opts: SessionOptions): RaceSes
     m.shield.visible = view.shield && (view.shieldLeft > 2 || Math.floor(time * 8) % 2 === 0);
     m.setDetail(poseHold || camera.position.distanceTo(m.root.position) < 15);
     m.animate(heading, dt, view.boosting, time);
-    m.setMood(view.spinning ? "angry" : view.finished ? "celebrate" : "idle", time);
+    m.setMood(view.spinning ? "angry" : view.finished ? "celebrate" : view.glance ? "glance" : "idle", time);
     paintKartFire(m, view, time, dt);
   }
 
@@ -964,6 +966,7 @@ export function createRaceSession(view: GameView, opts: SessionOptions): RaceSes
           shield: s.shieldTime > 0,
           shieldLeft: s.shieldTime,
           finished: r.progress.finishTime !== null,
+          glance: r === player && phase === "countdown",
         },
         dt,
         time,
