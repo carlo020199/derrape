@@ -24,7 +24,7 @@ const SHOTS_BASE = [
   { name: "c-curva-valla", foto: "740,0,0" }, // curva peraltada con vallas de calaveras
   // Laguna a un lado de la calzada con el kart alineado con la pista (giro 0), sobre el asfalto. Antes iba a 197 m con giro 64°
   // (el kart girado hacia la laguna y fuera de la calzada): era una captura, no la cámara de juego.
-  { name: "d-laguna", foto: "112,0,0" },
+  { name: "d-laguna", foto: "113.5,0,0" },
   // Extra para C9: cámara delante del kart (?vista=k,distancia,altura,giro°) para ver la cara del piloto y el morro del coche.
   { name: "e-frontal", foto: "14,0,0", vista: "k,6.2,2.3,28" },
 ];
