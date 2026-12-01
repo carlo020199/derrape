@@ -262,6 +262,7 @@ export function createTrackMesh(track: Track, colors: TrackColors): THREE.Group 
     const col: number[] = [];
     const idx: number[] = [];
     const roadAttr: number[] = [];
+    const axisAttr: number[] = [];
     // `dist` es la distancia a lo largo de la pista (en el último tramo sigue creciendo en vez de volver a 0).
     const emit = (r: Ring, c: THREE.Color, dist: number) => {
       const n = roadNormal(r.heading, r.grade, r.bank);
@@ -277,6 +278,7 @@ export function createTrackMesh(track: Track, colors: TrackColors): THREE.Group 
         nor.push(n.x, n.y, n.z);
         col.push(c.r, c.g, c.b);
         roadAttr.push(off, dist, r.width / 2);
+        axisAttr.push(r.x, r.z, lx, lz);
       }
       return base;
     };
@@ -305,6 +307,9 @@ export function createTrackMesh(track: Track, colors: TrackColors): THREE.Group 
     geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
     // Metros desde el eje, distancia recorrida y semiancho: el asfalto pinta rodadas y borde oscuro con ellos.
     if (roadCoords) geo.setAttribute("aRoad", new THREE.Float32BufferAttribute(roadAttr, 3));
+    // Punto del eje y normal izquierda del anillo de cada vértice: el shader saca el lateral en mundo, exacto en cada anillo.
+    // `aRoad.x` interpolado se quiebra en los triángulos donde cambian deprisa el peralte y el rumbo (rodadas en dientes de sierra).
+    if (roadCoords) geo.setAttribute("aAxis", new THREE.Float32BufferAttribute(axisAttr, 4));
     geo.setIndex(idx);
     const mesh = new THREE.Mesh(geo, mat);
     group.add(mesh);

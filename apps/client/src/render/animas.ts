@@ -662,11 +662,12 @@ void main() {
   vec3 shore = vec3(0.122, 0.659, 0.588);
   vec3 deep = vec3(0.498, 1.0, 0.878);
   vec3 col = mix(shore, deep, t);
-  // Ondas: bandas de espuma que se desplazan, cortadas en escalones (toon).
+  // Ondas: bandas de espuma que se desplazan, cortadas en escalones (toon). La espuma es el claro de la paleta del agua
+  // (#7FFFE0), no un blanco verdoso fuera de ella: así sigue dentro del degradado Espectro que mide C3.
   float w = sin((vXZ.x * 0.35 + vXZ.y * 0.28) + n * 6.0 - uTime * 1.3);
-  col = mix(col, vec3(0.80, 1.0, 0.94), step(0.82, w * 0.5 + 0.5) * smoothstep(0.4, 1.2, vDepth) * 0.45);
+  col = mix(col, deep, step(0.82, w * 0.5 + 0.5) * smoothstep(0.4, 1.2, vDepth) * 0.6);
   // Espuma en la línea de contacto con la tierra (ancho irregular).
-  col = mix(col, vec3(0.86, 1.0, 0.96), (1.0 - smoothstep(0.25, 0.75 + 0.35 * n, vDepth)) * 0.95);
+  col = mix(col, deep, (1.0 - smoothstep(0.25, 0.75 + 0.35 * n, vDepth)) * 0.95);
   gl_FragColor = vec4(col, 1.0);
   // La niebla solo apaga el agua a medias: el río lejano tiene que seguir brillando como un camino de luz.
   #ifdef USE_FOG

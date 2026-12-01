@@ -126,9 +126,16 @@ function animasAsphaltGradient(): THREE.DataTexture {
 }
 
 /**
+ * Rodadas oscuras del asfalto de Ánimas, dos por carril: centro de cada banda como fracción del semiancho de la calzada,
+ * semiancho de la banda (m), borde suavizado (m), oscuro en el borde (fracción hacia Noche) y cuánto más oscuro es el centro.
+ */
+export const RUTS = { inner: 0.1, outer: 0.45, half: 0.35, soft: 0.08, dark: 0.72, core: 0.13 };
+
+/**
  * Asfalto de Ánimas, todo en el shader y sin triángulos extra:
  * - manchas grandes y suaves en Sombra #2E2547 (×1,5 de luminosidad), con ruido de valor en mundo (4–14 m);
  * - dos rodadas pulidas, algo más claras, a ±30 % del semiancho y rotas a lo largo (ruido sobre la distancia recorrida);
+ * - rodadas oscuras (`RUTS`): dos bandas anchas por carril hacia Noche #120F1E, con el borde suavizado y el centro más oscuro, sin ruido;
  * - manchas de aceite oscuras, más densas en el eje y en las rodadas;
  * - borde oscuro (hacia Noche #120F1E) en el último metro y medio de cada lado.
  * Sin ruido fino: el grano de alta frecuencia se leía como estática gris. `aRoad` = (metros desde el eje, distancia, semiancho).
@@ -136,14 +143,21 @@ function animasAsphaltGradient(): THREE.DataTexture {
 function mottle(mat: THREE.MeshToonMaterial) {
   mat.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
-      .replace("#include <common>", "#include <common>\nvarying vec3 vWP;\nattribute vec3 aRoad;\nvarying vec3 vRoad;")
-      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvWP = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvRoad = aRoad;");
+      .replace("#include <common>", "#include <common>\nvarying vec3 vWP;\nattribute vec3 aRoad;\nvarying vec3 vRoad;\nattribute vec4 aAxis;\nvarying vec4 vAxis;")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvWP = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvRoad = aRoad;\nvAxis = aAxis;");
     shader.fragmentShader = shader.fragmentShader
       .replace(
         "#include <common>",
         `#include <common>
+#define RUT_IN ${RUTS.inner.toFixed(3)}
+#define RUT_OUT ${RUTS.outer.toFixed(3)}
+#define RUT_HALF ${RUTS.half.toFixed(3)}
+#define RUT_SOFT ${RUTS.soft.toFixed(3)}
+#define RUT_DARK ${RUTS.dark.toFixed(3)}
+#define RUT_CORE ${RUTS.core.toFixed(3)}
 varying vec3 vWP;
 varying vec3 vRoad;
+varying vec4 vAxis;
 float mh(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float mn(vec2 p) {
   vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
@@ -187,6 +201,18 @@ float edgeW = smoothstep(0.5, 1.8, vRoad.z - abs(vRoad.x));
   mottle *= 1.0 + 0.04 * (mh(ci + 5.5) < 0.5 ? -1.0 : 1.0) * dot_ * smoothstep(6.0, 12.0, cam) * (1.0 - smoothstep(34.0, 56.0, cam)) * edgeW;
 }
 diffuseColor.rgb *= mottle;
+// Rodadas: dos bandas oscuras por carril (cada mitad de la calzada), anchas, con el borde suavizado y el centro algo más
+// oscuro, hacia Noche #120F1E. Sin ruido: rompen el plano del asfalto cercano (C7) sin subir los lunares de ±4 %.
+// Lateral en mundo desde el eje del anillo (no vRoad.x interpolado, que se quiebra en la Ese).
+float laneX = abs(dot(vWP.xz - vAxis.xy, normalize(vAxis.zw)));
+float rutSoft = max(RUT_SOFT, fwidth(laneX) * 1.5);
+float ruts = 0.0;
+for (int r = 0; r < 2; r++) {
+  float bd = abs(laneX - (r == 0 ? RUT_IN : RUT_OUT) * vRoad.z);
+  ruts = max(ruts, (1.0 - smoothstep(max(RUT_HALF - rutSoft, 0.0), RUT_HALF, bd)) * (RUT_DARK + RUT_CORE * (1.0 - bd / RUT_HALF)));
+}
+ruts *= step(0.3, vRoad.z);
+diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.0060, 0.0048, 0.0129), ruts);
 // Línea guía Espectro #3FF2C8 a ~0,5 m del borde (ejemplo1): fina, nítida, y más ancha de lo que mide un píxel para que no desaparezca lejos.
 float edgeD = vRoad.z - abs(vRoad.x);
 float lineW = max(0.1, fwidth(edgeD) * 1.1);
@@ -194,7 +220,7 @@ float guide = (1.0 - smoothstep(lineW, lineW * 1.5, abs(edgeD - 0.55))) * step(0
 diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.05, 0.88, 0.58) * 0.5, guide);`,
       )
       // El emisivo aporta casi toda la luz del asfalto: también lleva las manchas.
-      .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance *= mottle;\ntotalEmissiveRadiance = mix(totalEmissiveRadiance, vec3(0.05, 0.88, 0.58) * 0.85, guide);");
+      .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance *= mottle * (1.0 - ruts);\ntotalEmissiveRadiance = mix(totalEmissiveRadiance, vec3(0.05, 0.88, 0.58) * 0.85, guide);");
   };
   return mat;
 }
