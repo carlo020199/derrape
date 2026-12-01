@@ -105,8 +105,12 @@ export function campanarioGeometry(): THREE.BufferGeometry {
  */
 function campanarioLuz(): THREE.BufferGeometry {
   const win = new THREE.CapsuleGeometry(0.42, 1.2, 3, 10);
-  const bell = new THREE.SphereGeometry(0.95, 16, 12);
-  const parts = [bake(bell, M(0, 9.2, 1.85), LLAMA)];
+  // Campana con su perfil (corona, hombro y boca abierta), no una esfera: con el aro en el ecuador se leía como un planeta.
+  const bell = new THREE.LatheGeometry(
+    [[0, -0.62], [0.96, -0.62], [0.86, -0.52], [0.66, -0.25], [0.56, 0.2], [0.5, 0.58], [0.3, 0.76], [0, 0.78]].map(([r, y]) => new THREE.Vector2(r, y)),
+    16,
+  );
+  const parts = [bake(bell, M(0, 9.2, 1.7), LLAMA)];
   for (const yaw of [-Math.PI / 3, 0, Math.PI / 3]) {
     const turn = new THREE.Matrix4().makeRotationY(yaw);
     for (const [y, r, sx, sy] of [[5.6, 1.62, 1, 1], [12.2, 1.45, 0.85, 0.8]] as const) {
@@ -751,9 +755,15 @@ export function decorateAnimas(scene: THREE.Object3D, track: Track, def: TrackDe
   const towerFoot = { x: spot.x, z: spot.z };
   const placeTower = (groundY: number) => {
     // El aro de la campana va horneado en la malla del campanario (misma piel de hueso): una llamada menos.
-    const ring = new THREE.TorusGeometry(1.15, 0.12, 8, 16);
-    const tower = new THREE.Mesh(merge([campanarioGeometry(), bake(ring, M(0, 9.2, 1.85, Math.PI / 2), HUESO)]), bone);
+    // Va en la boca de la campana, y detrás hay un hueco arqueado en Noche (el campanario de ejemplo1).
+    const ring = new THREE.TorusGeometry(0.98, 0.1, 6, 16);
+    const arch = new THREE.CapsuleGeometry(1.25, 1.1, 3, 12);
+    const tower = new THREE.Mesh(
+      merge([campanarioGeometry(), bake(ring, M(0, 8.6, 1.7, Math.PI / 2), HUESO), bake(arch, M(0, 9.2, 1.45, 0, 0, 0, 1, 1, 0.3), PALETTE.noche)]),
+      bone,
+    );
     ring.dispose();
+    arch.dispose();
     tower.position.set(spot.x, groundY - 0.4, spot.z);
     tower.scale.setScalar(2.1);
     // De cara a la parrilla (d = 18), no a la calzada de al lado: así la campana y las ventanas se ven desde la salida.
