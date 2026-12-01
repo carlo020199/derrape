@@ -24,9 +24,10 @@ const SHOTS_BASE = [
   { name: "c-curva-valla", foto: "740,0,0" }, // curva peraltada con vallas de calaveras
   // Laguna a un lado de la calzada con el kart alineado con la pista (giro 0), sobre el asfalto. Antes iba a 197 m con giro 64°
   // (el kart girado hacia la laguna y fuera de la calzada): era una captura, no la cámara de juego.
-  // Entrada de la Ese del Sepulturero, a 4 m del eje en el carril derecho: con la cámara centrada es el tramo que más río ve
-  // (barrido de la vuelta cada 20 m y fino entre 80 y 130 m; en el eje no pasa del 3,5 %, aquí 6,3–6,5 %).
-  { name: "d-laguna", foto: "108,-4,0" },
+  // Entrada de la Ese del Sepulturero, a 3 m del eje en el carril derecho: con la cámara centrada es el tramo que más río ve
+  // (barrido de la vuelta cada 20 m y fino entre 80 y 130 m; en el eje no pasa del 3,5 %, aquí 6,3–6,5 %). Dentro de esa meseta
+  // (104–112 m, −2 a −6 m), −3 m es el único punto con C7 ≤ 10 %: las rodadas caen a los dos lados del kart.
+  { name: "d-laguna", foto: "108,-3,0" },
   // Extra para C9: cámara delante del kart (?vista=k,distancia,altura,giro°) para ver la cara del piloto y el morro del coche.
   { name: "e-frontal", foto: "14,0,0", vista: "k,6.2,2.3,28" },
   // Derrape (&derrape=1: chasis girado y llama de derrape; la física sigue quieta): con la cámara de carrera y de cerca,
