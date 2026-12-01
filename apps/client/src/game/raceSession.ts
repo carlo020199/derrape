@@ -389,6 +389,7 @@ export function createRaceSession(view: GameView, opts: SessionOptions): RaceSes
   resetLocals();
 
   // ?foto=<metros>[,<lateral>[,<giro en grados>]]: deja el kart quieto en ese punto de la pista (capturas de pantalla).
+  let fotoDrift = 0;
   const foto = !online ? new URLSearchParams(location.search).get("foto") : null;
   const vistaParam = foto ? new URLSearchParams(location.search).get("vista") : null;
   const vistaRel = vistaParam?.startsWith("k,") ? vistaParam.slice(2).split(",").map(Number) : null;
@@ -398,6 +399,9 @@ export function createRaceSession(view: GameView, opts: SessionOptions): RaceSes
     const at = pointAt(track, d ?? 0, lat ?? 0);
     const s = createKart(at.x, at.z, at.heading + ((giro ?? 0) * Math.PI) / 180);
     player.race = createRaceKart(player.race.id, s, track);
+    // &derrape=1|-1: el kart de la foto se dibuja derrapando a ese lado (llama de derrape y chasis girado).
+    // Solo cambia el dibujo: la física sigue quieta, si no el derrape lo haría girar sobre sí mismo.
+    fotoDrift = Math.sign(Number(new URLSearchParams(location.search).get("derrape") ?? 0));
     // &turbo=1: el kart de la foto sale con turbo (para ver el fuego del escape).
     if (new URLSearchParams(location.search).get("turbo")) player.race.state.boostTime = 1e6;
     player.prev = { ...s };
@@ -958,18 +962,20 @@ export function createRaceSession(view: GameView, opts: SessionOptions): RaceSes
         r.prev.z + (s.z - r.prev.z) * alpha,
         heading,
         { pitch, bank: s.airborne ? 0 : (r.bank * Math.PI) / 180 },
-        {
-          driftDir: s.driftDir,
-          driftSteer: s.driftSteer,
-          level: driftLevel(s),
-          spinning: s.spinTime > 0,
-          boosting: isBoosting(s),
-          tint: boostTint(s),
-          shield: s.shieldTime > 0,
-          shieldLeft: s.shieldTime,
-          finished: r.progress.finishTime !== null,
-          glance: r === player && phase === "countdown",
-        },
+        r === player && fotoDrift !== 0
+          ? { driftDir: fotoDrift, driftSteer: 0, level: 2, spinning: false, boosting: false, shield: false, shieldLeft: 0, finished: false }
+          : {
+              driftDir: s.driftDir,
+              driftSteer: s.driftSteer,
+              level: driftLevel(s),
+              spinning: s.spinTime > 0,
+              boosting: isBoosting(s),
+              tint: boostTint(s),
+              shield: s.shieldTime > 0,
+              shieldLeft: s.shieldTime,
+              finished: r.progress.finishTime !== null,
+              glance: r === player && phase === "countdown",
+            },
         dt,
         time,
       );
