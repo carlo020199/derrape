@@ -836,5 +836,293 @@
       "triangulos": 95000,
       "karts": 4
     }
+  },
+  "noche01_t2": {
+    "fecha": "2026-12-02",
+    "nota": "C3 y C7 de la Laguna con la cámara centrada de T1 sin tocar. Toma d en la entrada de la Ese del Sepulturero (?foto=108,-3,0), espuma del agua en #7FFFE0, fuera 2 árboles de marco (124 y 146 m) que tapaban el río, y rodadas oscuras en el asfalto (2 bandas por carril hacia Noche, sin ruido; lunares de ±4 % sin cambios). medir_4_karts = KARTS=4 npx tsx scripts/medir-escena.ts (Laguna); medir_8_karts = npx tsx scripts/medir-escena.ts. Capturas = scripts/capturas-release.ts (renderer.info por software con la parrilla de 8 karts de la carrera, C2/C3/C7 del script oficial). Pendiente de prueba en dispositivo.",
+    "limites": {
+      "medir_4_karts": {
+        "calls": 60,
+        "triangles": 95000
+      },
+      "c3_lagunaPct_d": 6,
+      "c7_regionPlanaMayorPctPantalla": 10
+    },
+    "antes": {
+      "medir_4_karts": {
+        "calls": 53,
+        "triangles": 84535
+      },
+      "capturas_lia": {
+        "a-salida": {
+          "calls": 65,
+          "triangles": 99636,
+          "c3_lagunaPct": 0.52,
+          "c7_regionPlanaMayorPctPantalla": 22.4,
+          "c2_moradoPct": 92.75,
+          "c2_casiNegroPct": 0.7,
+          "msPorFotogramaSoftware": 70.7
+        },
+        "b-recta-campanario": {
+          "calls": 63,
+          "triangles": 97144,
+          "c3_lagunaPct": 0.56,
+          "c7_regionPlanaMayorPctPantalla": 32.66,
+          "c2_moradoPct": 92.46,
+          "c2_casiNegroPct": 1.02,
+          "msPorFotogramaSoftware": 57.5
+        },
+        "c-curva-valla": {
+          "calls": 67,
+          "triangles": 101558,
+          "c3_lagunaPct": 0.94,
+          "c7_regionPlanaMayorPctPantalla": 27.69,
+          "c2_moradoPct": 92.96,
+          "c2_casiNegroPct": 0.67,
+          "msPorFotogramaSoftware": 54.3
+        },
+        "d-laguna": {
+          "calls": 56,
+          "triangles": 92550,
+          "c3_lagunaPct": 3.06,
+          "c7_regionPlanaMayorPctPantalla": 19.91,
+          "c2_moradoPct": 89.3,
+          "c2_casiNegroPct": 2.3,
+          "msPorFotogramaSoftware": 48.2
+        },
+        "e-frontal": {
+          "calls": 58,
+          "triangles": 96280,
+          "c3_lagunaPct": 0.68,
+          "c7_regionPlanaMayorPctPantalla": 32.04,
+          "c2_moradoPct": 92.29,
+          "c2_casiNegroPct": 1.54,
+          "msPorFotogramaSoftware": 49.8
+        },
+        "f-derrape": {
+          "calls": 63,
+          "triangles": 97148,
+          "c3_lagunaPct": 0.53,
+          "c7_regionPlanaMayorPctPantalla": 32.66,
+          "c2_moradoPct": 92.25,
+          "c2_casiNegroPct": 0.82,
+          "msPorFotogramaSoftware": 52.1
+        },
+        "g-derrape-cerca": {
+          "calls": 62,
+          "triangles": 97138,
+          "c3_lagunaPct": 1.02,
+          "c7_regionPlanaMayorPctPantalla": 28.31,
+          "c2_moradoPct": 87.96,
+          "c2_casiNegroPct": 2.01,
+          "msPorFotogramaSoftware": 62.8
+        }
+      },
+      "capturas_calavera_chispas": {
+        "a-salida": {
+          "calls": 62,
+          "triangles": 97782,
+          "c3_lagunaPct": 0.18,
+          "c7_regionPlanaMayorPctPantalla": 22.09,
+          "c2_moradoPct": 93.73,
+          "c2_casiNegroPct": 0.77,
+          "msPorFotogramaSoftware": 67.8
+        },
+        "b-recta-campanario": {
+          "calls": 60,
+          "triangles": 95290,
+          "c3_lagunaPct": 0.22,
+          "c7_regionPlanaMayorPctPantalla": 32.04,
+          "c2_moradoPct": 93.45,
+          "c2_casiNegroPct": 1.1,
+          "msPorFotogramaSoftware": 60.1
+        },
+        "c-curva-valla": {
+          "calls": 64,
+          "triangles": 99704,
+          "c3_lagunaPct": 0.62,
+          "c7_regionPlanaMayorPctPantalla": 27.07,
+          "c2_moradoPct": 93.96,
+          "c2_casiNegroPct": 0.76,
+          "msPorFotogramaSoftware": 54.3
+        },
+        "d-laguna": {
+          "calls": 53,
+          "triangles": 90696,
+          "c3_lagunaPct": 2.73,
+          "c7_regionPlanaMayorPctPantalla": 19.6,
+          "c2_moradoPct": 90.29,
+          "c2_casiNegroPct": 2.39,
+          "msPorFotogramaSoftware": 50.2
+        },
+        "e-frontal": {
+          "calls": 55,
+          "triangles": 94422,
+          "c3_lagunaPct": 0.13,
+          "c7_regionPlanaMayorPctPantalla": 31.11,
+          "c2_moradoPct": 94.24,
+          "c2_casiNegroPct": 1.4,
+          "msPorFotogramaSoftware": 55.6
+        },
+        "f-derrape": {
+          "calls": 60,
+          "triangles": 95298,
+          "c3_lagunaPct": 0.24,
+          "c7_regionPlanaMayorPctPantalla": 30.18,
+          "c2_moradoPct": 93.31,
+          "c2_casiNegroPct": 1.06,
+          "msPorFotogramaSoftware": 66.9
+        },
+        "g-derrape-cerca": {
+          "calls": 59,
+          "triangles": 95292,
+          "c3_lagunaPct": 0.16,
+          "c7_regionPlanaMayorPctPantalla": 24.27,
+          "c2_moradoPct": 90.97,
+          "c2_casiNegroPct": 2.79,
+          "msPorFotogramaSoftware": 62.4
+        }
+      }
+    },
+    "despues": {
+      "medir_4_karts": {
+        "calls": 53,
+        "triangles": 83931
+      },
+      "medir_8_karts": {
+        "calls": 61,
+        "triangles": 85735
+      },
+      "capturas_lia": {
+        "a-salida": {
+          "calls": 65,
+          "triangles": 99032,
+          "c3_lagunaPct": 0.52,
+          "c7_regionPlanaMayorPctPantalla": 6.84,
+          "c2_moradoPct": 92.73,
+          "c2_casiNegroPct": 0.71,
+          "msPorFotogramaSoftware": 62.6
+        },
+        "b-recta-campanario": {
+          "calls": 63,
+          "triangles": 96536,
+          "c3_lagunaPct": 0.59,
+          "c7_regionPlanaMayorPctPantalla": 7.78,
+          "c2_moradoPct": 92.43,
+          "c2_casiNegroPct": 1.03,
+          "msPorFotogramaSoftware": 56.4
+        },
+        "c-curva-valla": {
+          "calls": 67,
+          "triangles": 100954,
+          "c3_lagunaPct": 0.94,
+          "c7_regionPlanaMayorPctPantalla": 6.53,
+          "c2_moradoPct": 92.97,
+          "c2_casiNegroPct": 0.68,
+          "msPorFotogramaSoftware": 62.4
+        },
+        "d-laguna": {
+          "calls": 53,
+          "triangles": 83678,
+          "c3_lagunaPct": 6.44,
+          "c7_regionPlanaMayorPctPantalla": 9.02,
+          "c2_moradoPct": 87.43,
+          "c2_casiNegroPct": 0.95,
+          "msPorFotogramaSoftware": 46.9
+        },
+        "e-frontal": {
+          "calls": 58,
+          "triangles": 95676,
+          "c3_lagunaPct": 0.68,
+          "c7_regionPlanaMayorPctPantalla": 18.35,
+          "c2_moradoPct": 92.27,
+          "c2_casiNegroPct": 1.55,
+          "msPorFotogramaSoftware": 55.3
+        },
+        "f-derrape": {
+          "calls": 63,
+          "triangles": 96540,
+          "c3_lagunaPct": 0.57,
+          "c7_regionPlanaMayorPctPantalla": 7.47,
+          "c2_moradoPct": 92.21,
+          "c2_casiNegroPct": 0.82,
+          "msPorFotogramaSoftware": 54
+        },
+        "g-derrape-cerca": {
+          "calls": 62,
+          "triangles": 96542,
+          "c3_lagunaPct": 1.01,
+          "c7_regionPlanaMayorPctPantalla": 18.67,
+          "c2_moradoPct": 87.8,
+          "c2_casiNegroPct": 2.09,
+          "msPorFotogramaSoftware": 64.4
+        }
+      },
+      "capturas_calavera_chispas": {
+        "a-salida": {
+          "calls": 62,
+          "triangles": 97178,
+          "c3_lagunaPct": 0.19,
+          "c7_regionPlanaMayorPctPantalla": 6.84,
+          "c2_moradoPct": 93.69,
+          "c2_casiNegroPct": 0.78,
+          "msPorFotogramaSoftware": 64.2
+        },
+        "b-recta-campanario": {
+          "calls": 60,
+          "triangles": 94686,
+          "c3_lagunaPct": 0.26,
+          "c7_regionPlanaMayorPctPantalla": 7.78,
+          "c2_moradoPct": 93.38,
+          "c2_casiNegroPct": 1.11,
+          "msPorFotogramaSoftware": 69.8
+        },
+        "c-curva-valla": {
+          "calls": 64,
+          "triangles": 99100,
+          "c3_lagunaPct": 0.62,
+          "c7_regionPlanaMayorPctPantalla": 6.53,
+          "c2_moradoPct": 93.92,
+          "c2_casiNegroPct": 0.77,
+          "msPorFotogramaSoftware": 65.3
+        },
+        "d-laguna": {
+          "calls": 50,
+          "triangles": 81824,
+          "c3_lagunaPct": 6.12,
+          "c7_regionPlanaMayorPctPantalla": 9.02,
+          "c2_moradoPct": 88.49,
+          "c2_casiNegroPct": 1.09,
+          "msPorFotogramaSoftware": 49.1
+        },
+        "e-frontal": {
+          "calls": 55,
+          "triangles": 93818,
+          "c3_lagunaPct": 0.13,
+          "c7_regionPlanaMayorPctPantalla": 18.35,
+          "c2_moradoPct": 94.23,
+          "c2_casiNegroPct": 1.42,
+          "msPorFotogramaSoftware": 55
+        },
+        "f-derrape": {
+          "calls": 60,
+          "triangles": 94694,
+          "c3_lagunaPct": 0.28,
+          "c7_regionPlanaMayorPctPantalla": 6.84,
+          "c2_moradoPct": 93.27,
+          "c2_casiNegroPct": 1.06,
+          "msPorFotogramaSoftware": 65.5
+        },
+        "g-derrape-cerca": {
+          "calls": 59,
+          "triangles": 94692,
+          "c3_lagunaPct": 0.16,
+          "c7_regionPlanaMayorPctPantalla": 14.93,
+          "c2_moradoPct": 90.87,
+          "c2_casiNegroPct": 2.8,
+          "msPorFotogramaSoftware": 62.1
+        }
+      }
+    }
   }
 }
