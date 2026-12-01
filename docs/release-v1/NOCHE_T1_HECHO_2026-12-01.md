@@ -21,7 +21,16 @@ Lo que hace ahora:
   - kart centrado (±3 %, aquí sale 0) en recta, sin guiñada fija y con la misma altura;
   - en una vuelta entera a 25 m/s: kart a ±3 % en **todos** los fotogramas, sin alabeo, cámara que no gira más deprisa que el kart y realineada a menos de 2° en las rectas que siguen a las curvas;
   - no da la vuelta al pasar el rumbo de π a −π.
-- Sonda en Chrome real (`scripts/sonda-centrado.ts`, el bot conduce 40 s por la Laguna, 398 muestras en marcha, 1 067° de giro acumulado). **Peor desvío del kart respecto al centro: 0,0 % del ancho.**
+- **Todos los circuitos** (`61b796e`). El test da una vuelta a 25 m/s en los 14 circuitos, con y sin relieve, en vertical y en horizontal. En todos: kart a ±3 % del centro en cada fotograma, sin alabeo y realineado a menos de 2° al salir de las curvas.
+- Sonda en Chrome real (`scripts/sonda-centrado.ts [url] [circuito]`). El bot conduce 40 s, unas 400 muestras por circuito. **Peor desvío del kart respecto al centro: 0,0 % del ancho en todos:**
+
+| Circuito | Giro acumulado | Velocidad máx. |
+|---|---|---|
+| Laguna | 1 066° | 36 m/s |
+| Desván (con saltos) | 699° | 45 m/s |
+| Ribera | 359° | — |
+| Ciudad Neón (sin relieve) | 279° | — |
+| Paseo del Puerto (sin relieve) | 348° | — |
 
 ### 2. Llamas fijas al escape («Los fuegos de los escapes siguen girándose»)
 **Por qué giraban.** El PR #29 fijó los tubos, pero el fuego no estaba atado a ellos. Había tres causas:
@@ -65,7 +74,7 @@ Con el código anterior este test fallaba por la hélice.
   - Capturas por software (`renderer.info`, con la parrilla completa de 8 karts de la carrera): Lía, 56–67 llamadas y 92 550–101 558 triángulos; Calavera, 53–64 llamadas y 90 696–99 704 triángulos. Antes (Lía): 54–69 llamadas y 84 810–104 266 triángulos.
 
 ### 4. Verificación (salida real, todo con código 0)
-- `npm test`: 29 archivos, **301 tests en verde** (`TEST_EXIT=0`).
+- `npm test`: **302 tests en verde** (`TEST_EXIT=0`), con el test de todos los circuitos.
 - `npm run build`: `BUILD_EXIT=0`.
 - `npm run lint`: `LINT_EXIT=0`.
 - Bot: `npx vitest run packages/shared/src/race.test.ts -t "piloto automático"` da 1 passed (`BOT_EXIT=0`).
@@ -77,7 +86,8 @@ Con el código anterior este test fallaba por la hélice.
 4. `9431b1e` Capturas: tomas de derrape (f-derrape con la cámara de carrera y g-derrape-cerca) y sonda del centrado
 5. `6684811` Capturas 390×844 @2x regeneradas con la cámara centrada y las llamas fijas (incluido derrape de cerca)
 6. `5d5541c` medidas.json: noche01_t1
-7. Copia de este informe en `docs/release-v1/NOCHE_T1_HECHO_2026-12-01.md`. `NOCHE_T1_HECHO.md`, en la raíz, está en `.git/info/exclude` y se queda local.
+7. `61b796e` Cámara: test del centrado (±3 %) y la realineación en todos los circuitos; sonda con circuito como parámetro
+8. Copia de este informe en `docs/release-v1/NOCHE_T1_HECHO_2026-12-01.md`. `NOCHE_T1_HECHO.md`, en la raíz, está en `.git/info/exclude` y se queda local.
 
 ## Archivos producidos (rutas absolutas)
 - /workspace/derrape-release/apps/client/src/render/chaseCamera.ts (cámara centrada, `chaseRig`, `placeChase`)
@@ -107,7 +117,7 @@ Con el código anterior este test fallaba por la hélice.
 - Bot: `npx vitest run packages/shared/src/race.test.ts -t "piloto automático"`
 - Medidas: `KARTS=4 npx tsx scripts/medir-escena.ts`. En la fila `laguna-de-las-animas` deben salir 53 llamadas y 84 535 triángulos.
 - Con `npm run dev -w @derrape/client` en marcha:
-  - `npx tsx scripts/sonda-centrado.ts` debe dar `peorDesvioPctAncho` ≤ 3 (sale 0);
+  - `npx tsx scripts/sonda-centrado.ts http://localhost:5173 <circuito>` debe dar `peorDesvioPctAncho` ≤ 3 (sale 0 en todos los probados);
   - en el navegador, `http://localhost:5173/?track=laguna-de-las-animas&foto=14,0,0&derrape=1&vista=k,5.2,2.2,180` muestra las llamas en el derrape de cerca.
 - En el móvil: `npm run dev:host`. Dar una vuelta a la Laguna derrapando: el kart debe ir en el centro, con el horizonte recto, y el fuego pegado a los tubos.
 
