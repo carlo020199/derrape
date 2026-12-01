@@ -1038,7 +1038,8 @@ const animas: ThemeKit = {
   horizon: 0x4a3f66,
   skyHorizon: 0x5b4e7a,
   // Ánima prof. #6B3FD6 como tono medio: el cielo de la referencia es índigo saturado, no gris lavanda.
-  skyDeep: { rise: 0.5, mid: 0x6b3fd6, midMix: 0.4 },
+  // T4: rise 0,5 → 0,4. El tercio superior salía a V 0,56–0,59, frente a ~0,44 en ejemplo1; ahora 0,44, y la luna recorta más.
+  skyDeep: { rise: 0.4, mid: 0x6b3fd6, midMix: 0.4 },
   // Un poco más lejos que 40 m: si no, el peralte de la siguiente curva se pierde en la niebla.
   fog: [50, 190],
   ground: 0x1a1430,
