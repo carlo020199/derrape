@@ -380,10 +380,11 @@ export function createTrees(track: Track, height: (x: number, z: number) => numb
     const at = pointAt(track, 30, p.width / 2 + track.verge + 14);
     if (lagoonClear(at.x, at.z)) slots.push({ x: at.x, y: height(at.x, at.z) - 0.15, z: at.z, model: 1, s: 3.4, rot: 2 });
   }
-  // Marco de la toma d (laguna de frente, ~108 m): árboles ánima grandes a los dos bordes del encuadre, a 120–185 m de meta.
+  // Marco de la toma d (laguna de frente, ~110 m): árboles ánima grandes a los dos bordes del encuadre, a 118–170 m de meta.
+  // Sin los de 124 m (derecha) y 146 m (derecha): con la cámara centrada caían delante del río, en mitad del encuadre.
   // Mismas mallas instanciadas: no suman llamadas de dibujo.
   for (const [d, side, extra, model, s] of [
-    [118, 1, 6, 1, 1.7], [124, -1, 7, 0, 2.6], [140, 1, 9, 2, 1.8], [146, -1, 5, 1, 3], [162, 1, 8, 0, 2], [170, -1, 8, 2, 2],
+    [118, 1, 6, 1, 1.7], [140, 1, 9, 2, 1.8], [162, 1, 8, 0, 2], [170, -1, 8, 2, 2],
   ] as const) {
     const p = pointAt(track, d);
     const at = pointAt(track, d, side * (p.width / 2 + track.verge + extra));
