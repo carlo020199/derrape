@@ -70,7 +70,7 @@ import type { Net } from "../net/net";
 import { BlobShadows } from "../render/blobShadow";
 import type { ChaseCamera } from "../render/chaseCamera";
 import { ItemsView } from "../render/itemsView";
-import { createKartModel, exhaustAxis, type KartModel } from "../render/kartModel";
+import { createKartModel, type KartModel } from "../render/kartModel";
 import { PALETTE, toonMaterial } from "../render/materials";
 import { Minimap } from "../render/minimap";
 import { createGradientSky, createMoon, lighten } from "../render/sky";
@@ -727,7 +727,6 @@ export function createRaceSession(view: GameView, opts: SessionOptions): RaceSes
 
   // --- Dibujo ---
   const wheelWorld = new THREE.Vector3();
-  const flameDir = new THREE.Vector3();
   function paintKartFire(
     m: KartModel,
     view: { driftDir: number; level: number; spinning: boolean; boosting: boolean; tint?: BoostTint },
@@ -738,10 +737,8 @@ export function createRaceSession(view: GameView, opts: SessionOptions): RaceSes
     const tint = view.tint ?? "blue";
     const mode = view.boosting ? "boost" : view.driftDir !== 0 && view.level > 0 ? "drift" : "idle";
     const reach = (mode === "boost" ? (tint === "tri" ? 1.6 : tint === "orange" ? 1.4 : 1.2) : mode === "drift" ? 0.45 : 0.35) * (m.detail ? 1 : 0.4);
-    for (const a of m.exhausts) {
-      exhaustAxis(a, flameDir);
-      paintExhaust(fire, a.getWorldPosition(flameAt), flameDir, m.flameLength * reach * grow, mode, time, dt, tint);
-    }
+    // En el espacio local de cada boca de escape: el kart ya está orientado (ver drawKart).
+    for (const a of m.exhausts) paintExhaust(fire, a, m.flameLength * reach * grow, mode, time, tint);
     for (const a of m.lamps) {
       // Halo aditivo de los faros (sin luces reales).
       fire.flame(a.getWorldPosition(flameAt), PALETTE.llama, m.detail ? 0.55 : 0.8);
@@ -766,11 +763,13 @@ export function createRaceSession(view: GameView, opts: SessionOptions): RaceSes
 
   function drawKart(
     m: KartModel,
-    r: { driftVisual: number; spinVisual: number },
+    r: { driftVisual: number; spinVisual: number; aim: THREE.Quaternion; aimReady: boolean },
     x: number,
     y: number,
     z: number,
     heading: number,
+    /** Cabeceo y peralte (rad) para `orientKart`. */
+    tilt: { pitch: number; bank: number },
     view: {
       driftDir: number;
       driftSteer?: number;
@@ -788,7 +787,9 @@ export function createRaceSession(view: GameView, opts: SessionOptions): RaceSes
     time: number,
   ) {
     m.root.position.set(x, y, z);
-    m.root.rotation.y = heading;
+    // Orientación final del kart ANTES de pintar el fuego: si no, las llamas salen con la pose sin
+    // suavizar ni peraltar y barren alrededor del escape en cada curva.
+    orientKart(m.root, r, heading, tilt.pitch, tilt.bank, dt);
     const slip = driftVisualSlip({ driftDir: view.driftDir, driftSteer: view.driftSteer ?? 0 });
     r.driftVisual += (slip - r.driftVisual) * Math.min(1, dt * 10);
     // Trompo: dos vueltas completas mientras dura.
@@ -837,6 +838,7 @@ export function createRaceSession(view: GameView, opts: SessionOptions): RaceSes
       rem.bank = ground.bank;
       rem.shown = { ...createKart(s.x, s.z, s.heading), speed: s.speed, mass: rem.stats.weight, y: rem.y, vy: s.vy ?? 0 };
       const air = typeof s.y === "number" && s.y > road + 0.5;
+      const pitch = air ? Math.atan2(s.vy ?? 0, Math.max(1, Math.abs(s.speed))) : 0;
       drawKart(
         rem.model,
         rem,
@@ -844,12 +846,11 @@ export function createRaceSession(view: GameView, opts: SessionOptions): RaceSes
         rem.y + s.hop,
         s.z,
         s.heading,
+        { pitch, bank: air ? 0 : (rem.bank * Math.PI) / 180 },
         { driftDir: s.driftDir, level: s.driftLevel, spinning: s.spinning, boosting: s.boosting, shield: s.shield, shieldLeft: 8, finished: rem.finished },
         dt,
         time,
       );
-      const pitch = air ? Math.atan2(s.vy ?? 0, Math.max(1, Math.abs(s.speed))) : 0;
-      orientKart(rem.model.root, rem, s.heading, pitch, air ? 0 : (rem.bank * Math.PI) / 180, dt);
     }
   }
 
@@ -946,6 +947,9 @@ export function createRaceSession(view: GameView, opts: SessionOptions): RaceSes
     for (const r of locals) {
       const s = r.race.state;
       const heading = lerpAngle(r.prev.heading, s.heading, alpha);
+      const pitch = s.airborne
+        ? Math.atan2(s.vy, Math.max(1, Math.abs(s.speed)))
+        : Math.asin(Math.max(-1, Math.min(1, s.grade)));
       drawKart(
         r.model,
         r,
@@ -953,6 +957,7 @@ export function createRaceSession(view: GameView, opts: SessionOptions): RaceSes
         r.y + hopHeight(s),
         r.prev.z + (s.z - r.prev.z) * alpha,
         heading,
+        { pitch, bank: s.airborne ? 0 : (r.bank * Math.PI) / 180 },
         {
           driftDir: s.driftDir,
           driftSteer: s.driftSteer,
@@ -974,10 +979,6 @@ export function createRaceSession(view: GameView, opts: SessionOptions): RaceSes
         if (r.flash.t <= 0) r.flash = undefined;
         else fire.flame(flameAt.set(r.prev.x + (s.x - r.prev.x) * alpha, r.y + 0.5, r.prev.z + (s.z - r.prev.z) * alpha), TINT_COLORS[r.flash.tint].core, 3.4 * (r.flash.t / PAD_FLASH));
       }
-      const pitch = s.airborne
-        ? Math.atan2(s.vy, Math.max(1, Math.abs(s.speed)))
-        : Math.asin(Math.max(-1, Math.min(1, s.grade)));
-      orientKart(r.model.root, r, heading, pitch, s.airborne ? 0 : (r.bank * Math.PI) / 180, dt);
     }
     drawRemotes(dt, time);
     if (online) syncNetItems();
