@@ -103,6 +103,38 @@ describe("cámara de persecución", () => {
     expect(worstExit).toBeLessThan(2);
   });
 
+  it("en TODOS los circuitos (con y sin relieve, vertical y horizontal) el kart va en el centro (±3 %) durante una vuelta y la cámara se realinea al salir de las curvas", async () => {
+    for (const entry of TRACKS) {
+      const track = buildTrackFromDef(await entry.load());
+      const floorAt = (x: number, z: number) => surfaceY(closestPoint(track, x, z));
+      for (const aspect of [390 / 844, 844 / 390]) {
+        const cam = new THREE.PerspectiveCamera(66, aspect, 0.1, 260);
+        const chase = new ChaseCamera(cam);
+        const dt = 1 / 60;
+        let worstX = 0;
+        let worstExit = 0;
+        let worstRoll = 0;
+        const recent: number[] = [];
+        for (let d = 0, frame = 0; d < track.length; d += 25 * dt, frame++) {
+          const p = pointAt(track, d);
+          const cue: CameraCue | undefined = track.relief ? { relief: true, airborne: false, groundY: p.y, bigJump: false, floorAt } : undefined;
+          chase.update(p.x, p.y, p.z, p.heading, 1, dt, cue);
+          worstX = Math.max(worstX, Math.abs(screenX(cam, p.x, p.y, p.z)));
+          worstRoll = Math.max(worstRoll, Math.abs(new THREE.Vector3(1, 0, 0).applyQuaternion(cam.quaternion).y));
+          recent.push(p.heading);
+          if (recent.length > 36) recent.shift();
+          if (frame > 60 && recent.length === 36 && recent.every((h) => Math.abs(wrap(h - p.heading)) < THREE.MathUtils.degToRad(1.5))) {
+            worstExit = Math.max(worstExit, Math.abs(THREE.MathUtils.radToDeg(wrap(camYaw(cam) - p.heading))));
+          }
+        }
+        const tag = `${entry.id} ${aspect < 1 ? "vertical" : "horizontal"}`;
+        expect(worstX, tag).toBeLessThanOrEqual(0.03);
+        expect(worstRoll, tag).toBeLessThan(1e-9);
+        expect(worstExit, tag).toBeLessThan(2);
+      }
+    }
+  });
+
   it("al pasar el rumbo de π a −π la cámara no da la vuelta", () => {
     const cam = new THREE.PerspectiveCamera(66, 390 / 844, 0.1, 260);
     const chase = new ChaseCamera(cam);
