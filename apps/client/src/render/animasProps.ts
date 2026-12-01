@@ -329,11 +329,40 @@ export function createFences(track: Track, spacing = 3.4, maxPosts = 150, both: 
   return { posts, rope, count: placed.length, ranges };
 }
 
+/**
+ * Reparte las instancias en celdas cuadradas del mundo: cada celda es un InstancedMesh con su esfera de límites,
+ * así que lo que queda fuera de cámara (o más allá del plano lejano) no se dibuja. Mismo aspecto, menos triángulos.
+ */
+function instancedByCell(geo: THREE.BufferGeometry, mat: THREE.Material, matrices: THREE.Matrix4[], name: string, cell = CELL): THREE.InstancedMesh[] {
+  const cells = new Map<string, THREE.Matrix4[]>();
+  const p = new THREE.Vector3();
+  for (const mx of matrices) {
+    p.setFromMatrixPosition(mx);
+    const key = `${Math.floor(p.x / cell)},${Math.floor(p.z / cell)}`;
+    const list = cells.get(key);
+    if (list) list.push(mx);
+    else cells.set(key, [mx]);
+  }
+  const out: THREE.InstancedMesh[] = [];
+  for (const [key, list] of cells) {
+    const mesh = new THREE.InstancedMesh(geo, mat, list.length);
+    list.forEach((mx, i) => mesh.setMatrixAt(i, mx));
+    mesh.count = list.length;
+    mesh.computeBoundingSphere();
+    mesh.name = `${name}-${key}`;
+    out.push(mesh);
+  }
+  return out;
+}
+const CELL = 150;
+
+type TreeSlot = { x: number; y: number; z: number; model: number; s: number; rot: number };
+
 /** Grupo de árboles instanciados: una malla por modelo. `height` da el suelo en cada punto. */
 export function createTrees(track: Track, height: (x: number, z: number) => number, lagoonClear: (x: number, z: number) => boolean, target = 66, frameClear: (x: number, z: number) => boolean = lagoonClear): THREE.InstancedMesh[] {
   const geos = treeGeometries();
   const mat = toonMaterial({ vertexColors: true });
-  const slots: { x: number; y: number; z: number; model: number; s: number; rot: number }[] = [];
+  const slots: TreeSlot[] = [];
   let seed = 4242;
   const rnd = () => {
     seed = (seed * 16807) % 2147483647;
@@ -391,20 +420,18 @@ export function createTrees(track: Track, height: (x: number, z: number) => numb
     if (!frameClear(at.x, at.z)) continue;
     slots.push({ x: at.x, y: height(at.x, at.z) - 0.15, z: at.z, model, s, rot: d * 0.7 });
   }
-  const out: THREE.InstancedMesh[] = [];
+  // Los arbolillos de relleno son el modelo 3 en pequeño: comparten celda y llamada con los grandes.
+  slots.push(...fillTreeSlots(track, height, lagoonClear));
   const m = new THREE.Matrix4();
-  geos.forEach((geo, model) => {
-    const mine = slots.filter((s) => s.model === model);
-    const mesh = new THREE.InstancedMesh(geo, mat, Math.max(1, mine.length));
-    mine.forEach((s, i) =>
-      mesh.setMatrixAt(i, m.compose(new THREE.Vector3(s.x, s.y, s.z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), s.rot), new THREE.Vector3(s.s, s.s, s.s))),
-    );
-    mesh.count = mine.length;
-    mesh.frustumCulled = false;
-    mesh.name = `arboles-${model + 1}`;
-    out.push(mesh);
-  });
-  return out;
+  const up = new THREE.Vector3(0, 1, 0);
+  return geos.flatMap((geo, model) =>
+    instancedByCell(
+      geo,
+      mat,
+      slots.filter((s) => s.model === model).map((s) => m.clone().compose(new THREE.Vector3(s.x, s.y, s.z), new THREE.Quaternion().setFromAxisAngle(up, s.rot), new THREE.Vector3(s.s, s.s, s.s))),
+      `arboles-${model + 1}`,
+    ),
+  );
 }
 
 /**
@@ -412,11 +439,8 @@ export function createTrees(track: Track, height: (x: number, z: number) => numb
  * de salida no quedan vacíos. El modelo retorcido pequeño, repartido en sectores de pista con su propia
  * esfera de límites: lo que queda fuera de cámara no se dibuja (el presupuesto de triángulos no sube más que con lo visible).
  */
-export function createFillTrees(track: Track, height: (x: number, z: number) => number, lagoonClear: (x: number, z: number) => boolean, count = 80, sectors = 8): THREE.InstancedMesh[] {
-  const geos = treeGeometries();
-  const mat = toonMaterial({ vertexColors: true });
-  type Slot = { x: number; y: number; z: number; model: number; s: number; rot: number; sector: number };
-  const slots: Slot[] = [];
+function fillTreeSlots(track: Track, height: (x: number, z: number) => number, lagoonClear: (x: number, z: number) => boolean, count = 80): TreeSlot[] {
+  const slots: TreeSlot[] = [];
   let seed = 7771;
   const rnd = () => {
     seed = (seed * 16807) % 2147483647;
@@ -438,27 +462,11 @@ export function createFillTrees(track: Track, height: (x: number, z: number) => 
     // Más cerca de otro tramo de pista que de este (cruces a distinto nivel): no se planta.
     if (Math.abs(c.lateral) < c.width / 2 + track.verge + 1.5) continue;
     if (!lagoonClear(at.x, at.z)) continue;
-    slots.push({ x: at.x, y: height(at.x, at.z) - 0.15, z: at.z, model: 2, s: 0.85 + rnd() * 0.4, rot: rnd() * Math.PI * 2, sector: Math.floor((d / track.length) * sectors) });
+    slots.push({ x: at.x, y: height(at.x, at.z) - 0.15, z: at.z, model: 2, s: 0.85 + rnd() * 0.4, rot: rnd() * Math.PI * 2 });
   }
-  const out: THREE.InstancedMesh[] = [];
-  const m = new THREE.Matrix4();
-  const up = new THREE.Vector3(0, 1, 0);
-  for (let sec = 0; sec < sectors; sec++) {
-    for (const model of [2]) {
-      const mine = slots.filter((q) => q.sector === sec && q.model === model);
-      if (!mine.length) continue;
-      const mesh = new THREE.InstancedMesh(geos[model]!, mat, mine.length);
-      mine.forEach((q, i) => mesh.setMatrixAt(i, m.compose(new THREE.Vector3(q.x, q.y, q.z), new THREE.Quaternion().setFromAxisAngle(up, q.rot), new THREE.Vector3(q.s, q.s, q.s))));
-      mesh.count = mine.length;
-      mesh.computeBoundingSphere();
-      mesh.name = `arbolillos-${sec + 1}-${model + 1}`;
-      out.push(mesh);
-    }
-  }
-  return out;
+  return slots;
 }
 
-/** Roca pequeña de 20 caras con los vértices movidos (mismo desplazamiento en cada copia de un vértice): Niebla arriba, Sombra en los flancos. */
 function rockGeometry(): THREE.BufferGeometry {
   const geo = new THREE.IcosahedronGeometry(1, 0);
   const pos = geo.getAttribute("position");
@@ -487,7 +495,7 @@ function rockGeometry(): THREE.BufferGeometry {
  * Rocas pequeñas (0,3–1,3 m) en las laderas junto a la pista: una sola malla instanciada, en grupos de 1 a 3.
  * Rompen las zonas planas del terreno a los lados del encuadre sin acercarse al arcén.
  */
-export function createRocks(track: Track, height: (x: number, z: number) => number, lagoonClear: (x: number, z: number) => boolean, groups = 110): THREE.InstancedMesh {
+export function createRocks(track: Track, height: (x: number, z: number) => number, lagoonClear: (x: number, z: number) => boolean, groups = 110): THREE.InstancedMesh[] {
   const slots: { x: number; y: number; z: number; s: number; sy: number; rot: number }[] = [];
   let seed = 9173;
   const rnd = () => {
@@ -510,15 +518,15 @@ export function createRocks(track: Track, height: (x: number, z: number) => numb
       slots.push({ x: at.x, y: height(at.x, at.z) - s * 0.1, z: at.z, s, sy: 0.7 + rnd() * 0.7, rot: rnd() * Math.PI * 2 });
     }
   }
-  const mesh = new THREE.InstancedMesh(rockGeometry(), toonMaterial({ vertexColors: true }), Math.max(1, slots.length));
   const m = new THREE.Matrix4();
   const q = new THREE.Quaternion();
   const up = new THREE.Vector3(0, 1, 0);
-  slots.forEach((r, i) => mesh.setMatrixAt(i, m.compose(new THREE.Vector3(r.x, r.y, r.z), q.setFromAxisAngle(up, r.rot), new THREE.Vector3(r.s, r.s * r.sy, r.s))));
-  mesh.count = slots.length;
-  mesh.frustumCulled = false;
-  mesh.name = "rocas";
-  return mesh;
+  return instancedByCell(
+    rockGeometry(),
+    toonMaterial({ vertexColors: true }),
+    slots.map((r) => m.clone().compose(new THREE.Vector3(r.x, r.y, r.z), q.setFromAxisAngle(up, r.rot), new THREE.Vector3(r.s, r.s * r.sy, r.s))),
+    "rocas",
+  );
 }
 
 const FLY_VERT = /* glsl */ `

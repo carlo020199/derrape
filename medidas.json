@@ -1124,5 +1124,74 @@
         }
       }
     }
+  },
+  "perf_noche29": {
+    "fecha": "2026-11-30",
+    "metodo": "renderer.info de las capturas 390×844 con 4 karts (npm run capturas, WebGL por software) y desglose por nombre con scripts/desglose-perf.ts. El peor encuadre es d-laguna.",
+    "objetivo": {
+      "llamadas": 60,
+      "triangulos": 95000
+    },
+    "antes": {
+      "a-salida": {
+        "calls": 60,
+        "triangles": 89722
+      },
+      "b-recta-campanario": {
+        "calls": 58,
+        "triangles": 87182
+      },
+      "c-curva-valla": {
+        "calls": 63,
+        "triangles": 96112
+      },
+      "d-laguna": {
+        "calls": 71,
+        "triangles": 102508
+      },
+      "e-frontal": {
+        "calls": 55,
+        "triangles": 90794
+      }
+    },
+    "despues": {
+      "a-salida": {
+        "calls": 58,
+        "triangles": 82570
+      },
+      "b-recta-campanario": {
+        "calls": 58,
+        "triangles": 82546
+      },
+      "c-curva-valla": {
+        "calls": 55,
+        "triangles": 89210
+      },
+      "d-laguna": {
+        "calls": 60,
+        "triangles": 92926
+      },
+      "e-frontal": {
+        "calls": 54,
+        "triangles": 85116
+      }
+    },
+    "peor": {
+      "antes": {
+        "calls": 71,
+        "triangles": 102508
+      },
+      "despues": {
+        "calls": 60,
+        "triangles": 92926
+      }
+    },
+    "optimizaciones": [
+      "árboles, arbolillos y rocas por celdas de 150 m con culling",
+      "aro de campana + bandas/ojos de la mandíbula en mallas únicas",
+      "terreno 3×3 trozos",
+      "cajas de objetos en un InstancedMesh"
+    ],
+    "fpsMovil": "pendiente de prueba en dispositivo"
   }
 }
