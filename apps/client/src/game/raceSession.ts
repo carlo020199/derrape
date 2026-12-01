@@ -40,7 +40,6 @@ import {
   SURFACE,
   gradeAlong,
   hazardActiveAt,
-  surfaceNormal,
   surfaceY,
   updateProgress,
   useItem,
@@ -1005,11 +1004,9 @@ export function createRaceSession(view: GameView, opts: SessionOptions): RaceSes
       track.relief
         ? {
             relief: true,
-            bankDeg: player.bank,
             airborne: me.airborne,
             groundY: surfaceY(closestPoint(track, me.x, me.z)),
             bigJump: me.airborne && me.flightRamp === "L",
-            normal: surfaceNormal(track, closestPoint(track, me.x, me.z)),
             floorAt: (x, z) => {
               const road = surfaceY(closestPoint(track, x, z));
               const lagoon = scene.getObjectByName("laguna");

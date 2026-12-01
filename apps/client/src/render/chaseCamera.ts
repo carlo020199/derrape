@@ -29,19 +29,14 @@ export const CAMERA = {
   reliefPortraitLookAhead: 10,
   reliefPortraitLookLift: 0.9,
   /**
-   * Vista 3/4 en vertical (Dalí C1/C9): la cámara se desplaza hacia el lado izquierdo del kart
-   * este ángulo (°) sobre su eje, para ver el costado del cráneo y no solo la nuca. La mirada
-   * sigue la dirección de la pista (queda a ~7° de ella) y el kart conserva su sitio en pantalla.
+   * Rapidez (1/s) con la que la guiñada de la cámara alcanza el rumbo del kart. La cámara va siempre
+   * en el plano vertical del kart y su rumbo suavizado: el kart queda en el centro horizontal y en las
+   * curvas solo se ve girar un poco sobre sí mismo (sin mareo).
    */
-  reliefPortraitThreeQuarterDeg: 10,
-  /** Fracción del desplazamiento lateral de la cámara que se aplica, en sentido contrario, al punto de mira (acerca el kart al centro). */
-  reliefPortraitLookShift: -0.6,
+  yawFollow: 7,
 };
 
-/** Máxima velocidad de alabeo de la cámara (°/s) y salto vertical por fotograma a 60 fps (m). */
-export const ROLL_RATE_MAX = 25;
-/** Tope del balanceo de la cámara con el peralte (y del horizonte inclinado): más de ~8° marea en el móvil. */
-export const ROLL_MAX_DEG = 8;
+/** Salto vertical máximo de la cámara por fotograma a 60 fps (m). */
 export const CAM_Y_STEP_MAX = 0.15;
 /** Anchura (m) de la transición del suelo: dentro de ella la cámara se apoya sin quiebro. */
 const FLOOR_BLEND = 0.4;
@@ -58,11 +53,40 @@ export function softFloor(y: number, floor: number): number {
   return floor + (d + FLOOR_BLEND) * t * 0.5;
 }
 
+/** Distancia, altura, mirada adelante y altura del punto de mira de la cámara de carrera. */
+export function chaseRig(relief: boolean, portrait: boolean, speedRatio: number) {
+  if (relief) {
+    return {
+      dist: (portrait ? CAMERA.reliefPortraitDistance : CAMERA.reliefDistance) + speedRatio * (portrait ? 0.35 : 1.2),
+      height: portrait ? CAMERA.reliefPortraitHeight : CAMERA.reliefHeight,
+      lookAhead: portrait ? CAMERA.reliefPortraitLookAhead : CAMERA.lookAhead,
+      lookLift: portrait ? CAMERA.reliefPortraitLookLift : 0.8,
+    };
+  }
+  return {
+    dist: (portrait ? CAMERA.portraitDistance : CAMERA.distance) + speedRatio * (portrait ? 0.35 : 1.2),
+    height: portrait ? CAMERA.portraitHeight : CAMERA.height,
+    lookAhead: CAMERA.lookAhead,
+    lookLift: portrait ? 0.28 : 0.8,
+  };
+}
+
+/**
+ * Cámara centrada detrás del kart: posición y punto de mira en el plano vertical que pasa por el kart
+ * con rumbo `yaw`. Es la de la carrera, la de las capturas y la de `medir-escena`.
+ */
+export function placeChase(camera: THREE.PerspectiveCamera, x: number, y: number, z: number, yaw: number, relief: boolean, speedRatio = 0) {
+  const r = chaseRig(relief, camera.aspect < 1, speedRatio);
+  const fx = Math.sin(yaw);
+  const fz = Math.cos(yaw);
+  camera.position.set(x - fx * r.dist, y + r.height, z - fz * r.dist);
+  camera.up.set(0, 1, 0);
+  camera.lookAt(x + fx * r.lookAhead, y + r.lookLift, z + fz * r.lookAhead);
+}
+
 export interface CameraCue {
   /** Circuito con peralte y saltos. Sin esto, la cámara es la de siempre. */
   relief: boolean;
-  /** Peralte bajo el kart, en grados. */
-  bankDeg: number;
   airborne: boolean;
   /** Altura de la calzada bajo el kart. */
   groundY: number;
@@ -70,22 +94,29 @@ export interface CameraCue {
   bigJump: boolean;
   /** Altura de la calzada en un punto del mundo. */
   floorAt: (x: number, z: number) => number;
-  /** Normal de la calzada bajo el kart (peralte y pendiente), no el arriba del coche. */
-  normal?: { x: number; y: number; z: number };
 }
 
+/** Diferencia de ángulos en (-π, π]. */
+function angleDelta(to: number, from: number) {
+  let d = (to - from) % (Math.PI * 2);
+  if (d > Math.PI) d -= Math.PI * 2;
+  if (d <= -Math.PI) d += Math.PI * 2;
+  return d;
+}
+
+/**
+ * Cámara de persecución centrada: va siempre detrás del kart, en el plano vertical de su rumbo suavizado.
+ * Solo se suavizan la guiñada (el kart gira un poco sobre sí mismo en las curvas y la cámara lo alcanza
+ * al salir) y la altura; nunca hay desplazamiento lateral, órbita 3/4 ni alabeo, así que el kart queda
+ * en el centro horizontal de la pantalla y el horizonte, nivelado.
+ */
 export class ChaseCamera {
-  private pos = new THREE.Vector3();
-  private look = new THREE.Vector3();
+  private yaw = 0;
   private initialized = false;
   private camY = 0;
   private lookY = 0;
   private dip = 0;
   private wasAir = false;
-  private rollDeg = 0;
-  private readonly smoothedNormal = new THREE.Vector3(0, 1, 0);
-  private readonly worldUp = new THREE.Vector3();
-  private readonly invQuat = new THREE.Quaternion();
 
   constructor(readonly camera: THREE.PerspectiveCamera) {}
 
@@ -98,122 +129,62 @@ export class ChaseCamera {
 
   /** `speedRatio` = velocidad / velocidad punta (puede pasar de 1 con turbo). */
   update(x: number, y: number, z: number, heading: number, speedRatio: number, dt: number, cue?: CameraCue) {
+    const portrait = this.camera.aspect < 1;
+    const relief = cue?.relief ?? false;
+    const r = chaseRig(relief, portrait, speedRatio);
+    if (!this.initialized) this.yaw = heading;
+    this.yaw += angleDelta(heading, this.yaw) * (1 - Math.exp(-CAMERA.yawFollow * dt));
+    const fx = Math.sin(this.yaw);
+    const fz = Math.cos(this.yaw);
+    const camX = x - fx * r.dist;
+    const camZ = z - fz * r.dist;
+    const lookX = x + fx * r.lookAhead;
+    const lookZ = z + fz * r.lookAhead;
+    const kPos = 1 - Math.exp(-CAMERA.follow * dt);
+
+    let desiredCamY = y + r.height;
+    let desiredLookY = y + r.lookLift;
     if (cue?.relief) {
-      this.updateRelief(x, y, z, heading, speedRatio, dt, cue);
-      return;
+      // Suelo que no se puede atravesar y, en el aire, la cámara no sube con el kart más de la cuenta.
+      const underCam = cue.floorAt(camX, camZ);
+      const underLook = cue.floorAt(lookX, lookZ);
+      if (cue.airborne) {
+        desiredCamY = Math.min(desiredCamY, underCam + r.height + 0.6);
+        desiredLookY = Math.min(y + 0.35, underLook + 0.8 + 0.6);
+      } else desiredCamY = softFloor(desiredCamY, underCam + 0.15);
     }
-    const fx = Math.sin(heading);
-    const fz = Math.cos(heading);
-    const portrait = this.camera.aspect < 1;
-    const dist = (portrait ? CAMERA.portraitDistance : CAMERA.distance) + speedRatio * (portrait ? 0.35 : 1.2);
-    const height = portrait ? CAMERA.portraitHeight : CAMERA.height;
-    const targetPos = new THREE.Vector3(x - fx * dist, y + height, z - fz * dist);
-    const targetLook = new THREE.Vector3(x + fx * CAMERA.lookAhead, y + (portrait ? 0.28 : 0.8), z + fz * CAMERA.lookAhead);
-
-    if (!this.initialized) {
-      this.pos.copy(targetPos);
-      this.look.copy(targetLook);
-      this.initialized = true;
-    }
-    const k = 1 - Math.exp(-CAMERA.follow * dt);
-    this.pos.lerp(targetPos, k);
-    this.look.lerp(targetLook, Math.min(1, k * 2));
-
-    this.camera.position.copy(this.pos);
-    this.camera.lookAt(this.look);
-
-    const fov =
-      CAMERA.baseFov +
-      (portrait ? CAMERA.portraitExtraFov : 0) +
-      (CAMERA.fastFov - CAMERA.baseFov) * Math.min(1.4, Math.max(0, speedRatio));
-    if (Math.abs(this.camera.fov - fov) > 0.05) {
-      this.camera.fov += (fov - this.camera.fov) * k;
-      this.camera.updateProjectionMatrix();
-    }
-  }
-
-  /** Peralte, saltos y un suelo que no se puede atravesar con la cámara. */
-  private updateRelief(x: number, y: number, z: number, heading: number, speedRatio: number, dt: number, cue: CameraCue) {
-    const fx = Math.sin(heading);
-    const fz = Math.cos(heading);
-    const portrait = this.camera.aspect < 1;
-    const dist = (portrait ? CAMERA.reliefPortraitDistance : CAMERA.reliefDistance) + speedRatio * (portrait ? 0.35 : 1.2);
-    const height = portrait ? CAMERA.reliefPortraitHeight : CAMERA.reliefHeight;
-    const lookLift = portrait ? CAMERA.reliefPortraitLookLift : 0.8;
-    const lookAhead = portrait ? CAMERA.reliefPortraitLookAhead : CAMERA.lookAhead;
-    // ~0,1 por fotograma a 60 fps, igual para la normal y el alabeo.
-    const kSmooth = 1 - Math.pow(0.9, dt * 60);
-    const raw = cue.normal ?? { x: 0, y: 1, z: 0 };
-    const targetN = this.worldUp.set(raw.x, raw.y, raw.z);
-    if (targetN.lengthSq() < 1e-8) targetN.set(0, 1, 0);
-    else targetN.normalize();
-    if (!this.initialized) this.smoothedNormal.copy(targetN);
-    else this.smoothedNormal.lerp(targetN, kSmooth).normalize();
-
-    // En el suelo la cámara se apoya en la normal de la calzada (hacia el interior de la curva).
-    // En el aire sigue el arriba del mundo, como hasta ahora.
-    const n = cue.airborne ? this.worldUp.set(0, 1, 0) : this.smoothedNormal;
-    // 3/4: la cámara orbita el kart `tq` radianes (lado izquierdo) y la mirada se queda en la dirección de la pista.
-    const tq = portrait ? THREE.MathUtils.degToRad(CAMERA.reliefPortraitThreeQuarterDeg) : 0;
-    const side = Math.sin(tq) * dist;
-    const back = Math.cos(tq) * dist;
-    // Lado de la cámara en el plano (hacia la izquierda del kart): (fz, -fx).
-    const rx = fz;
-    const rz = -fx;
-    const behindX = x - fx * back + rx * side + n.x * height;
-    const behindZ = z - fz * back + rz * side + n.z * height;
-    let camBase = y + n.y * height;
-    const lookShift = side * (portrait ? CAMERA.reliefPortraitLookShift : 0);
-    const lookX = x + fx * lookAhead + rx * lookShift + n.x * lookLift;
-    const lookZ = z + fz * lookAhead + rz * lookShift + n.z * lookLift;
-    const lookBase = y + n.y * lookLift;
-    const underCam = cue.floorAt(behindX, behindZ);
-    const underLook = cue.floorAt(lookX, lookZ);
-    if (!cue.airborne) camBase = softFloor(camBase, underCam + 0.15);
-    const desiredCamY = cue.airborne ? Math.min(y + height, underCam + height + 0.6) : camBase;
-    const desiredLookY = cue.airborne ? Math.min(y + 0.35, underLook + 0.8 + 0.6) : lookBase;
     if (!this.initialized) {
       this.camY = desiredCamY;
       this.lookY = desiredLookY;
-      this.pos.set(behindX, desiredCamY, behindZ);
-      this.look.set(lookX, desiredLookY, lookZ);
-      this.rollDeg = cue.airborne ? 0 : THREE.MathUtils.clamp(cue.bankDeg * 0.8, -ROLL_MAX_DEG, ROLL_MAX_DEG);
       this.initialized = true;
     }
-    if (this.wasAir && !cue.airborne) this.dip = -0.2;
-    this.wasAir = cue.airborne;
-    if (this.dip < 0) this.dip = Math.min(0, this.dip + (0.2 / 0.25) * dt);
-    const kPos = 1 - Math.exp(-CAMERA.follow * dt);
-    const kY = cue.airborne ? 1 - Math.pow(0.85, dt * 60) : kPos;
-    // Salto vertical limitado por fotograma (a 60 fps), también al subir o bajar de golpe.
-    const yStep = CAM_Y_STEP_MAX * Math.max(1, dt * 60);
-    this.camY += THREE.MathUtils.clamp((desiredCamY - this.camY) * kY, -yStep, yStep);
-    this.lookY += (desiredLookY - this.lookY) * kY;
-    const targetRoll = cue.airborne ? 0 : THREE.MathUtils.clamp(cue.bankDeg * 0.8, -ROLL_MAX_DEG, ROLL_MAX_DEG);
-    const rollStep = ROLL_RATE_MAX * dt;
-    this.rollDeg += THREE.MathUtils.clamp((targetRoll - this.rollDeg) * kSmooth, -rollStep, rollStep);
-    const targetPos = new THREE.Vector3(behindX, this.camY + this.dip, behindZ);
-    targetPos.y = softFloor(targetPos.y, cue.floorAt(targetPos.x, targetPos.z) + 0.15);
-    const targetLook = new THREE.Vector3(lookX, this.lookY, lookZ);
-    this.pos.lerp(targetPos, kPos);
-    this.look.lerp(targetLook, Math.min(1, kPos * 2));
-    this.pos.y = softFloor(this.pos.y, cue.floorAt(this.pos.x, this.pos.z) + 0.15);
+    let camY: number;
+    if (cue?.relief) {
+      if (this.wasAir && !cue.airborne) this.dip = -0.2;
+      this.wasAir = cue.airborne;
+      if (this.dip < 0) this.dip = Math.min(0, this.dip + (0.2 / 0.25) * dt);
+      const kY = cue.airborne ? 1 - Math.pow(0.85, dt * 60) : kPos;
+      // Salto vertical limitado por fotograma (a 60 fps), también al subir o bajar de golpe.
+      const yStep = CAM_Y_STEP_MAX * Math.max(1, dt * 60);
+      this.camY += THREE.MathUtils.clamp((desiredCamY - this.camY) * kY, -yStep, yStep);
+      this.lookY += (desiredLookY - this.lookY) * kY;
+      camY = softFloor(this.camY + this.dip, cue.floorAt(camX, camZ) + 0.15);
+    } else {
+      this.camY += (desiredCamY - this.camY) * kPos;
+      this.lookY += (desiredLookY - this.lookY) * Math.min(1, kPos * 2);
+      camY = this.camY;
+    }
 
-    this.camera.position.copy(this.pos);
+    // Posición y mirada en el plano vertical del kart: sin desplazamiento lateral ni alabeo.
+    this.camera.position.set(camX, camY, camZ);
     this.camera.up.set(0, 1, 0);
-    this.camera.lookAt(this.look);
-    this.camera.rotateZ(THREE.MathUtils.degToRad(this.rollDeg));
-    // El cabeceo de lookAt no puede llevar el horizonte más allá del tope.
-    this.worldUp.set(0, 1, 0).applyQuaternion(this.invQuat.copy(this.camera.quaternion).invert());
-    const tilt = Math.atan2(this.worldUp.x, this.worldUp.y);
-    const maxTilt = THREE.MathUtils.degToRad(ROLL_MAX_DEG);
-    if (Math.abs(tilt) > maxTilt) this.camera.rotateZ(Math.sign(tilt) * maxTilt - tilt);
+    this.camera.lookAt(lookX, this.lookY, lookZ);
 
     const fov =
       CAMERA.baseFov +
-      (portrait ? CAMERA.reliefPortraitExtraFov : 0) +
+      (portrait ? (relief ? CAMERA.reliefPortraitExtraFov : CAMERA.portraitExtraFov) : 0) +
       (CAMERA.fastFov - CAMERA.baseFov) * Math.min(1.4, Math.max(0, speedRatio)) +
-      (cue.bigJump ? 4 : 0);
+      (cue?.bigJump ? 4 : 0);
     if (Math.abs(this.camera.fov - fov) > 0.05) {
       this.camera.fov += (fov - this.camera.fov) * kPos;
       this.camera.updateProjectionMatrix();
