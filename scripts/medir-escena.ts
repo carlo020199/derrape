@@ -13,7 +13,7 @@ import { BlobShadows } from "../apps/client/src/render/blobShadow";
 import { Fire } from "../apps/client/src/render/flames";
 import { ItemsView } from "../apps/client/src/render/itemsView";
 import { createItemBoxes } from "@derrape/shared";
-import { CAMERA } from "../apps/client/src/render/chaseCamera";
+import { CAMERA, placeChase } from "../apps/client/src/render/chaseCamera";
 
 const g = globalThis as { document?: unknown };
 if (!g.document) {
@@ -99,19 +99,8 @@ async function one(id: string) {
   new BlobShadows(scene);
   const pose = gridPose(track, 0);
   const cam = new THREE.PerspectiveCamera(CAMERA.baseFov + (track.relief ? CAMERA.reliefPortraitExtraFov : CAMERA.portraitExtraFov), 390 / 844, 0.1, 260);
-  const fx = Math.sin(pose.heading);
-  const fz = Math.cos(pose.heading);
-  // Misma cámara que la carrera: en circuitos con relieve (Ánimas) es la de relieve en vertical.
-  const dist = track.relief ? CAMERA.reliefPortraitDistance : CAMERA.portraitDistance;
-  const height = track.relief ? CAMERA.reliefPortraitHeight : CAMERA.portraitHeight;
-  const look = track.relief ? CAMERA.reliefPortraitLookAhead : CAMERA.lookAhead;
-  // Vista 3/4 de la cámara de relieve en vertical (mismo cálculo que ChaseCamera.updateRelief).
-  const tq = track.relief ? (CAMERA.reliefPortraitThreeQuarterDeg * Math.PI) / 180 : 0;
-  const side = Math.sin(tq) * dist;
-  const back = Math.cos(tq) * dist;
-  const lookShift = track.relief ? side * CAMERA.reliefPortraitLookShift : 0;
-  cam.position.set(pose.x - fx * back + fz * side, pose.y + height, pose.z - fz * back - fx * side);
-  cam.lookAt(pose.x + fx * look + fz * lookShift, pose.y + 0.8, pose.z + fz * look - fx * lookShift);
+  // Misma cámara que la carrera (ChaseCamera): centrada detrás del kart, en el plano de su rumbo.
+  placeChase(cam, pose.x, pose.y, pose.z, pose.heading, track.relief);
   cam.updateProjectionMatrix();
   for (let i = 0; i < Math.min(karts.length, Number(process.env.KARTS ?? karts.length)); i++) {
     const [c, k, color] = karts[i] ?? karts[0]!;

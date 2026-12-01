@@ -27,9 +27,13 @@ const SHOTS_BASE = [
   { name: "d-laguna", foto: "113.5,0,0" },
   // Extra para C9: cámara delante del kart (?vista=k,distancia,altura,giro°) para ver la cara del piloto y el morro del coche.
   { name: "e-frontal", foto: "14,0,0", vista: "k,6.2,2.3,28" },
+  // Derrape (&derrape=1: chasis girado y llama de derrape; la física sigue quieta): con la cámara de carrera y de cerca,
+  // de cerca por detrás (5,2 m), para ver que las llamas salen de la boca de cada escape.
+  { name: "f-derrape", foto: "14,0,0", extra: "&derrape=1" },
+  { name: "g-derrape-cerca", foto: "14,0,0", vista: "k,5.2,2.2,180", extra: "&derrape=1" },
 ];
 // FOTOS="nombre:metros,lateral,giro;otra:…" sustituye las posiciones (para probar encuadres).
-const SHOTS: { name: string; foto: string; vista?: string }[] = process.env.FOTOS
+const SHOTS: { name: string; foto: string; vista?: string; extra?: string }[] = process.env.FOTOS
   ? process.env.FOTOS.split(";").map((t) => ({ name: t.split(":")[0]!, foto: t.split(":")[1]!, vista: t.split(":")[2] }))
   : SHOTS_BASE;
 
@@ -187,7 +191,7 @@ page.on("pageerror", (e) => errores.push(String(e)));
 page.on("console", (m) => m.type() === "error" && errores.push(m.text()));
 
 for (const s of SHOTS) {
-  await page.goto(`${base}/?track=${TRACK}&foto=${s.foto}${s.vista ? `&vista=${s.vista}` : ""}${process.env.EXTRA ?? ""}`, { timeout: 120000 });
+  await page.goto(`${base}/?track=${TRACK}&foto=${s.foto}${s.vista ? `&vista=${s.vista}` : ""}${s.extra ?? ""}${process.env.EXTRA ?? ""}`, { timeout: 120000 });
   await page.waitForFunction(() => (window as unknown as { __escena?: unknown }).__escena, null, { timeout: 60000 });
   await page.waitForTimeout(Number(process.env.ASENTAR ?? 6000)); // cámara asentada (por software va a ~20 fps)
   await page.addStyleTag({ content: "#countdown, #wrong-way, #loading, #touch-help { display: none !important }" });

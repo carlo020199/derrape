@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { DEFAULT_KART, KART_COLORS } from "@derrape/shared";
-import { createKartModel, exhaustAxis, type KartModel } from "./kartModel";
+import { createKartModel, type KartModel } from "./kartModel";
 import { Fire, paintExhaust, paintHair } from "./flames";
 import { PALETTE, toonMaterial } from "./materials";
 import { createGradientSky } from "./sky";
@@ -14,7 +14,6 @@ export class GaragePreview {
   private camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
   private model: KartModel | null = null;
   private fire: Fire;
-  private flameAt = new THREE.Vector3();
   private cheer = 0;
   private time = 0;
   private last = 0;
@@ -173,12 +172,7 @@ export class GaragePreview {
       this.model.animate(yaw, dt, false, this.time);
       this.model.setMood(this.cheer > 0 ? "celebrate" : "idle", this.time);
       for (const a of this.model.lamps) this.fire.flame(a.getWorldPosition(new THREE.Vector3()), PALETTE.llama, 0.55);
-      const dir = this.flameAt;
-      for (const a of this.model.exhausts) {
-        const at = a.getWorldPosition(new THREE.Vector3());
-        exhaustAxis(a, dir);
-        paintExhaust(this.fire, at, dir, this.model.flameLength * 0.35, "idle", this.time, dt);
-      }
+      for (const a of this.model.exhausts) paintExhaust(this.fire, a, this.model.flameLength * 0.35, "idle", this.time);
       for (const a of this.model.ornaments) paintHair(this.fire, a.getWorldPosition(new THREE.Vector3()), this.model.ornamentSpectral, this.time, 1.2);
     }
     this.fire.end(dt);

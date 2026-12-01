@@ -700,5 +700,141 @@
       "triangulos": 95000,
       "karts": 4
     }
+  },
+  "noche01_t1": {
+    "fecha": "2026-12-01",
+    "nota": "Cámara de carrera centrada detrás del kart (sin vista 3/4 ni alabeo; guiñada suavizada) y llamas de los escapes en el espacio local de cada boca. medir_4_karts = KARTS=4 npx tsx scripts/medir-escena.ts (Laguna, parrilla, cámara vertical 390×844). Capturas = renderer.info por software con la parrilla completa de la carrera (8 karts); pendiente de prueba en dispositivo.",
+    "antes": {
+      "medir_4_karts": {
+        "calls": 53,
+        "triangles": 84535
+      },
+      "capturas_lia": {
+        "a-salida": {
+          "calls": 64,
+          "triangles": 98860
+        },
+        "b-recta-campanario": {
+          "calls": 62,
+          "triangles": 96364
+        },
+        "c-curva-valla": {
+          "calls": 69,
+          "triangles": 104266
+        },
+        "d-laguna": {
+          "calls": 54,
+          "triangles": 84810
+        },
+        "e-frontal": {
+          "calls": 58,
+          "triangles": 96300
+        }
+      }
+    },
+    "despues": {
+      "medir_4_karts": {
+        "calls": 53,
+        "triangles": 84535
+      },
+      "capturas_lia": {
+        "a-salida": {
+          "calls": 65,
+          "triangles": 99636,
+          "c3_lagunaPct": 0.52,
+          "msPorFotogramaSoftware": 70.7
+        },
+        "b-recta-campanario": {
+          "calls": 63,
+          "triangles": 97144,
+          "c3_lagunaPct": 0.56,
+          "msPorFotogramaSoftware": 57.5
+        },
+        "c-curva-valla": {
+          "calls": 67,
+          "triangles": 101558,
+          "c3_lagunaPct": 0.94,
+          "msPorFotogramaSoftware": 54.3
+        },
+        "d-laguna": {
+          "calls": 56,
+          "triangles": 92550,
+          "c3_lagunaPct": 3.06,
+          "msPorFotogramaSoftware": 48.2
+        },
+        "e-frontal": {
+          "calls": 58,
+          "triangles": 96280,
+          "c3_lagunaPct": 0.68,
+          "msPorFotogramaSoftware": 49.8
+        },
+        "f-derrape": {
+          "calls": 63,
+          "triangles": 97148,
+          "c3_lagunaPct": 0.53,
+          "msPorFotogramaSoftware": 52.1
+        },
+        "g-derrape-cerca": {
+          "calls": 62,
+          "triangles": 97138,
+          "c3_lagunaPct": 1.02,
+          "msPorFotogramaSoftware": 62.8
+        }
+      },
+      "capturas_calavera_chispas": {
+        "a-salida": {
+          "calls": 62,
+          "triangles": 97782,
+          "c3_lagunaPct": 0.18,
+          "msPorFotogramaSoftware": 67.8
+        },
+        "b-recta-campanario": {
+          "calls": 60,
+          "triangles": 95290,
+          "c3_lagunaPct": 0.22,
+          "msPorFotogramaSoftware": 60.1
+        },
+        "c-curva-valla": {
+          "calls": 64,
+          "triangles": 99704,
+          "c3_lagunaPct": 0.62,
+          "msPorFotogramaSoftware": 54.3
+        },
+        "d-laguna": {
+          "calls": 53,
+          "triangles": 90696,
+          "c3_lagunaPct": 2.73,
+          "msPorFotogramaSoftware": 50.2
+        },
+        "e-frontal": {
+          "calls": 55,
+          "triangles": 94422,
+          "c3_lagunaPct": 0.13,
+          "msPorFotogramaSoftware": 55.6
+        },
+        "f-derrape": {
+          "calls": 60,
+          "triangles": 95298,
+          "c3_lagunaPct": 0.24,
+          "msPorFotogramaSoftware": 66.9
+        },
+        "g-derrape-cerca": {
+          "calls": 59,
+          "triangles": 95292,
+          "c3_lagunaPct": 0.16,
+          "msPorFotogramaSoftware": 62.4
+        }
+      },
+      "sonda_centrado": {
+        "metodo": "scripts/sonda-centrado.ts: bot ~40 s por la Laguna, 398 muestras en marcha, 1067° de giro acumulado",
+        "peorDesvioPctAncho": 0.0,
+        "limitePctAncho": 3
+      }
+    },
+    "limites": {
+      "llamadas": 60,
+      "triangulos": 95000,
+      "karts": 4
+    }
   }
 }
