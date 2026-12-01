@@ -225,24 +225,26 @@ diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.05, 0.88, 0.58) * 0.5, guide);`,
   return mat;
 }
 
-let animasRoad: THREE.MeshToonMaterial | null = null;
-/** Asfalto de Ánimas: Ciruela #1E1830 con un emisivo bajo para no fundirse con el cielo. */
-export function animasAsphaltMaterial(): THREE.MeshToonMaterial {
-  if (!animasRoad) {
-    animasRoad = markShared(
+const animasRoads = new Map<number, THREE.MeshToonMaterial>();
+/** Asfalto de Ánimas: Ciruela #1E1830 con un emisivo bajo para no fundirse con el cielo. Uno por intensidad de emisivo. */
+export function animasAsphaltMaterial(glow = 0.2): THREE.MeshToonMaterial {
+  let mat = animasRoads.get(glow);
+  if (!mat) {
+    mat = markShared(
       mottle(
         new THREE.MeshToonMaterial({
           color: PALETTE.ciruela,
           // Índigo saturado (ejemplo1: #291F53 / #1F234C), no el gris lavanda de Ciruela: Ánima prof. a baja intensidad.
           emissive: PALETTE.animaProfunda,
-          emissiveIntensity: 0.2,
+          emissiveIntensity: glow,
           gradientMap: animasAsphaltGradient(),
           side: THREE.DoubleSide,
         }),
       ),
     );
+    animasRoads.set(glow, mat);
   }
-  return animasRoad;
+  return mat;
 }
 
 let animasLine: THREE.MeshToonMaterial | null = null;

@@ -24,6 +24,8 @@ export interface TrackColors {
   innerCurbB?: number;
   /** Asfalto con su propia rampa de toon y un emisivo bajo. Solo Ánimas. */
   animasAsphalt?: boolean;
+  /** Intensidad del emisivo Ánima prof. de ese asfalto (por defecto 0,2). */
+  asphaltGlow?: number;
   /** Línea Espectro (0,15 m) en los dos bordes de la calzada, antes del bordillo. */
   bankEdge?: boolean;
 }
@@ -326,7 +328,7 @@ export function createTrackMesh(track: Track, colors: TrackColors): THREE.Group 
   const v = track.verge;
 
   // Asfalto y bordillos. En llano el realce es el de siempre (0,02 / 0,04).
-  const roadMat = colors.animasAsphalt ? animasAsphaltMaterial() : sharedVertexToonDouble();
+  const roadMat = colors.animasAsphalt ? animasAsphaltMaterial(colors.asphaltGlow) : sharedVertexToonDouble();
   roadStrip((w) => -w / 2, (w) => w / 2, 0.02, 0.02, flat(new THREE.Color(colors.road)), roadMat, [], !!colors.animasAsphalt);
   const innerA = colors.innerCurbA != null ? new THREE.Color(colors.innerCurbA) : null;
   const innerB = colors.innerCurbB != null ? new THREE.Color(colors.innerCurbB) : null;

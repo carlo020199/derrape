@@ -1055,6 +1055,9 @@ const animas: ThemeKit = {
     curbWidth: 0.8,
     // Sin línea central: bajo el kart se leía como una franja oscura hasta el borde inferior de la pantalla.
     animasAsphalt: true,
+    // T4: 0,2 → 0,15. Con 0,2 la calzada salía a V ≈ 0,42–0,45 en las capturas, frente a 0,26–0,35 en ejemplo1.
+    // Con 0,12 la región plana de d-laguna pasaba de 10 % (C7); con 0,15 queda en 9,3 %.
+    asphaltGlow: 0.15,
     bankEdge: true,
   },
   decorate(scene, track, def) {
@@ -1073,6 +1076,8 @@ const desvan: ThemeKit = {
   fog: [80, 260],
   ground: 0x201838,
   light: { hemiSky: 0xfff0e0, hemiGround: 0x6a4a78, hemi: 0.85, key: 0xffe2b8, keyIntensity: 1.4 },
+  // El Desván se queda con el asfalto de antes (emisivo 0,2): el oscurecido de T4 es solo para Ánimas.
+  track: { ...animas.track, asphaltGlow: 0.2 },
   decorate(scene, track, def) {
     decorateAnimas(scene, track, def);
   },
