@@ -20,7 +20,7 @@
 | C7 Relleno lateral | 7 | 7 | PASA | Región plana mayor: a 6,84 %, b 8,09 % (antes 9,96 %), d 9,33 %. Hay árbol, valla o colina a los dos lados. En e y g (no son de carrera) sigue en 18–24 %. |
 | C8 Pilotos | 8 | 8 | PASA | Sin cambios. |
 | C9 Legibilidad | 7 | 7 | PASA | Sin cambios. |
-| C10 Técnico | 10 | 10 | PASA | 54 llamadas y 78 795 triángulos con 4 karts (62 y 80 599 con 8). |
+| C10 Técnico | 10 | 10 | PASA | 50 llamadas y 80 675 triángulos con 4 karts (58 y 82 479 con 8). La captura c-curva-valla sube a ~100 k triángulos por las celdas de árboles mayores. |
 
 **Nota global: 8,2/10 (antes 7,9). Veredicto: PASA** (C1, C2, C3, C7, C8, C10 y los cuatro de C4, C5, C6, C9).
 
