@@ -1763,7 +1763,7 @@
   "noche02_t1": {
     "fecha": "2026-12-02",
     "rama": "release1/pulido-02 (sobre b03a42f)",
-    "nota": "Laguna visible en la toma b (de 14 m a 104 m y 1,5 m del eje, sin tocar trazado ni cámara) y 10 farolillos grandes y altos de Brasa (5 sobre la laguna, 5 en la recta de salida) dentro de la misma malla instanciada: 0 llamadas más. Revisión C1-C10 Plan B (Hydrogen dio 429 en la llamada y en el reintento). medir_4_karts = KARTS=4 npx tsx scripts/medir-escena.ts; medir_8_karts = npx tsx scripts/medir-escena.ts. Capturas = scripts/capturas-release.ts (antes = docs/screenshots/release1/antes-02a). Pendiente de prueba en dispositivo.",
+    "nota": "Laguna visible en la toma b (de 14 m a 104 m y 1,5 m del eje, sin tocar trazado ni cámara), 10 farolillos grandes y altos de Brasa (5 sobre la laguna, 5 en la recta de salida) en la misma malla instanciada, y rocas en una malla + celdas de árboles de 225 m para bajar de 62 a 58 llamadas con 8 karts. Revisión C1-C10 Plan B (Hydrogen dio 429 en la llamada y en el reintento). medir_4_karts = KARTS=4 npx tsx scripts/medir-escena.ts; medir_8_karts = npx tsx scripts/medir-escena.ts. Capturas = scripts/capturas-release.ts (antes = docs/screenshots/release1/antes-02a). La captura c-curva-valla supera 95 000 triángulos (100 452 Lía, 98 598 Calavera) porque las celdas de árboles son mayores: es lo que cuesta bajar las llamadas. Pendiente de prueba en dispositivo.",
     "limites": {
       "medir_4_karts": {
         "calls": 60,
@@ -1782,12 +1782,12 @@
     },
     "despues": {
       "medir_4_karts": {
-        "calls": 54,
-        "triangles": 78795
+        "calls": 50,
+        "triangles": 80675
       },
       "medir_8_karts": {
-        "calls": 62,
-        "triangles": 80599
+        "calls": 58,
+        "triangles": 82479
       }
     },
     "capturas_lia": {
@@ -1799,14 +1799,14 @@
           "c7_regionPlanaMayorPctPantalla": 6.84
         },
         "despues": {
-          "calls": 64,
-          "triangles": 92292,
-          "c3_lagunaPct": 0.52,
+          "calls": 60,
+          "triangles": 94172,
+          "c3_lagunaPct": 0.53,
           "c7_regionPlanaMayorPctPantalla": 6.84
         },
         "c2_moradoPct": 91.02,
         "c2_casiNegroPct": 0.71,
-        "msPorFotogramaSoftware": 59.7
+        "msPorFotogramaSoftware": 56.4
       },
       "b-recta-campanario": {
         "antes": {
@@ -1816,14 +1816,14 @@
           "c7_regionPlanaMayorPctPantalla": 9.96
         },
         "despues": {
-          "calls": 54,
-          "triangles": 77792,
+          "calls": 53,
+          "triangles": 86096,
           "c3_lagunaPct": 5.9,
           "c7_regionPlanaMayorPctPantalla": 8.09
         },
-        "c2_moradoPct": 85.8,
-        "c2_casiNegroPct": 0.97,
-        "msPorFotogramaSoftware": 47
+        "c2_moradoPct": 85.79,
+        "c2_casiNegroPct": 0.93,
+        "msPorFotogramaSoftware": 51.7
       },
       "c-curva-valla": {
         "antes": {
@@ -1833,14 +1833,14 @@
           "c7_regionPlanaMayorPctPantalla": 7.16
         },
         "despues": {
-          "calls": 58,
-          "triangles": 93772,
+          "calls": 59,
+          "triangles": 100452,
           "c3_lagunaPct": 0.95,
           "c7_regionPlanaMayorPctPantalla": 7.16
         },
         "c2_moradoPct": 92.96,
         "c2_casiNegroPct": 0.69,
-        "msPorFotogramaSoftware": 57.9
+        "msPorFotogramaSoftware": 53.7
       },
       "d-laguna": {
         "antes": {
@@ -1851,13 +1851,13 @@
         },
         "despues": {
           "calls": 50,
-          "triangles": 65508,
+          "triangles": 77572,
           "c3_lagunaPct": 6.44,
           "c7_regionPlanaMayorPctPantalla": 9.33
         },
         "c2_moradoPct": 85.27,
-        "c2_casiNegroPct": 0.97,
-        "msPorFotogramaSoftware": 41.9
+        "c2_casiNegroPct": 0.98,
+        "msPorFotogramaSoftware": 45.2
       },
       "e-frontal": {
         "antes": {
@@ -1868,13 +1868,13 @@
         },
         "despues": {
           "calls": 57,
-          "triangles": 89706,
-          "c3_lagunaPct": 0.68,
+          "triangles": 93938,
+          "c3_lagunaPct": 0.69,
           "c7_regionPlanaMayorPctPantalla": 18.35
         },
-        "c2_moradoPct": 92.28,
-        "c2_casiNegroPct": 1.55,
-        "msPorFotogramaSoftware": 51.9
+        "c2_moradoPct": 92.27,
+        "c2_casiNegroPct": 1.54,
+        "msPorFotogramaSoftware": 49.4
       },
       "f-derrape": {
         "antes": {
@@ -1884,14 +1884,14 @@
           "c7_regionPlanaMayorPctPantalla": 9.64
         },
         "despues": {
-          "calls": 64,
-          "triangles": 92304,
-          "c3_lagunaPct": 0.56,
+          "calls": 60,
+          "triangles": 94180,
+          "c3_lagunaPct": 0.57,
           "c7_regionPlanaMayorPctPantalla": 9.64
         },
         "c2_moradoPct": 88.82,
-        "c2_casiNegroPct": 0.83,
-        "msPorFotogramaSoftware": 54.5
+        "c2_casiNegroPct": 0.84,
+        "msPorFotogramaSoftware": 54.1
       },
       "g-derrape-cerca": {
         "antes": {
@@ -1901,14 +1901,14 @@
           "c7_regionPlanaMayorPctPantalla": 23.64
         },
         "despues": {
-          "calls": 63,
-          "triangles": 92294,
-          "c3_lagunaPct": 1.04,
-          "c7_regionPlanaMayorPctPantalla": 23.64
+          "calls": 59,
+          "triangles": 94174,
+          "c3_lagunaPct": 1.05,
+          "c7_regionPlanaMayorPctPantalla": 23.33
         },
-        "c2_moradoPct": 84.8,
-        "c2_casiNegroPct": 2.05,
-        "msPorFotogramaSoftware": 59.5
+        "c2_moradoPct": 84.77,
+        "c2_casiNegroPct": 2.12,
+        "msPorFotogramaSoftware": 53.8
       }
     },
     "capturas_calavera_chispas": {
@@ -1920,14 +1920,14 @@
           "c7_regionPlanaMayorPctPantalla": 6.84
         },
         "despues": {
-          "calls": 61,
-          "triangles": 90442,
+          "calls": 57,
+          "triangles": 92322,
           "c3_lagunaPct": 0.19,
           "c7_regionPlanaMayorPctPantalla": 6.84
         },
-        "c2_moradoPct": 91.95,
+        "c2_moradoPct": 91.96,
         "c2_casiNegroPct": 0.78,
-        "msPorFotogramaSoftware": 53.9
+        "msPorFotogramaSoftware": 58.1
       },
       "b-recta-campanario": {
         "antes": {
@@ -1937,14 +1937,14 @@
           "c7_regionPlanaMayorPctPantalla": 9.96
         },
         "despues": {
-          "calls": 51,
-          "triangles": 75942,
+          "calls": 50,
+          "triangles": 84246,
           "c3_lagunaPct": 5.57,
           "c7_regionPlanaMayorPctPantalla": 8.09
         },
-        "c2_moradoPct": 86.79,
+        "c2_moradoPct": 86.83,
         "c2_casiNegroPct": 1.06,
-        "msPorFotogramaSoftware": 45.5
+        "msPorFotogramaSoftware": 47.7
       },
       "c-curva-valla": {
         "antes": {
@@ -1954,14 +1954,14 @@
           "c7_regionPlanaMayorPctPantalla": 7.16
         },
         "despues": {
-          "calls": 55,
-          "triangles": 91918,
+          "calls": 56,
+          "triangles": 98598,
           "c3_lagunaPct": 0.62,
           "c7_regionPlanaMayorPctPantalla": 7.16
         },
-        "c2_moradoPct": 93.91,
+        "c2_moradoPct": 93.9,
         "c2_casiNegroPct": 0.78,
-        "msPorFotogramaSoftware": 55.4
+        "msPorFotogramaSoftware": 52.1
       },
       "d-laguna": {
         "antes": {
@@ -1972,13 +1972,13 @@
         },
         "despues": {
           "calls": 47,
-          "triangles": 63654,
+          "triangles": 75718,
           "c3_lagunaPct": 6.12,
           "c7_regionPlanaMayorPctPantalla": 9.33
         },
         "c2_moradoPct": 86.33,
         "c2_casiNegroPct": 1.09,
-        "msPorFotogramaSoftware": 39.1
+        "msPorFotogramaSoftware": 55.1
       },
       "e-frontal": {
         "antes": {
@@ -1989,13 +1989,13 @@
         },
         "despues": {
           "calls": 54,
-          "triangles": 87848,
+          "triangles": 92084,
           "c3_lagunaPct": 0.13,
           "c7_regionPlanaMayorPctPantalla": 18.35
         },
-        "c2_moradoPct": 94.22,
+        "c2_moradoPct": 94.23,
         "c2_casiNegroPct": 1.42,
-        "msPorFotogramaSoftware": 45.8
+        "msPorFotogramaSoftware": 50
       },
       "f-derrape": {
         "antes": {
@@ -2005,14 +2005,14 @@
           "c7_regionPlanaMayorPctPantalla": 9.02
         },
         "despues": {
-          "calls": 61,
-          "triangles": 90454,
+          "calls": 57,
+          "triangles": 92338,
           "c3_lagunaPct": 0.27,
           "c7_regionPlanaMayorPctPantalla": 9.02
         },
         "c2_moradoPct": 89.87,
-        "c2_casiNegroPct": 1.07,
-        "msPorFotogramaSoftware": 54.6
+        "c2_casiNegroPct": 1.06,
+        "msPorFotogramaSoftware": 57.9
       },
       "g-derrape-cerca": {
         "antes": {
@@ -2022,14 +2022,14 @@
           "c7_regionPlanaMayorPctPantalla": 19.6
         },
         "despues": {
-          "calls": 60,
-          "triangles": 90448,
+          "calls": 56,
+          "triangles": 92328,
           "c3_lagunaPct": 0.16,
-          "c7_regionPlanaMayorPctPantalla": 20.84
+          "c7_regionPlanaMayorPctPantalla": 19.29
         },
-        "c2_moradoPct": 87.84,
-        "c2_casiNegroPct": 2.8,
-        "msPorFotogramaSoftware": 51
+        "c2_moradoPct": 87.92,
+        "c2_casiNegroPct": 2.82,
+        "msPorFotogramaSoftware": 61.2
       }
     },
     "fpsMovil": "pendiente de prueba en dispositivo"
