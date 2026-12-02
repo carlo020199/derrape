@@ -182,6 +182,14 @@ const ctx = await browser.newContext({
 });
 // tsx inyecta __name en las funciones que van al navegador.
 await ctx.addInitScript("window.__name = (f) => f;");
+// FIJAR_TIEMPO=1: congela solo el reloj de los shaders (agua, halos, luciérnagas, flechas) y el azar de fuego/chispas, mirando la pila de llamadas; la cámara y la simulación siguen con el reloj real. Sirve para comparar capturas píxel a píxel entre dos versiones del código.
+if (process.env.FIJAR_TIEMPO) await ctx.addInitScript(`(() => {
+  const now = performance.now.bind(performance), rnd = Math.random;
+  let seed = 1;
+  const de = (re) => re.test(new Error().stack || "");
+  performance.now = () => (de(/animas(Props)?\\.ts|groundBoost\\.ts/) ? 12345 : now());
+  Math.random = () => (de(/flames\\.ts|sparks\\.ts/) ? ((seed = (seed * 16807) % 2147483647) / 2147483647) : rnd());
+})();`);
 await ctx.addInitScript(
   ([c, k]) => {
     const prof = JSON.parse(localStorage.getItem("derrape.profile") ?? "{}");

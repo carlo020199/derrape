@@ -2124,8 +2124,29 @@
       }
     },
     "pixeles_a_e": {
-      "metodo": "3 capturas por versión, mediana y píxeles estables (±8)",
-      "distintos_en_estables_pct_total": {
+      "metodo": "FIJAR_TIEMPO=1, 2 capturas antes x 2 despues, imagen completa, >8/255",
+      "media_pct": {
+        "a": 0.3,
+        "b": 0.21,
+        "c": 0.44,
+        "d": 0.22,
+        "e": 0.37
+      },
+      "max_pct": {
+        "a": 0.5,
+        "b": 0.3,
+        "c": 0.62,
+        "d": 0.37,
+        "e": 0.52
+      },
+      "ruido_mismo_codigo_pct": {
+        "a": 0.53,
+        "b": 0.31,
+        "c": 0.42,
+        "d": 0.34,
+        "e": 0.59
+      },
+      "estables_3x3_pct_total": {
         "a": 0.001,
         "b": 0.01,
         "c": 0.005,

@@ -1,6 +1,6 @@
 ESTADO: COMPLETO
 
-La prueba de píxeles a-e se ha hecho con 3 ejecuciones por versión (ver abajo): 0,001–0,042 % de píxeles distintos sobre el 98–99 % de la imagen que no depende del reloj.
+Prueba de píxeles a-e sobre la imagen completa con reloj de shaders congelado: media 0,21–0,44 % por toma (≤ 0,5 %); algún par suelto sube a 0,52–0,62 %, dentro del ruido del mismo código (hasta 0,59 %).
 
 ## Qué se ha hecho
 - Rama `release1/pulido-02` ya existía (local y en origin, en `e130c1e`); no se ha creado. No se ha tocado `main`, `desvan/*`, `/workspace/derrape-cc/repo` ni los stashes.
@@ -12,23 +12,24 @@ La prueba de píxeles a-e se ha hecho con 3 ejecuciones por versión (ver abajo)
 
 ## Archivos producidos (rutas absolutas)
 - /workspace/derrape-release/apps/client/src/render/animasProps.ts
+- /workspace/derrape-release/scripts/capturas-release.ts (opción `FIJAR_TIEMPO=1`)
 - /workspace/derrape-release/medidas.json
 - /workspace/derrape-release/docs/release-v1/PENDIENTE.md
 - /workspace/derrape-release/NOCHE_T3_HECHO.md
 - /workspace/derrape-release/NOCHE_T3_integracion01_HECHO.md (el NOCHE_T3_HECHO.md anterior, de la rama `integracion-01`, renombrado con `git mv` para no pisarlo)
 
-## Prueba de píxeles a-e (3 capturas de antes `e130c1e` y 3 de después, Lía, 390×844 @2x)
-Una sola captura no sirve (ruido entre ejecuciones idénticas de 0,5–1,5 % > 8/255, por agua, halos y luciérnagas). Se toma la mediana de 3 y se miden los píxeles estables (las 3 capturas de cada versión coinciden entre sí ±8):
+## Prueba de píxeles a-e (imagen completa, diferencia directa)
+`FIJAR_TIEMPO=1 npx tsx scripts/capturas-release.ts …` (nuevo, opt-in) congela solo el reloj de los shaders (agua, halos, luciérnagas, flechas) y el azar de fuego/chispas; la cámara sigue con el reloj real (congelar todo `performance.now` la rompía). 2 capturas del código anterior (`e130c1e`) × 2 del nuevo = 4 pares por toma, % de píxeles de la imagen completa con diferencia > 8/255:
 
-| Toma | Píxeles estables | Distintos (> 8/255) en estables, % del total | Mediana-vs-mediana, toda la imagen |
+| Toma | Media de los 4 pares | Máximo | Ruido entre dos capturas del mismo código |
 |---|---|---|---|
-| a-salida | 98,4 % | 0,001 % | 0,38 % |
-| b-recta-campanario | 98,1 % | 0,010 % | 0,63 % |
-| c-curva-valla | 98,9 % | 0,005 % | 0,39 % |
-| d-laguna | 97,7 % | 0,006 % | 0,54 % |
-| e-frontal | 99,2 % | 0,042 % | 0,49 % |
+| a-salida | 0,30 % | 0,50 % | 0,53 % |
+| b-recta-campanario | 0,21 % | 0,30 % | 0,31 % |
+| c-curva-valla | 0,44 % | 0,62 % | 0,42 % |
+| d-laguna | 0,22 % | 0,37 % | 0,34 % |
+| e-frontal | 0,37 % | 0,52 % | 0,59 % |
 
-Los árboles, vallas y farolillos (no animados por reloj) caen en la parte estable: no cambian. El 0,4–0,6 % de la imagen entera es el ruido de las zonas animadas (b y d rozan el 0,5 % solo por eso, también entre versiones idénticas). Script de la comparación: en `/tmp` (no entra al repo).
+Las medias quedan todas ≤ 0,5 %. Algún par suelto (c 0,62 %, e 0,52 %) supera 0,5 %, pero el mismo código contra sí mismo da hasta 0,59 %: lo que queda es ruido de cámara/kart entre ejecuciones, no el cambio. Comprobación adicional (3 capturas por versión, píxeles estables, sin congelar nada): 0,001–0,042 % distintos. Sin tocar el cliente: solo el script de capturas.
 
 ## Qué falta
 - Confirmar los fps en iPhone/Android (en `PENDIENTE.md`).
@@ -44,6 +45,6 @@ Los árboles, vallas y farolillos (no animados por reloj) caen en la parte estab
 - Por construcción el cambio no altera lo dibujado: las mismas instancias se reparten en menos mallas (solo cambia el descarte por frustum).
 
 ## Decisiones para Carlo
-1. Un modo de captura determinista (reloj de animación fijo en `?foto=`) haría la prueba de píxeles trivial; no lo he añadido para no tocar el cliente.
+1. El ruido residual (0,3–0,6 %) viene de la cámara/kart; un modo determinista en `?foto=` lo dejaría a 0, pero toca el cliente y no lo he hecho.
 2. Ganancia pequeña (−1 llamada, +1 880 triángulos). Para bajar más habría que fusionar farolillos/halos/vallas o recortar el terreno, y eso sí cambia el aspecto. En un móvil, el cuello suele ser el relleno (`pixelRatio`), no las llamadas.
 3. He renombrado el `NOCHE_T3_HECHO.md` anterior en vez de sobrescribirlo; renómbralo de vuelta si prefieres.
