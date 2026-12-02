@@ -1,6 +1,6 @@
-ESTADO: COMPLETO
+ESTADO: PARCIAL
 
-Prueba de píxeles a-e sobre la imagen completa con reloj de shaders congelado: media 0,21–0,44 % por toma (≤ 0,5 %); algún par suelto sube a 0,52–0,62 %, dentro del ruido del mismo código (hasta 0,59 %).
+Único motivo: el criterio «≤ 0,5 % de píxeles distintos en a-e» se cumple en media por toma (0,21–0,44 %) pero no se puede garantizar par a par: un par de c (0,62 %) y uno de e (0,52 %) lo superan y a toca 0,50 %. El mismo código contra sí mismo da 0,3–0,6 % (ruido de cámara/kart en el pipeline de capturas, que no se puede eliminar sin tocar el cliente), así que no hay evidencia de que el cambio sea la causa, pero tampoco una prueba literal. Todo lo demás está hecho y en verde (49 llamadas con 4 karts; 303 tests, build, lint y bot).
 
 ## Qué se ha hecho
 - Rama `release1/pulido-02` ya existía (local y en origin, en `e130c1e`); no se ha creado. No se ha tocado `main`, `desvan/*`, `/workspace/derrape-cc/repo` ni los stashes.
