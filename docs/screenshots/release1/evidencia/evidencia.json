@@ -1,0 +1,83 @@
+{
+  "lia-hueso": {
+    "a-salida_luna": {
+      "diametro_px": 116,
+      "pct_ancho": 14.9,
+      "circular": 0.84
+    },
+    "a-salida_cielo": {
+      "salto_max_entre_filas": 2.0,
+      "r_g_b_arriba": [
+        41,
+        30,
+        71
+      ],
+      "r_g_b_abajo": [
+        107,
+        79,
+        174
+      ]
+    },
+    "b-recta-campanario_cielo": {
+      "salto_max_entre_filas": 53.0,
+      "r_g_b_arriba": [
+        32,
+        25,
+        52
+      ],
+      "r_g_b_abajo": [
+        117,
+        74,
+        166
+      ]
+    },
+    "a-salida_cálidos_fuera_del_kart": 11,
+    "b-recta-campanario_cálidos_fuera_del_kart": 10,
+    "c_postes_calavera_detectados": 12,
+    "c_pixeles_linea_espectro": 6618,
+    "c_pixeles_bordillo_anima": 94970
+  },
+  "calavera-chispas-medianoche": {
+    "a-salida_luna": {
+      "diametro_px": 116,
+      "pct_ancho": 14.9,
+      "circular": 0.84
+    },
+    "a-salida_cielo": {
+      "salto_max_entre_filas": 2.0,
+      "r_g_b_arriba": [
+        41,
+        30,
+        71
+      ],
+      "r_g_b_abajo": [
+        107,
+        79,
+        174
+      ]
+    },
+    "b-recta-campanario_cielo": {
+      "salto_max_entre_filas": 53.0,
+      "r_g_b_arriba": [
+        32,
+        25,
+        52
+      ],
+      "r_g_b_abajo": [
+        117,
+        74,
+        166
+      ]
+    },
+    "a-salida_cálidos_fuera_del_kart": 9,
+    "b-recta-campanario_cálidos_fuera_del_kart": 9,
+    "c_postes_calavera_detectados": 12,
+    "c_pixeles_linea_espectro": 4915,
+    "c_pixeles_bordillo_anima": 94897
+  },
+  "contraste_hud": {
+    "pastilla_texto_sobre_ciruela80": 14.14,
+    "numeros_texto_con_trazo_noche": 17.74,
+    "minimo_exigido": 4.5
+  }
+}
