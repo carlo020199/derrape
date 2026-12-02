@@ -20,7 +20,9 @@ const TRACK = process.env.TRACK ?? "laguna-de-las-animas";
 // ?foto=<metros>,<lateral>,<giro°>. Ajustar al trazado si cambia la Laguna.
 const SHOTS_BASE = [
   { name: "a-salida", foto: "-16,0,0" }, // detrás del arco de salida
-  { name: "b-recta-campanario", foto: "14,0,0" }, // recta de salida con el campanario a la izquierda
+  // Antes iba a 14 m (recta de salida con el campanario a la izquierda; la laguna ocupaba el 0,6 % de los píxeles). Ahora a 100 m,
+  // en el eje, antes de la Ese del Sepulturero: la laguna queda delante a la izquierda, como en ejemplo1. El nombre del archivo se mantiene.
+  { name: "b-recta-campanario", foto: "100,0,0" },
   { name: "c-curva-valla", foto: "740,0,0" }, // curva peraltada con vallas de calaveras
   // Laguna a un lado de la calzada con el kart alineado con la pista (giro 0), sobre el asfalto. Antes iba a 197 m con giro 64°
   // (el kart girado hacia la laguna y fuera de la calzada): era una captura, no la cámara de juego.
