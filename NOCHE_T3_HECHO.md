@@ -1,6 +1,6 @@
-ESTADO: COMPLETO
+ESTADO: PARCIAL
 
-Píxeles a-e, imagen completa, reloj de shaders fijado y promediando 2 capturas por versión (el promedio reduce el ruido de cámara/kart): 0,10–0,32 % de píxeles con diferencia > 8/255 (a 0,18, b 0,10, c 0,32, d 0,18, e 0,24), todo ≤ 0,5 %. Honestidad: comparando capturas sueltas, un par de c (0,62 %) y uno de e (0,52 %) superan 0,5 %, pero el mismo código contra sí mismo da hasta 0,59 %; es ruido del pipeline, no del cambio.
+Único motivo: el criterio «≤ 0,5 % de píxeles distintos en a-e» no está demostrado para cada par de capturas sueltas (un par de c da 0,62 %, uno de e 0,52 % y a llega a 0,50 %). Sí se cumple promediando 2 capturas por versión con el reloj de shaders fijado (0,10–0,32 %, imagen completa) y en los píxeles estables (0,001–0,042 %). El mismo código contra sí mismo da hasta 0,59 %: es ruido de cámara/kart del pipeline, no del cambio. Cerrarlo literalmente exige un modo determinista en `?foto=` dentro del cliente (decisión de Carlo); un intento de congelar fotogramas desde el script se colgó y se descartó. Todo lo demás está hecho y en verde: 49 llamadas con 4 karts, 303 tests, build, lint y bot.
 
 ## Qué se ha hecho
 - Rama `release1/pulido-02` ya existía (local y en origin, en `e130c1e`); no se ha creado. No se ha tocado `main`, `desvan/*`, `/workspace/derrape-cc/repo` ni los stashes.
