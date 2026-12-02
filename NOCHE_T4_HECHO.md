@@ -1,4 +1,4 @@
-ESTADO: COMPLETO
+ESTADO: PARCIAL
 
 Rama `release1/integracion-01`: existía en origin (T3 terminó). Tras `git fetch` ya estaba sincronizada, así que no hizo falta crear `release1/pulido-01`. Todo está commiteado sobre ella, sin fusionar. El PR **#33** (https://github.com/carlo020199/derrape/pull/33) se actualiza con el push.
 
@@ -100,7 +100,7 @@ No se han tocado `main`, `laguna/c3-terraplen`, `desvan/*`, `/workspace/derrape-
 - /workspace/derrape-release/medidas.json (`noche01_t4`)
 
 ## Qué falta
-- La nota de **Hydrogen de verdad**: la de esta noche es de Claude. El prompt está al final de `HYDROGEN_NOCHE01.md` para relanzarlo con la cuota renovada (como mucho 1 llamada).
+- **La nota de Hydrogen (motivo del PARCIAL)**: la de esta noche es de Claude. Se usaron las 3 llamadas permitidas (todas 429) y la cuota no se renueva hasta las 09:00, el final de la ventana. Todo lo demás del criterio de terminado está hecho. El prompt está al final de `HYDROGEN_NOCHE01.md` para relanzarlo con la cuota renovada (como mucho 1 llamada).
 - Fps reales en iPhone y Android, Safari iOS y táctil real: **pendiente de prueba en dispositivo**.
 
 ## Cómo comprobarlo
