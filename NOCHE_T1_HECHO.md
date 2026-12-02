@@ -1,8 +1,10 @@
-ESTADO: COMPLETO
+ESTADO: PARCIAL
 
 Rama `release1/pulido-02`, creada desde `origin/release1/integracion-01` (tras `git fetch`). PR **#34** (base `release1/integracion-01`, **sin fusionar**): https://github.com/carlo020199/derrape/pull/34
 No se han tocado `main`, las ramas `desvan/*`, `/workspace/derrape-cc/repo` ni los stashes.
 
+> **Por qué PARCIAL (único motivo):** el paso de Hydrogen no se cumplió. Todo lo demás del criterio de terminado está cumplido.
+>
 > **Hydrogen no contestó:** 429 `TerminalQuotaError` (cuota diaria agotada) en la única llamada y en el único reintento a los 60 s. Según el encargo, se usó el Plan B: la revisión C1–C10 es **mía (NO es de Hydrogen)** y está rotulada así en `docs/release-v1/HYDROGEN_PULIDO02_T1.md`. Lo demás del criterio de terminado está cumplido.
 
 ## Qué se ha hecho
