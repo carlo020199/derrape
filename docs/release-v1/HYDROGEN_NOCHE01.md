@@ -58,7 +58,9 @@
 **Sí: el centro se ve casi blanco-menta (#7EFEE8, V 1,0) y plano, al borde de «quemado».** Es el #7FFFE0 que pide Dalí, y la regla de T4 es no cambiarlo, así que queda como decisión para Carlo (ver `NOCHE_T4_HECHO.md`).
 
 ## 4. Arreglos elegidos en T4 (como mucho 3)
-Los puntos 1, 2 y 3 de la lista: paleta, luz y emisivos. No se tocan la cámara ni el agua. El antes y el después están en `NOCHE_T4_HECHO.md`.
+Al final, los puntos **1** (calzada), **3** (cielo) y **6** (campana del campanario). No se tocan la cámara ni el agua.
+El **2** (farolillos sin niebla) se probó y se descartó: a ojo era idéntico y los píxeles cálidos solo subían +1–2 %, porque los farolillos visibles están a menos de 50 m.
+El antes y el después están en `NOCHE_T4_HECHO.md`.
 
 ## Prompt preparado para Hydrogen (no llegó a ejecutarse)
 Se ejecuta desde `/tmp/t4h` con `--skip-trust`, adjuntando con `@` `criterios.md`, `ejemplo1-3.png` y las 10 capturas a–e.
