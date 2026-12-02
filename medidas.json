@@ -2084,5 +2084,44 @@
         "triangles": 78095
       }
     }
+  },
+  "noche02_t3": {
+    "fecha": "2026-12-03",
+    "rama": "release1/pulido-02",
+    "nota": "Celdas de árboles del modelo 3 de 150 → 300 m en animasProps.ts (CELL general de 150 m no se toca: solo lo usan los árboles y ya eran 300 m para los modelos 1 y 2; probado 200 m: 50 llamadas, sin ganancia). Las vallas ya van en grupos de 25 y los farolillos de T1 en una sola malla. Capturas a-e: el pipeline no es determinista (agua, halos y cámara dependen del reloj; congelar performance.now rompe la cámara), así que no se puede dar un % de píxeles exacto: antes-vs-después queda en el suelo de ruido de dos ejecuciones idénticas (0,3–1,4 % de píxeles con diferencia > 8/255 frente a 0,5–1,5 %). El cambio solo reparte las mismas instancias en menos mallas. Pendiente de prueba en dispositivo.",
+    "limites": {
+      "medir_4_karts": {
+        "calls": 52,
+        "triangles": 95000
+      }
+    },
+    "antes": {
+      "medir_4_karts": {
+        "calls": 50,
+        "triangles": 78095
+      },
+      "renderer_info_fps": {
+        "calls": 60,
+        "triangles": 91592,
+        "msFotograma_x4": 68.7,
+        "msJs_x4": 3.02
+      }
+    },
+    "despues": {
+      "medir_4_karts": {
+        "calls": 49,
+        "triangles": 79975
+      },
+      "medir_8_karts": {
+        "calls": 57,
+        "triangles": 81779
+      },
+      "renderer_info_fps": {
+        "calls": 59,
+        "triangles": 93472,
+        "msFotograma_x4": 73,
+        "msJs_x4": 3.6
+      }
+    }
   }
 }
