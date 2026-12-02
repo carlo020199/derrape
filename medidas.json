@@ -2122,6 +2122,16 @@
         "msFotograma_x4": 73,
         "msJs_x4": 3.6
       }
+    },
+    "pixeles_a_e": {
+      "metodo": "3 capturas por versión, mediana y píxeles estables (±8)",
+      "distintos_en_estables_pct_total": {
+        "a": 0.001,
+        "b": 0.01,
+        "c": 0.005,
+        "d": 0.006,
+        "e": 0.042
+      }
     }
   }
 }
