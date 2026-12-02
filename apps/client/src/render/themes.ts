@@ -1058,7 +1058,7 @@ const animas: ThemeKit = {
     animasAsphalt: true,
     // T4: 0,2 → 0,15. Con 0,2 la calzada salía a V ≈ 0,42–0,45 en las capturas, frente a 0,26–0,35 en ejemplo1.
     // Con 0,12 la región plana de d-laguna pasaba de 10 % (C7); con 0,15 queda en 9,3 %.
-    asphaltGlow: 0.15,
+    asphaltGlow: 0.17,
     bankEdge: true,
   },
   decorate(scene, track, def) {
