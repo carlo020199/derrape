@@ -2033,5 +2033,56 @@
       }
     },
     "fpsMovil": "pendiente de prueba en dispositivo"
+  },
+  "noche02_t2": {
+    "fecha": "2026-12-03",
+    "rama": "release1/pulido-02",
+    "nota": "asphaltGlow de Ánimas 0,15 → 0,17 (themes.ts, solo animas; Desván queda en 0,2). Medido con scripts/capturas-release.ts (cámara centrada actual), región plana mayor (C7) y laguna (C3). Pendiente de prueba en dispositivo.",
+    "limites": {
+      "capturas": {
+        "calls": 60,
+        "triangles": 95000
+      }
+    },
+    "antes": {
+      "c7_b_recta": {
+        "lia": 8.09,
+        "calavera-chispas": 8.09
+      },
+      "c7_d_laguna": {
+        "lia": 9.33,
+        "calavera-chispas": 9.33
+      },
+      "c3_d_laguna": {
+        "lia": 6.45,
+        "calavera-chispas": 6.12
+      }
+    },
+    "despues": {
+      "c7_b_recta": {
+        "lia": 7.78,
+        "calavera-chispas": 7.78
+      },
+      "c7_d_laguna": {
+        "lia": 9.02,
+        "calavera-chispas": 9.02
+      },
+      "c3_d_laguna": {
+        "lia": 6.44,
+        "calavera-chispas": 6.12
+      },
+      "capturas_max": {
+        "calls": 60,
+        "triangles": 94860
+      },
+      "medir_8_karts": {
+        "calls": 58,
+        "triangles": 79899
+      },
+      "medir_4_karts": {
+        "calls": 50,
+        "triangles": 78095
+      }
+    }
   }
 }
