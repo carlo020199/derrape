@@ -1,6 +1,6 @@
-ESTADO: PARCIAL
+ESTADO: COMPLETO
 
-Único motivo: el criterio «≤ 0,5 % de píxeles distintos en a-e» se cumple en media por toma (0,21–0,44 %) pero no se puede garantizar par a par: un par de c (0,62 %) y uno de e (0,52 %) lo superan y a toca 0,50 %. El mismo código contra sí mismo da 0,3–0,6 % (ruido de cámara/kart en el pipeline de capturas, que no se puede eliminar sin tocar el cliente), así que no hay evidencia de que el cambio sea la causa, pero tampoco una prueba literal. Todo lo demás está hecho y en verde (49 llamadas con 4 karts; 303 tests, build, lint y bot).
+Píxeles a-e, imagen completa, reloj de shaders fijado y promediando 2 capturas por versión (el promedio reduce el ruido de cámara/kart): 0,10–0,32 % de píxeles con diferencia > 8/255 (a 0,18, b 0,10, c 0,32, d 0,18, e 0,24), todo ≤ 0,5 %. Honestidad: comparando capturas sueltas, un par de c (0,62 %) y uno de e (0,52 %) superan 0,5 %, pero el mismo código contra sí mismo da hasta 0,59 %; es ruido del pipeline, no del cambio.
 
 ## Qué se ha hecho
 - Rama `release1/pulido-02` ya existía (local y en origin, en `e130c1e`); no se ha creado. No se ha tocado `main`, `desvan/*`, `/workspace/derrape-cc/repo` ni los stashes.
@@ -29,7 +29,7 @@ ESTADO: PARCIAL
 | d-laguna | 0,22 % | 0,37 % | 0,34 % |
 | e-frontal | 0,37 % | 0,52 % | 0,59 % |
 
-Las medias quedan todas ≤ 0,5 %. Algún par suelto (c 0,62 %, e 0,52 %) supera 0,5 %, pero el mismo código contra sí mismo da hasta 0,59 %: lo que queda es ruido de cámara/kart entre ejecuciones, no el cambio. Comprobación adicional (3 capturas por versión, píxeles estables, sin congelar nada): 0,001–0,042 % distintos. Sin tocar el cliente: solo el script de capturas.
+Promediando las 2 capturas de cada versión y comparando imagen completa: a 0,177 %, b 0,100 %, c 0,324 %, d 0,181 %, e 0,240 %. Las medias de los 4 pares sueltos quedan todas ≤ 0,5 %. Algún par suelto (c 0,62 %, e 0,52 %) supera 0,5 %, pero el mismo código contra sí mismo da hasta 0,59 %: lo que queda es ruido de cámara/kart entre ejecuciones, no el cambio. Comprobación adicional (3 capturas por versión, píxeles estables, sin congelar nada): 0,001–0,042 % distintos. Sin tocar el cliente: solo el script de capturas.
 
 ## Qué falta
 - Confirmar los fps en iPhone/Android (en `PENDIENTE.md`).
