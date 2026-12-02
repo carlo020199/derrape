@@ -66,3 +66,7 @@ Veredicto (GOAL: C1, C2, C3, C7, C8, C10 y al menos 3 de C4/C5/C6/C9): **PASA**,
 
 ## Árboles de salida y agua visible (C3 fuera de `d`)
 Medido quitando los árboles (flag temporal, ya revertido): `a` 0,91 → 2,02 %, `b` 1,57 → 1,85 %, `c` 0,53 → 0,52 %, `d` 7,98 → 7,97 %. Los árboles tapan como mucho ~1 punto; el agua no se ve en `a`–`c` porque la calzada elevada y la cresta la ocultan, no por los árboles. Se dejan como están: C3 se mide en `d` (8,0 % / 7,4 %).
+
+## Fps: proxy y lo que solo se confirma en el móvil (noche02_t3)
+**Proxy en el repo:** `npx tsx scripts/medir-fps.ts http://localhost:5173 laguna-de-las-animas 4` (con `npm run dev -w @derrape/client` en marcha) da ms/fotograma (SwiftShader, no es una GPU móvil) y ms de CPU en JS con y sin throttling ×4; `KARTS=4 npm run medir` da llamadas y triángulos sin WebGL. Laguna, 4 karts: 50 → 49 llamadas (`medir`), 60 → 59 (`renderer.info` en juego); ms JS ×4 ≈ 3,0–3,6 (ruido). Con SwiftShader el ms/fotograma (58–77) no distingue una llamada de diferencia.
+**Solo en el móvil:** que los 60 fps se sostienen en un iPhone de hace 3–4 años y un Android de gama media (salida, vallas, laguna); si el cuello es de relleno (píxeles) y no de llamadas, bajar `pixelRatio` rendirá más que agrupar más.

@@ -20,7 +20,10 @@ const TRACK = process.env.TRACK ?? "laguna-de-las-animas";
 // ?foto=<metros>,<lateral>,<giro°>. Ajustar al trazado si cambia la Laguna.
 const SHOTS_BASE = [
   { name: "a-salida", foto: "-16,0,0" }, // detrás del arco de salida
-  { name: "b-recta-campanario", foto: "14,0,0" }, // recta de salida con el campanario a la izquierda
+  // Antes iba a 14 m (recta de salida con el campanario a la izquierda; la laguna ocupaba el 0,6 % de los píxeles). Ahora a 104 m,
+  // a 1,5 m del eje a la izquierda, antes de la Ese del Sepulturero: la laguna queda delante, como en ejemplo1. Barrido de 92 a 112 m y
+  // de −3 a 3 m: en 100,0 la región plana pasa de 10 % (C7); aquí 5,9 % de laguna y 8,1 % de región plana. El nombre del archivo se mantiene.
+  { name: "b-recta-campanario", foto: "104,1.5,0" },
   { name: "c-curva-valla", foto: "740,0,0" }, // curva peraltada con vallas de calaveras
   // Laguna a un lado de la calzada con el kart alineado con la pista (giro 0), sobre el asfalto. Antes iba a 197 m con giro 64°
   // (el kart girado hacia la laguna y fuera de la calzada): era una captura, no la cámara de juego.
@@ -179,6 +182,14 @@ const ctx = await browser.newContext({
 });
 // tsx inyecta __name en las funciones que van al navegador.
 await ctx.addInitScript("window.__name = (f) => f;");
+// FIJAR_TIEMPO=1: congela solo el reloj de los shaders (agua, halos, luciérnagas, flechas) y el azar de fuego/chispas, mirando la pila de llamadas; la cámara y la simulación siguen con el reloj real. Sirve para comparar capturas píxel a píxel entre dos versiones del código.
+if (process.env.FIJAR_TIEMPO) await ctx.addInitScript(`(() => {
+  const now = performance.now.bind(performance), rnd = Math.random;
+  let seed = 1;
+  const de = (re) => re.test(new Error().stack || "");
+  performance.now = () => (de(/animas(Props)?\\.ts|groundBoost\\.ts/) ? 12345 : now());
+  Math.random = () => (de(/flames\\.ts|sparks\\.ts/) ? ((seed = (seed * 16807) % 2147483647) / 2147483647) : rnd());
+})();`);
 await ctx.addInitScript(
   ([c, k]) => {
     const prof = JSON.parse(localStorage.getItem("derrape.profile") ?? "{}");

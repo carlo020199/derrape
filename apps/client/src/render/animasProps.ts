@@ -355,6 +355,10 @@ function instancedByCell(geo: THREE.BufferGeometry, mat: THREE.Material, matrice
   return out;
 }
 const CELL = 150;
+/** Las rocas son pocas y baratas (≈ 1 000 triángulos en total): una sola malla en vez de una por celda. */
+const ROCK_CELL = 300;
+/** Celdas de árboles más grandes que `CELL`: con 150 m eran 7 llamadas desde la salida; con 300 m, 3 (los tres modelos; unos +1 900 triángulos, dentro del límite). */
+const TREE_CELLS = [300, 300, 300];
 
 type TreeSlot = { x: number; y: number; z: number; model: number; s: number; rot: number };
 
@@ -430,6 +434,7 @@ export function createTrees(track: Track, height: (x: number, z: number) => numb
       mat,
       slots.filter((s) => s.model === model).map((s) => m.clone().compose(new THREE.Vector3(s.x, s.y, s.z), new THREE.Quaternion().setFromAxisAngle(up, s.rot), new THREE.Vector3(s.s, s.s, s.s))),
       `arboles-${model + 1}`,
+      TREE_CELLS[model] ?? CELL,
     ),
   );
 }
@@ -526,6 +531,7 @@ export function createRocks(track: Track, height: (x: number, z: number) => numb
     toonMaterial({ vertexColors: true }),
     slots.map((r) => m.clone().compose(new THREE.Vector3(r.x, r.y, r.z), q.setFromAxisAngle(up, r.rot), new THREE.Vector3(r.s, r.s * r.sy, r.s))),
     "rocas",
+    ROCK_CELL,
   );
 }
 
@@ -602,6 +608,7 @@ export function createFireflies(over: { x: number; z: number; y: number; rx: num
 
 const HALO_VERT = /* glsl */ `
 attribute vec3 aOffset;
+attribute float aScale;
 uniform float uTime;
 varying vec2 vUv;
 void main() {
@@ -609,7 +616,7 @@ void main() {
   vec3 c = aOffset;
   c.y += sin(uTime * 1.7 + c.x * 0.37 + c.z * 0.21) * 0.15;
   vec4 mv = viewMatrix * vec4(c, 1.0);
-  mv.xy += position.xy * 7.4;
+  mv.xy += position.xy * (aScale * 2.4);
   gl_Position = projectionMatrix * mv;
 }
 `;
@@ -657,6 +664,27 @@ function lanternMaterial() {
   return mat;
 }
 
+/** Escala de un farolillo normal (m) y de su halo (7,4 m = 3,2 × escala; los grandes llevan 2,4 × escala para no teñir la laguna). */
+const LANTERN_SCALE = 2.3;
+
+/** Grandes y altos de la recta de salida (toma a): [distancia en la pista, lateral a la izquierda, altura sobre la calzada, escala]. */
+const SKY_START: [number, number, number, number][] = [
+  [27, 17, 11, 4.5],
+  [60, 12, 10, 7.2],
+  [44, -12, 15, 6],
+  [85, 25, 26, 9.6],
+  [95, -22, 20, 9.6],
+];
+
+/** Grandes y altos sobre la laguna, vistos desde la Ese del Sepulturero (tomas b y d): [dx, dz, altura sobre el agua, escala] respecto al centro del óvalo. */
+const SKY_LAKE: [number, number, number, number][] = [
+  [-29.5, 108.2, 42, 7],
+  [-22.6, 132.8, 57.2, 9.5],
+  [-43.7, 128.4, 41.4, 7.5],
+  [-46.3, 99.3, 31.4, 5.2],
+  [-42.3, 161.7, 45, 10.5],
+];
+
 export interface Lanterns {
   bodies: THREE.InstancedMesh;
   halos: THREE.Mesh;
@@ -669,13 +697,16 @@ export interface Lanterns {
  * Cada farolillo lleva un halo aditivo (sprite instanciado, un solo dibujo). Sin luces reales.
  */
 export function createLanterns(track: Track, height: (x: number, z: number) => number, over: { x: number; z: number; y: number; rx: number; rz: number } | null, count = 30): Lanterns {
-  const spots: { x: number; y: number; z: number; pole: boolean; heading: number }[] = [];
-  // 10 farolillos en los primeros 140 m (se ven desde la salida) y el resto repartido por la vuelta.
-  const near = 10;
-  // 6 más flotan sobre la laguna, delante de la recta de salida.
-  const lake = over ? 6 : 0;
-  const stride = (track.length - 160) / (count - near - lake);
-  for (let i = 0; i < count - lake; i++) {
+  const spots: { x: number; y: number; z: number; pole: boolean; heading: number; scale: number }[] = [];
+  // 8 farolillos en los primeros 120 m (se ven desde la salida) y el resto repartido por la vuelta.
+  const near = 8;
+  // Farolillos grandes y altos, en el tercio medio-superior del encuadre: 5 sobre la laguna, vistos desde la Ese del
+  // Sepulturero (tomas b y d), y 5 entre los árboles de la recta de salida (toma a). Cuentan dentro del total.
+  const lake = over ? SKY_LAKE.length : 0;
+  const sky = SKY_START.length;
+  const onTrack = count - lake - sky;
+  const stride = (track.length - 160) / (onTrack - near);
+  for (let i = 0; i < onTrack; i++) {
     const d = i < near ? 12 + i * 15 : 160 + (i - near) * stride + stride * 0.3;
     const p = pointAt(track, d);
     const curve = outerSide(p.bank, headingKappa(track, d));
@@ -685,21 +716,23 @@ export function createLanterns(track: Track, height: (x: number, z: number) => n
     const at = pointAt(track, d, lat);
     const ground = Math.max(height(at.x, at.z), at.y - 1.5);
     const pole = curve !== 0;
-    spots.push({ x: at.x, y: pole ? at.y + 3.6 : Math.max(ground + 2.6, at.y + 3.4) + (i % 3) * 0.6, z: at.z, pole, heading: p.heading });
+    spots.push({ x: at.x, y: pole ? at.y + 3.6 : Math.max(ground + 2.6, at.y + 3.4) + (i % 3) * 0.6, z: at.z, pole, heading: p.heading, scale: LANTERN_SCALE });
+  }
+  for (const [d, lat, h, scale] of SKY_START) {
+    const at = pointAt(track, d, lat);
+    spots.push({ x: at.x, y: at.y + h, z: at.z, pole: false, heading: at.heading, scale });
   }
   if (over) {
-    for (let k = 0; k < lake; k++) {
-      const a = (k / lake) * Math.PI * 2 + 0.4;
-      const rr = 0.35 + 0.4 * ((k * 7) % 5) / 5;
-      spots.push({ x: over.x + Math.cos(a) * over.rx * rr, y: over.y + 5 + (k % 3) * 4, z: over.z + Math.sin(a) * over.rz * rr, pole: false, heading: 0 });
-    }
+    for (const [dx, dz, h, scale] of SKY_LAKE) spots.push({ x: over.x + dx, y: over.y + h, z: over.z + dz, pole: false, heading: 0, scale });
   }
   const bodies = new THREE.InstancedMesh(lanternGeometry(), lanternMaterial(), spots.length);
   const offsets = new Float32Array(spots.length * 3);
+  const scales = new Float32Array(spots.length);
   const m = new THREE.Matrix4();
   spots.forEach((s, i) => {
-    bodies.setMatrixAt(i, m.compose(new THREE.Vector3(s.x, s.y, s.z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.sin(i * 1.3) * 0.06), new THREE.Vector3(2.3, 2.3, 2.3)));
+    bodies.setMatrixAt(i, m.compose(new THREE.Vector3(s.x, s.y, s.z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.sin(i * 1.3) * 0.06), new THREE.Vector3(s.scale, s.scale, s.scale)));
     offsets.set([s.x, s.y, s.z], i * 3);
+    scales[i] = s.scale;
   });
   bodies.count = spots.length;
   bodies.frustumCulled = false;
@@ -715,6 +748,7 @@ export function createLanterns(track: Track, height: (x: number, z: number) => n
   halo.setAttribute("position", quad.getAttribute("position"));
   halo.setAttribute("uv", quad.getAttribute("uv"));
   halo.setAttribute("aOffset", new THREE.InstancedBufferAttribute(offsets, 3));
+  halo.setAttribute("aScale", new THREE.InstancedBufferAttribute(scales, 1));
   halo.instanceCount = spots.length;
   const haloMat = new THREE.ShaderMaterial({
     uniforms: { uTime: { value: 0 } },

@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Mide sobre las capturas lo que se puede medir de C1, C4, C5, C6 y C9 (y el contraste del HUD) y guarda
 recortes y guías anotadas en docs/release-v1/evidencia/. Uso: python3 scripts/evidencia-criterios.py"""
-import json, colorsys
+import json, colorsys, os
 import numpy as np
 from PIL import Image, ImageDraw
 from collections import deque
 
-BASE = "docs/release-v1/capturas"
-OUT = "docs/release-v1/evidencia"
+BASE = os.environ.get("EV_BASE", "docs/release-v1/capturas")
+OUT = os.environ.get("EV_OUT", "docs/release-v1/evidencia")
 import os
 os.makedirs(OUT, exist_ok=True)
 
