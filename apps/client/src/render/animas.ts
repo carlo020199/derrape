@@ -862,9 +862,15 @@ export function decorateAnimas(scene: THREE.Object3D, track: Track, def: TrackDe
     for (const mesh of createRocks(track, height, (x, z) => lagoonDistance(shape, x, z).d > 8)) scene.add(mesh);
     const lanterns = createLanterns(track, height, { x: shape.mid.x, z: shape.mid.z, y: waterY, rx: shape.rx, rz: shape.rz });
     scene.add(lanterns.bodies, lanterns.halos);
-    if (lanterns.poles) scene.add(lanterns.poles);
     scene.add(createFireflies({ x: shape.mid.x, z: shape.mid.z, y: waterY, rx: shape.rx, rz: shape.rz }, shape.rivers));
     const fences = createFences(track, 3.4, 150, [[94, 150]]); // + postes a los dos bordes del encuadre de d-laguna
+    // Los postes de farolillo (Sombra, 480 triángulos) van dentro de la malla de la cuerda de las vallas: una llamada menos.
+    if (lanterns.poles) {
+      const rope = fences.rope.geometry;
+      fences.rope.geometry = merge([rope, lanterns.poles.geometry]);
+      rope.dispose();
+      lanterns.poles.geometry.dispose();
+    }
     scene.add(fences.posts, fences.rope);
   }
 
