@@ -355,6 +355,10 @@ function instancedByCell(geo: THREE.BufferGeometry, mat: THREE.Material, matrice
   return out;
 }
 const CELL = 150;
+/** Las rocas son pocas y baratas (≈ 1 000 triángulos en total): una sola malla en vez de una por celda. */
+const ROCK_CELL = 4000;
+/** Celdas de árboles más grandes que `CELL`: con 150 m eran 7 llamadas desde la salida; con 225 m, 3 (+1 900 triángulos, que caen dentro del límite). */
+const TREE_CELL = 225;
 
 type TreeSlot = { x: number; y: number; z: number; model: number; s: number; rot: number };
 
@@ -430,6 +434,7 @@ export function createTrees(track: Track, height: (x: number, z: number) => numb
       mat,
       slots.filter((s) => s.model === model).map((s) => m.clone().compose(new THREE.Vector3(s.x, s.y, s.z), new THREE.Quaternion().setFromAxisAngle(up, s.rot), new THREE.Vector3(s.s, s.s, s.s))),
       `arboles-${model + 1}`,
+      TREE_CELL,
     ),
   );
 }
@@ -526,6 +531,7 @@ export function createRocks(track: Track, height: (x: number, z: number) => numb
     toonMaterial({ vertexColors: true }),
     slots.map((r) => m.clone().compose(new THREE.Vector3(r.x, r.y, r.z), q.setFromAxisAngle(up, r.rot), new THREE.Vector3(r.s, r.s * r.sy, r.s))),
     "rocas",
+    ROCK_CELL,
   );
 }
 
