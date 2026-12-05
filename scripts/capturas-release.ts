@@ -32,12 +32,24 @@ const SHOTS_BASE = [
   // (104–112 m, −2 a −6 m), −3 m es el único punto con C7 ≤ 10 %: las rodadas caen a los dos lados del kart.
   { name: "d-laguna", foto: "108,-3,0" },
   // Extra para C9: cámara delante del kart (?vista=k,distancia,altura,giro°) para ver la cara del piloto y el morro del coche.
-  { name: "e-frontal", foto: "14,0,0", vista: "k,6.2,2.3,28" },
+  // Antes k,6.2,2.3,28: la calzada en primer plano daba una región plana del 18,35 % (C7 pide ≤ 10 %). Barrido de distancia (3,2–8 m),
+  // altura (1,2–2,6 m) y giro (10–60°): lo único que lo baja es acercar la cámara; k,3.9,1.8,35 da 8,4 % y deja ver la cara de Lía, las
+  // cuencas y los dientes del morro (algo recortado a la izquierda). 50 llamadas y 74 178 triángulos.
+  { name: "e-frontal", foto: "14,0,0", vista: "k,3.9,1.8,35" },
   // Derrape (&derrape=1: chasis girado y llama de derrape; la física sigue quieta): con la cámara de carrera y de cerca,
   // de cerca por detrás (5,2 m), para ver que las llamas salen de la boca de cada escape.
   { name: "f-derrape", foto: "14,0,0", extra: "&derrape=1" },
   { name: "g-derrape-cerca", foto: "14,0,0", vista: "k,5.2,2.2,180", extra: "&derrape=1" },
 ];
+// Tomas de vuelta (solo un piloto, en <salida>/vuelta/): la cámara de carrera a mitad de recorrido, para ver que los farolillos grandes
+// acompañan en cualquier punto de la vuelta. 25 % de 1 491 m; el 50 % (746 m) coincidiría con c-curva-valla (740), así que va a 820 m (55 %); el 75 % (1 118 m) es una subida peraltada con la loma tapando el cielo (3 farolillos visibles, C7 11,8 %), así que va a 1 220 m (82 %).
+// VUELTA=1 las hace con cualquier piloto; por defecto solo con lia. Las tomas a-g no cambian.
+const SHOTS_VUELTA = [
+  { name: "vuelta-25", foto: "373,0,0" },
+  { name: "vuelta-55", foto: "820,0,0" },
+  { name: "vuelta-82", foto: "1220,0,0" },
+];
+const conVuelta = process.env.VUELTA ? process.env.VUELTA === "1" : character === "lia";
 // FOTOS="nombre:metros,lateral,giro;otra:…" sustituye las posiciones (para probar encuadres).
 const SHOTS: { name: string; foto: string; vista?: string; extra?: string }[] = process.env.FOTOS
   ? process.env.FOTOS.split(";").map((t) => ({ name: t.split(":")[0]!, foto: t.split(":")[1]!, vista: t.split(":")[2] }))
@@ -166,6 +178,35 @@ async function metricas(page: Page, png: Buffer) {
   );
 }
 
+/** Farolillos grandes (escala ≥ 4) que dibuja el último fotograma: en pantalla, en la banda 20–67 % de la altura (tercio medio-superior de C3/C5) y en el tercio superior. */
+async function farolillos(page: Page) {
+  return page.evaluate(() => {
+    type Mat = { elements: number[] };
+    const e = (window as unknown as { __escena: { scene: { getObjectByName(n: string): { count: number; instanceMatrix: { array: Float32Array } } | undefined }; camera: { projectionMatrix: Mat; matrixWorldInverse: Mat } } }).__escena;
+    const f = e.scene.getObjectByName("farolillos");
+    if (!f) return null;
+    const v = e.camera.matrixWorldInverse.elements, p = e.camera.projectionMatrix.elements;
+    const r = { dibujados: f.count, grandesEnPantalla: 0, grandesEnBanda20a67: 0, grandesEnTercioSuperior: 0, todosEnPantalla: 0 };
+    for (let i = 0; i < f.count; i++) {
+      const a = f.instanceMatrix.array, o = i * 16;
+      const scale = Math.hypot(a[o]!, a[o + 1]!, a[o + 2]!);
+      const [x, y, z] = [a[o + 12]!, a[o + 13]!, a[o + 14]!];
+      const vx = v[0]! * x + v[4]! * y + v[8]! * z + v[12]!, vy = v[1]! * x + v[5]! * y + v[9]! * z + v[13]!, vz = v[2]! * x + v[6]! * y + v[10]! * z + v[14]!;
+      const cx = p[0]! * vx + p[8]! * vz, cy = p[5]! * vy + p[9]! * vz, cw = -vz;
+      if (cw <= 0) continue;
+      const nx = cx / cw, ny = cy / cw;
+      if (nx < -1 || nx > 1 || ny < -1 || ny > 1) continue;
+      const yPant = (1 - ny) / 2; // 0 = arriba, 1 = abajo
+      r.todosEnPantalla++;
+      if (scale < 4) continue;
+      r.grandesEnPantalla++;
+      if (yPant >= 0.2 && yPant <= 0.67) r.grandesEnBanda20a67++;
+      if (yPant < 1 / 3) r.grandesEnTercioSuperior++;
+    }
+    return r;
+  });
+}
+
 const browser = await chromium.launch({
   executablePath: process.env.CHROME_PATH ?? "/usr/bin/google-chrome",
   headless: true,
@@ -204,12 +245,16 @@ const errores: string[] = [];
 page.on("pageerror", (e) => errores.push(String(e)));
 page.on("console", (m) => m.type() === "error" && errores.push(m.text()));
 
-for (const s of SHOTS) {
-  await page.goto(`${base}/?track=${TRACK}&foto=${s.foto}${s.vista ? `&vista=${s.vista}` : ""}${s.extra ?? ""}${process.env.EXTRA ?? ""}`, { timeout: 120000 });
+const todas = [...SHOTS.map((s) => ({ ...s, dir: out })), ...(conVuelta && !process.env.FOTOS ? SHOTS_VUELTA.map((s) => ({ ...s, vista: undefined as string | undefined, extra: undefined as string | undefined, dir: `${out}/vuelta` })) : [])];
+if (conVuelta) mkdirSync(`${out}/vuelta`, { recursive: true });
+for (const s of todas) {
+  await page.goto(`${base}/?track=${TRACK}&foto=${s.foto}${s.vista ? `&vista=${s.vista}` : ""}${process.env.SIN_FIJO || process.env.EXTRA?.includes("fijo=") ? "" : "&fijo=1"}${s.extra ?? ""}${process.env.EXTRA ?? ""}`, { timeout: 120000 });
   await page.waitForFunction(() => (window as unknown as { __escena?: unknown }).__escena, null, { timeout: 60000 });
-  await page.waitForTimeout(Number(process.env.ASENTAR ?? 6000)); // cámara asentada (por software va a ~20 fps)
+  // Modo determinista (&fijo=1): el cliente simula 120 fotogramas a 1/60 s y congela la escena. SIN_FIJO=1 vuelve al reloj real.
+  if (process.env.SIN_FIJO) await page.waitForTimeout(Number(process.env.ASENTAR ?? 6000)); // cámara asentada (por software va a ~20 fps)
+  else await page.waitForFunction(() => (window as unknown as { __fotoLista?: boolean }).__fotoLista, null, { timeout: 120000 });
   await page.addStyleTag({ content: "#countdown, #wrong-way, #loading, #touch-help { display: none !important }" });
-  const png = await page.screenshot({ path: `${out}/${s.name}.png` });
+  const png = await page.screenshot({ path: `${s.dir}/${s.name}.png` });
   // ms/fotograma con WebGL por software (SwiftShader): orientativo, no es un iPhone.
   const ms = await page.evaluate(
     () =>
@@ -227,7 +272,7 @@ for (const s of SHOTS) {
     const e = (window as unknown as { __escena: { renderer: { info: { render: { calls: number; triangles: number } } } } }).__escena;
     return { calls: e.renderer.info.render.calls, triangles: e.renderer.info.render.triangles };
   });
-  resultado[s.name] = { ...(await metricas(page, png)), renderInfo: info, msPorFotogramaSoftware: Math.round(ms * 10) / 10 };
+  resultado[s.name] = { ...(await metricas(page, png)), farolillos: await farolillos(page), renderInfo: info, msPorFotogramaSoftware: Math.round(ms * 10) / 10 };
 }
 
 // Selección de piloto (pantalla «Piloto y coche»).

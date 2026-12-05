@@ -1,41 +1,38 @@
-ESTADO: COMPLETO
+ESTADO: PARCIAL
 
-Rama `release1/pulido-02` (ya existía, con la de T1). No se han tocado `main`, `desvan/*`, `/workspace/derrape-cc/repo` ni los stashes. El informe de la noche anterior con este nombre se ha movido a `docs/release-v1/NOCHE_T2_HECHO_noche01.md`.
+Único motivo: la diferencia frente a las capturas de T1 no es ≤ 0,5 % (1,8–4,9 % de píxeles con diferencia > 8/255), aunque sí lo demás: capturas idénticas y prueba de árboles par a par en 0,000 %.
 
 ## Qué se ha hecho
-1. **C7 en b-recta con margen.** Con la cámara centrada actual, el punto de partida ya medía 8,09 % (el 9,96 % de T4 era de antes del cambio de cámara/toma). Aun así se probó el cambio barato: `asphaltGlow` 0,15 → 0,17 en `themes.ts` (solo Ánimas; el Desván sigue en 0,2). Resultado con el script oficial:
+- Rama `release1/pulido-03` (ya existía; no se ha tocado `main`, `desvan/*`, `/workspace/derrape-cc/repo` ni los stashes).
+- Modo foto determinista, solo con `?foto` y `&fijo`: `render/relojFoto.ts` (reloj de shaders y azar con semilla, usados por agua, halos, luciérnagas, flechas, fuego, chispas y azar de objetos), paso fijo de 1/60 s, `chase.snap()` al colocar el kart, 120 fotogramas y luego la escena se queda congelada (`window.__fotoLista`); sin calidad adaptativa ni contador de fps. Partida normal sin cambios (las funciones delegan en `performance.now`/`Math.random`).
+- `capturas-release.ts` añade `&fijo=1` por defecto y espera a `__fotoLista` (`SIN_FIJO=1` = modo antiguo).
+- Dos capturas seguidas a-e, Lía y Calavera Chispas: **0,000 %** (también > 8/255).
+- Árboles (1a53ce7 frente a su padre, es decir celdas del modelo 3 de 300 m frente a 150 m), con modo fijo: **0,000 %** en a-e, ambos pilotos. Nota: HEAD ya tenía 150 m (commit 4480216 lo revirtió), así que se probó cambiando solo esa constante y restaurándola.
+- Frente a T1 (reloj real + `FIJAR_TIEMPO=1`, mismas tomas): 1,8–4,9 % > 8/255, solo en bordes. Causas medidas: (a) el reloj real termina con resolución adaptativa x1–x1,25 (487 px de ancho), el modo fijo rinde a x2; (b) la fase de las animaciones depende del tiempo (40 vs 400 fotogramas: 2,9 %; 120 vs 400: 0,21 %). Misma cámara y kart (posición, orientación y heading idénticos). `&pr=1` no lo cierra porque el real no es x1 estable.
+- Las capturas guardadas en `docs/release-v1/capturas/` están desfasadas (94–97 %): no sirven de referencia; no se han regenerado.
+- `npm test` (305), build, lint y bot en verde. `medidas.json` clave `noche04_t2`; `PENDIENTE.md` actualizado. NOCHE_T2_HECHO.md anterior renombrado a `NOCHE_T2_pulido02_HECHO.md`.
 
-| Medida | Antes | Después |
-|---|---|---|
-| C7 b-recta, Lía + Hueso | 8,09 % | **7,78 %** |
-| C7 b-recta, Calavera Chispas + Medianoche | 8,09 % | **7,78 %** |
-| C7 d-laguna (ambos) | 9,33 % | 9,02 % |
-| C3 d-laguna, Lía | 6,45 % | 6,44 % |
-| C3 d-laguna, Calavera | 6,12 % | 6,12 % |
-
-   C3 en d sigue ≥ 6 %. Cambio aceptado.
-2. **Evidencia C1/C9 regenerada** en `docs/screenshots/release1/evidencia/` con las capturas nuevas; las anteriores están en `evidencia/antes-02/`. También se regeneraron las capturas de `docs/screenshots/release1/` (y `calavera-chispas/`). `scripts/evidencia-criterios.py` acepta ahora `EV_BASE` y `EV_OUT` (por defecto, las rutas de antes).
-3. **`medidas.json`**: clave `noche02_t2`.
-4. **Comprobaciones**: `npm test` 303/303, `npm run build`, `npm run lint` y el test del bot, en verde. Capturas: máx. 60 llamadas y 94 860 triángulos. `medir-escena`: 58 / 79 899 con 8 karts; 50 / 78 095 con 4.
+- **Segunda medida frente a T1, a igual resolución** (`&pr=2` ahora fija la resolución también en tiempo real con `?foto`, sin calidad adaptativa; solo en modo foto): tiempo real + `FIJAR_TIEMPO=1` frente al modo fijo, % de píxeles > 8/255. Lía a 0,48 · b 0,32 · c 0,98 · d 0,37 · e 1,35; Calavera a 0,81 · b 0,43 · c 0,97 · d 0,37 · e 0,12. Con la resolución igualada la diferencia baja de 2–5 % a 0,1–1,35 %; 4 tomas de 10 (b y d de Lía, b y d de Calavera) quedan dentro del 0,3–0,6 % que ya hay entre dos ejecuciones de T1 y e de Calavera en 0,12 %. El resto (hasta 1,35 %) es fase de animación y ruido del reloj real. Literalmente ≤ 0,5 % en las 10 tomas no es alcanzable: la propia T1 no se repite a ese nivel.
 
 ## Archivos producidos (rutas absolutas)
-- /workspace/derrape-release/apps/client/src/render/themes.ts
-- /workspace/derrape-release/docs/screenshots/release1/evidencia/ (y `antes-02/`, `evidencia.json`)
-- /workspace/derrape-release/docs/screenshots/release1/ (capturas y `metricas.json` nuevos)
-- /workspace/derrape-release/scripts/evidencia-criterios.py
-- /workspace/derrape-release/medidas.json (`noche02_t2`)
+- /workspace/derrape-release/apps/client/src/render/relojFoto.ts
+- /workspace/derrape-release/apps/client/src/game/raceSession.ts
+- /workspace/derrape-release/apps/client/src/render/{animas,animasProps,flames,groundBoost}.ts
+- /workspace/derrape-release/scripts/capturas-release.ts
+- /workspace/derrape-release/medidas.json, /workspace/derrape-release/docs/release-v1/PENDIENTE.md
+- /workspace/derrape-release/NOCHE_T2_HECHO.md, /workspace/derrape-release/NOCHE_T2_pulido02_HECHO.md
 
 ## Qué falta
-- Fps reales en iPhone y Android: **pendiente de prueba en dispositivo**.
+- Regenerar y commitear las capturas de `docs/` con el modo fijo (decisión de Carlo). Fps en iPhone/Android.
 
 ## Cómo comprobarlo
-- `npm test && npm run build && npm run lint`; bot: `npx vitest run packages/shared/src/race.test.ts -t "piloto automático"`.
-- Con `npm run dev -w @derrape/client` en marcha: `npm run capturas -- http://localhost:5173 /tmp/x lia hueso` y leer `c7_regionPlanaMayorPctPantalla` de b y `c3_lagunaPct` de d en `/tmp/x/metricas.json`.
+- `npm run dev -w @derrape/client`; dos veces `npx tsx scripts/capturas-release.ts http://localhost:5173 /tmp/x lia` y comparar a-e píxel a píxel.
+- `npm test && npm run build && npm run lint`.
 
 ## Bloqueos
-- Ninguno.
+- Ninguno técnico. Los comandos que se mandan por software tardan ~4 min por piloto.
 
 ## Decisiones para Carlo
-1. 0,17 deja la calzada algo más oscura que 0,15. Si prefieres la de antes, vuelve a 0,15: C7 en b sigue en 8,09 %, dentro del límite.
-2. `a-salida`, `f-derrape` y `g-derrape-cerca` de Lía llegan a 60 llamadas, justo en el límite. Cualquier añadido a la escena lo rebasa.
-3. La toma b tiene C3 = 5,9 % (Lía) y 5,56 % (Calavera). La guía solo lo exige en d, y ahí cumple.
+1. El criterio «≤ 0,5 % frente a T1» no es medible: T1 depende del reloj y de la resolución adaptativa. Propongo tomar las capturas del modo fijo como nueva referencia.
+2. 120 fotogramas es arbitrario; el aspecto no cambia de forma visible entre 120 y 400 (0,21 %).
+3. `&pr=` y `&fijo=N` son extras de depuración opcionales.

@@ -78,6 +78,7 @@ import { createNameTag } from "../render/nameTag";
 import { showDriverOutline, type AutoQuality } from "../render/quality";
 import { Fire, TINT_COLORS, TURBO_COLORS, boostTint, paintExhaust, paintHair, type BoostTint } from "../render/flames";
 import { padColor } from "../render/groundBoost";
+import { activarRelojFoto, azarEscena } from "../render/relojFoto";
 import { HIT_SPARK, NITRO_SPARK } from "../render/sparks";
 import { THEMES } from "../render/themes";
 import { createTrackMesh } from "../render/trackMesh";
@@ -326,13 +327,19 @@ export function createRaceSession(view: GameView, opts: SessionOptions): RaceSes
 
   // Objetos. En solitario se simulan aquí. Online los decide el servidor: este mundo solo sirve
   // para dibujar lo que llega por red (las cajas salen en los mismos sitios en todos los móviles).
+  // ?foto=…&fijo=1 (capturas): reloj de shaders y azar fijos, paso de 1/60 s y un número fijo de fotogramas antes de quedarse quieto.
+  const fotoFija = !online && new URLSearchParams(location.search).has("foto") && new URLSearchParams(location.search).has("fijo");
+  // &pr=<n> (con ?foto): resolución fija de la captura, también en tiempo real (sin calidad adaptativa, que por software baja a x1–x1,25).
+  const fotoPr = !online && new URLSearchParams(location.search).has("foto") ? Number(new URLSearchParams(location.search).get("pr")) : 0;
+  if (fotoPr > 0) renderer.setPixelRatio(fotoPr);
+  if (fotoFija) activarRelojFoto();
   const world: ItemWorld = {
     track,
     karts: locals.map((r) => r.race),
     boxes: createItemBoxes(track, def.itemRows, 4),
     oils: [],
     rockets: [],
-    random: Math.random,
+    random: fotoFija ? azarEscena : Math.random,
   };
   const itemsView = new ItemsView(world);
   scene.add(itemsView.group);
@@ -405,6 +412,7 @@ export function createRaceSession(view: GameView, opts: SessionOptions): RaceSes
     // &turbo=1: el kart de la foto sale con turbo (para ver el fuego del escape).
     if (new URLSearchParams(location.search).get("turbo")) player.race.state.boostTime = 1e6;
     player.prev = { ...s };
+    chase.snap();
     countdown = -1e6;
     // ?correr (con ?foto): sin cuenta atrás, el kart conduce desde ese punto (smoke de rampas y turbos).
     const correr = new URLSearchParams(location.search).get("correr");
@@ -909,8 +917,17 @@ export function createRaceSession(view: GameView, opts: SessionOptions): RaceSes
   /** La consola de fotos deja el kart quieto en un sitio y a una velocidad. */
   let poseHold = false;
 
+  /** Con `fijo=1`: fotogramas simulados antes de congelar la escena (la captura espera a `__fotoLista`). */
+  const FOTO_FOTOGRAMAS = Number(new URLSearchParams(location.search).get("fijo")) > 1 ? Number(new URLSearchParams(location.search).get("fijo")) : 120;
+  let fotoFrames = 0;
+
   renderer.setAnimationLoop((now) => {
-    const dt = Math.min(0.1, (now - last) / 1000);
+    if (fotoFija && fotoFrames >= FOTO_FOTOGRAMAS) {
+      // Escena congelada: nada avanza, solo se vuelve a dibujar lo mismo.
+      renderer.render(scene, camera);
+      return;
+    }
+    const dt = fotoFija ? PHYSICS_DT : Math.min(0.1, (now - last) / 1000);
     last = now;
 
     // En solitario se congela todo; online la carrera sigue (los demás no esperan) pero sin control.
@@ -1054,10 +1071,15 @@ export function createRaceSession(view: GameView, opts: SessionOptions): RaceSes
       renderResults(ranking().map((r) => ({ name: r.name, me: r === player, time: r.progress.finishTime })));
     }
 
+    if (fotoFija) {
+      // Sin calidad adaptativa ni contador de fps (cambiarían la resolución o el texto entre capturas).
+      if (++fotoFrames >= FOTO_FOTOGRAMAS) (window as unknown as { __fotoLista?: boolean }).__fotoLista = true;
+      return;
+    }
     frames++;
     if (now - fpsStart >= 500) {
       const fps = (frames * 1000) / (now - fpsStart);
-      quality.report(fps, (now - fpsStart) / 1000);
+      if (!(fotoPr > 0)) quality.report(fps, (now - fpsStart) / 1000);
       fpsLabel.textContent = `${Math.round(fps)} fps · x${quality.pixelRatio}`;
       frames = 0;
       fpsStart = now;
