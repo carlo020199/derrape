@@ -357,8 +357,11 @@ function instancedByCell(geo: THREE.BufferGeometry, mat: THREE.Material, matrice
 const CELL = 150;
 /** Las rocas son pocas y baratas (≈ 1 000 triángulos en total): una sola malla en vez de una por celda. */
 const ROCK_CELL = 300;
-/** Celdas de árboles más grandes que `CELL`: con 150 m eran 7 llamadas desde la salida; con 300 m, 3 (los tres modelos; unos +1 900 triángulos, dentro del límite). */
-const TREE_CELLS = [300, 300, 300];
+/**
+ * Celdas de árboles más grandes que `CELL`: los modelos 1 y 2 en 300 m y el 3 (el más caro) en 150 m. Con 300 m también para el 3
+ * se ahorraba una llamada pero entraban árboles de más: +4 900 triángulos en c-curva-valla (99 752, por encima de 95 000) y +5 600 en d.
+ */
+const TREE_CELLS = [300, 300, 150];
 
 type TreeSlot = { x: number; y: number; z: number; model: number; s: number; rot: number };
 
