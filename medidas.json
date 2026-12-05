@@ -2565,5 +2565,259 @@
       "suelo_de_ruido_T1_entre_dos_ejecuciones": "0,3–0,6 % (noche02_t3)",
       "cumple_0_5": "parcial: 6 de 10 tomas ≤ 0,5 % o en el ruido; c y e de Lía y a/c de Calavera 0,8–1,35 %"
     }
+  },
+  "noche04_t3": {
+    "cambio": "árboles de la Laguna: 3 modelos en una BatchedMesh (una llamada, descarte por instancia); celdas InstancedMesh si no hay WEBGL_multi_draw o con ?arboles=celdas",
+    "medir_escena_laguna": {
+      "4karts": {
+        "antes": {
+          "calls": 50,
+          "triangles": 80579
+        },
+        "despues": {
+          "calls": 46,
+          "triangles": 74967
+        }
+      },
+      "8karts": {
+        "antes": {
+          "calls": 58,
+          "triangles": 82383
+        },
+        "despues": {
+          "calls": 54,
+          "triangles": 76771
+        }
+      }
+    },
+    "peor_circuito_medir": {
+      "nota": "Viñedos, sin cambios",
+      "4karts": {
+        "calls": 54,
+        "triangles": 98492
+      },
+      "8karts": {
+        "calls": 62,
+        "triangles": 100296
+      },
+      "nota2": "las llamadas del peor circuito eran las de Ribera; con el cambio el máximo de llamadas por circuito baja a 54 (8 karts)"
+    },
+    "renderer.info_capturas_modo_fijo": {
+      "lia": {
+        "a-salida": {
+          "llamadas_antes_despues": [
+            60,
+            56
+          ],
+          "triangulos_antes_despues": [
+            91028,
+            86432
+          ],
+          "pct_pixeles_distintos": 0.0002,
+          "pct_mayor8_256": 0.0
+        },
+        "b-recta-campanario": {
+          "llamadas_antes_despues": [
+            53,
+            49
+          ],
+          "triangulos_antes_despues": [
+            80292,
+            68160
+          ],
+          "pct_pixeles_distintos": 0.0,
+          "pct_mayor8_256": 0.0
+        },
+        "c-curva-valla": {
+          "llamadas_antes_despues": [
+            57,
+            52
+          ],
+          "triangulos_antes_despues": [
+            93036,
+            79132
+          ],
+          "pct_pixeles_distintos": 0.0,
+          "pct_mayor8_256": 0.0
+        },
+        "d-laguna": {
+          "llamadas_antes_despues": [
+            49,
+            46
+          ],
+          "triangulos_antes_despues": [
+            68004,
+            59632
+          ],
+          "pct_pixeles_distintos": 0.0,
+          "pct_mayor8_256": 0.0
+        },
+        "e-frontal": {
+          "llamadas_antes_despues": [
+            50,
+            48
+          ],
+          "triangulos_antes_despues": [
+            74178,
+            64566
+          ],
+          "pct_pixeles_distintos": 0.0,
+          "pct_mayor8_256": 0.0
+        },
+        "f-derrape": {
+          "llamadas_antes_despues": [
+            60,
+            56
+          ],
+          "triangulos_antes_despues": [
+            90420,
+            83112
+          ],
+          "pct_pixeles_distintos": 0.0,
+          "pct_mayor8_256": 0.0
+        },
+        "g-derrape-cerca": {
+          "llamadas_antes_despues": [
+            59,
+            55
+          ],
+          "triangulos_antes_despues": [
+            90418,
+            82846
+          ],
+          "pct_pixeles_distintos": 0.0,
+          "pct_mayor8_256": 0.0
+        }
+      },
+      "calavera-chispas": {
+        "a-salida": {
+          "llamadas_antes_despues": [
+            57,
+            53
+          ],
+          "triangulos_antes_despues": [
+            89182,
+            84586
+          ],
+          "pct_pixeles_distintos": 0.0002,
+          "pct_mayor8_256": 0.0
+        },
+        "b-recta-campanario": {
+          "llamadas_antes_despues": [
+            50,
+            46
+          ],
+          "triangulos_antes_despues": [
+            78446,
+            66314
+          ],
+          "pct_pixeles_distintos": 0.0,
+          "pct_mayor8_256": 0.0
+        },
+        "c-curva-valla": {
+          "llamadas_antes_despues": [
+            54,
+            49
+          ],
+          "triangulos_antes_despues": [
+            91190,
+            77286
+          ],
+          "pct_pixeles_distintos": 0.0,
+          "pct_mayor8_256": 0.0
+        },
+        "d-laguna": {
+          "llamadas_antes_despues": [
+            46,
+            43
+          ],
+          "triangulos_antes_despues": [
+            66158,
+            57786
+          ],
+          "pct_pixeles_distintos": 0.0,
+          "pct_mayor8_256": 0.0
+        },
+        "e-frontal": {
+          "llamadas_antes_despues": [
+            47,
+            45
+          ],
+          "triangulos_antes_despues": [
+            72320,
+            62708
+          ],
+          "pct_pixeles_distintos": 0.0,
+          "pct_mayor8_256": 0.0
+        },
+        "f-derrape": {
+          "llamadas_antes_despues": [
+            57,
+            53
+          ],
+          "triangulos_antes_despues": [
+            88574,
+            81266
+          ],
+          "pct_pixeles_distintos": 0.0,
+          "pct_mayor8_256": 0.0
+        },
+        "g-derrape-cerca": {
+          "llamadas_antes_despues": [
+            56,
+            52
+          ],
+          "triangulos_antes_despues": [
+            88572,
+            81000
+          ],
+          "pct_pixeles_distintos": 0.0,
+          "pct_mayor8_256": 0.0
+        }
+      }
+    },
+    "peor_encuadre_lia_4karts": {
+      "toma": "a-salida",
+      "antes": {
+        "calls": 60,
+        "triangles": 91028
+      },
+      "despues": {
+        "calls": 56,
+        "triangles": 86432
+      },
+      "margen_bajo_95000": 8568,
+      "nota": "antes el peor era c-curva-valla con 93 036 (margen 1 964)"
+    },
+    "objetivo": {
+      "margen_triangulos_>=5000": true,
+      "llamadas_<=60": true,
+      "pixeles_a-e_<=0,5%": true,
+      "comparacion": "par a par, mismo modo fijo, antes = ?arboles=celdas (mismo código que T2)"
+    },
+    "lod_arboles_lejanos": "no hecho: con el margen ya cumplido no hacía falta tocar el aspecto",
+    "tests": 306,
+    "medir_escena_ribera": {
+      "4karts": {
+        "antes": {
+          "calls": 54,
+          "triangles": 79437
+        },
+        "despues": {
+          "calls": 46,
+          "triangles": 74537
+        }
+      },
+      "8karts": {
+        "antes": {
+          "calls": 62,
+          "triangles": 81241
+        },
+        "despues": {
+          "calls": 54,
+          "triangles": 76341
+        }
+      }
+    }
   }
 }

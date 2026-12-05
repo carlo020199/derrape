@@ -18,7 +18,7 @@ URL (cliente en local, misma Wi-Fi que el móvil): `http://IP-DEL-PC:5173/?track
 ## Métricas proxy medidas en el box (WebGL por software, no representativas de un móvil)
 | Qué | Valor | Presupuesto |
 |---|---|---|
-| `npm run medir` · Laguna (8 karts, cámara vertical) | 55 llamadas · 92 688 triángulos | ≤ 90 y ≤ 110 000 (duro 120 / 150 000) |
+| `npm run medir` · Laguna (8 karts, cámara vertical) | 54 llamadas · 76 771 triángulos (noche04_t3; antes 58 · 82 383) | ≤ 90 y ≤ 110 000 (duro 120 / 150 000) |
 | `renderer.info` en las capturas (4 karts) | 48–64 llamadas · 99 600–106 700 triángulos (máx. en `d-laguna`) | ≤ 90 y ≤ 110 000 |
 | Piloto + coche de cerca (peor pareja, sin contorno) | 9 802 (Lía + Medianoche) | ≤ 10 000 |
 | Piloto + coche lejos (modelo barato) | 586 | ≤ 1 500 |
@@ -78,3 +78,11 @@ Medido quitando los árboles (flag temporal, ya revertido): `a` 0,91 → 2,02 %,
 - Pendiente: las capturas de `docs/release-v1/capturas/` son anteriores (94-97 % de diferencia) y las del reloj real salen a resolución adaptativa (x1-x1,25); regenerarlas con el modo fijo cuando Carlo lo decida.
 
 Con `?foto&pr=2` la resolución se fija también sin `fijo` (comparar tiempo real y modo fijo a igual resolución: 0,1–1,35 % > 8/255).
+
+## Árboles en BatchedMesh (noche04_t3)
+- Los tres modelos de árbol de la Laguna (y de la Ribera, mismo tema) van en **una `BatchedMesh`** con descarte por instancia: una llamada y solo se dibujan los árboles cuya esfera toca el frustum. Antes eran 4–5 `InstancedMesh` por celdas de 300/150 m.
+- **Riesgo en el móvil, por confirmar:** `BatchedMesh` necesita `WEBGL_multi_draw` para ser una sola llamada de GL. Sin la extensión three.js hace una llamada por árbol visible (peor que las celdas). El cliente la detecta al crear los árboles y, si falta, usa las celdas de antes; `?arboles=celdas` fuerza las celdas para comparar. Hay que mirar en Safari iOS (con `renderer.extensions.has("WEBGL_multi_draw")` en consola) qué camino toma y si los fps no empeoran.
+- `npm run medir` cuenta las instancias visibles de una `BatchedMesh` con la misma prueba que el renderer; `ARBOLES=celdas npm run medir` mide el camino anterior.
+- Resultado (Laguna): 4 karts 50 → 46 llamadas y 80 579 → 74 967 triángulos; 8 karts 58 → 54 y 82 383 → 76 771. Peor encuadre con Lía y 4 karts (`renderer.info`, `a-salida`): 91 028 → 86 432 triángulos y 60 → 56 llamadas (margen 8 568 bajo 95 000; el peor antes era `c-curva-valla`, 93 036).
+- Píxeles a-g, Lía y Calavera, modo fijo, antes (`&arboles=celdas`) frente a después: 0,000 % > 8/255 (`a-salida` tiene 2 píxeles distintos, ≤ 8/255).
+- No se ha hecho LOD de árboles lejanos: con el margen cumplido no hacía falta cambiar nada visible.
