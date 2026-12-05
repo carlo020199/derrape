@@ -105,6 +105,6 @@ Capturas oficiales a-e (y f, g, selecciones y tomas de vuelta de Lía) regenerad
 | C9 Legibilidad | 5 | — | 5 | Sin cambios |
 | C10 Técnico | n/v | — | 8 | Medido: `npm run medir` Laguna **54 llamadas / 79 761 triángulos** (8 karts; antes 54 / 76 771); peor encuadre a-e **56 / 89 422** (`a-salida`, Lía, 4 karts) frente a ≤ 60 y ≤ 95 000; peor circuito del juego, Viñedos 37 / 100 296 (≤ 120 / 150 000) |
 
-**Coste de los arreglos** (triángulos, 8 karts, `medir`): nubes +3 000 (más lados, menos nubes), árboles +0 en la parrilla (descartados fuera de cámara) y entre +1 500 y +7 000 en tomas de vuelta; llamadas +0. Límite del encargo en el peor encuadre: 89 422 de 95 000 (margen 5 578).
+**Coste de los arreglos** (triángulos en las capturas, 4 karts, Lía, antes → después): `a-salida` 86 432 → 89 422 (solo las nubes, +2 990; los árboles nuevos empiezan en el metro 180), `b` 68 160 → 71 150, `c-curva-valla` 79 132 → 86 762, `d` 59 632 → 62 622, `vuelta-25` 71 280 → 77 662, `vuelta-55` 78 868 → 87 590, `vuelta-82` 74 218 → 79 808. Llamadas +0. Límite del encargo en el peor encuadre a-e: 89 422 de 95 000 (margen 5 578).
 
 **No verificado**: fps reales en iPhone/Android (pendiente de prueba en dispositivo; los pasos de arriba siguen valiendo, atención a las zonas de la vuelta con más árboles: metros 740 y 820–1 220).
