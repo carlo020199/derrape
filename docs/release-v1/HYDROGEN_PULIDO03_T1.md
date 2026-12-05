@@ -1,7 +1,7 @@
 # Hydrogen — pulido-03 T1 (farolillos repartidos por la vuelta)
 
-**Quién responde:** `gemini-4-hydrogen` (CLI `gemini`). Una llamada con respuesta.
-**Incidencias:** el primer intento falló al instante por sintaxis (`Cannot use both a positional prompt and the --prompt (-p) flag together`: los `@archivo` fuera del `-p` se leen como prompt posicional), sin llegar a la API; el segundo, con los `@archivo` dentro del texto de `-p`, contestó a la primera (el CLI reintentó una vez por dentro tras un `fetch failed`). No hubo 429/503, así que no se usó el Plan B.
+**Quién responde:** `gemini-4-hydrogen` (CLI `gemini`). Una sola llamada a la API (con respuesta).
+**Incidencias:** hubo dos invocaciones del CLI, no dos llamadas a la API. La primera falló al instante por sintaxis (`Cannot use both a positional prompt and the --prompt (-p) flag together`: los `@archivo` fuera del `-p` se leen como prompt posicional), sin llegar a la API; el segundo, con los `@archivo` dentro del texto de `-p`, contestó a la primera (el CLI reintentó una vez por dentro tras un `fetch failed`). No hubo 429/503, así que no se usó el Plan B.
 **Qué vio:** `ejemplo1`, `a-salida`, `d-laguna`, `vuelta-25`, `vuelta-55`, `vuelta-82` (de Lía, con 150 farolillos de escala 3,6–7 m, es decir, **antes** del ajuste de tamaño de este mismo turno) y `DALI_direccion_arte.md`.
 
 > La respuesta es de Hydrogen, tal cual. Sus cifras de farolillos salen de `metricas.json`; la nota de C7 habla de lo que se ve en las tomas de vuelta, no de la medida (región plana mayor 7,2–7,5 % en esas tomas).
