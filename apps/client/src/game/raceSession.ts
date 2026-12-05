@@ -329,12 +329,10 @@ export function createRaceSession(view: GameView, opts: SessionOptions): RaceSes
   // para dibujar lo que llega por red (las cajas salen en los mismos sitios en todos los móviles).
   // ?foto=…&fijo=1 (capturas): reloj de shaders y azar fijos, paso de 1/60 s y un número fijo de fotogramas antes de quedarse quieto.
   const fotoFija = !online && new URLSearchParams(location.search).has("foto") && new URLSearchParams(location.search).has("fijo");
-  if (fotoFija) {
-    activarRelojFoto();
-    // &pr=<n>: resolución fija de la captura (sin calidad adaptativa, que por software baja a x1 y cambia los bordes).
-    const pr = Number(new URLSearchParams(location.search).get("pr"));
-    if (pr > 0) renderer.setPixelRatio(pr);
-  }
+  // &pr=<n> (con ?foto): resolución fija de la captura, también en tiempo real (sin calidad adaptativa, que por software baja a x1–x1,25).
+  const fotoPr = !online && new URLSearchParams(location.search).has("foto") ? Number(new URLSearchParams(location.search).get("pr")) : 0;
+  if (fotoPr > 0) renderer.setPixelRatio(fotoPr);
+  if (fotoFija) activarRelojFoto();
   const world: ItemWorld = {
     track,
     karts: locals.map((r) => r.race),
@@ -1081,7 +1079,7 @@ export function createRaceSession(view: GameView, opts: SessionOptions): RaceSes
     frames++;
     if (now - fpsStart >= 500) {
       const fps = (frames * 1000) / (now - fpsStart);
-      quality.report(fps, (now - fpsStart) / 1000);
+      if (!(fotoPr > 0)) quality.report(fps, (now - fpsStart) / 1000);
       fpsLabel.textContent = `${Math.round(fps)} fps · x${quality.pixelRatio}`;
       frames = 0;
       fpsStart = now;

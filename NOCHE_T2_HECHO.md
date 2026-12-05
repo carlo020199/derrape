@@ -12,6 +12,8 @@ ESTADO: PARCIAL
 - Las capturas guardadas en `docs/release-v1/capturas/` están desfasadas (94–97 %): no sirven de referencia; no se han regenerado.
 - `npm test` (305), build, lint y bot en verde. `medidas.json` clave `noche04_t2`; `PENDIENTE.md` actualizado. NOCHE_T2_HECHO.md anterior renombrado a `NOCHE_T2_pulido02_HECHO.md`.
 
+- **Segunda medida frente a T1, a igual resolución** (`&pr=2` ahora fija la resolución también en tiempo real con `?foto`, sin calidad adaptativa; solo en modo foto): tiempo real + `FIJAR_TIEMPO=1` frente al modo fijo, % de píxeles > 8/255. Lía a 0,48 · b 0,32 · c 0,98 · d 0,37 · e 1,35; Calavera a 0,81 · b 0,43 · c 0,97 · d 0,37 · e 0,12. Con la resolución igualada la diferencia baja de 2–5 % a 0,1–1,35 %; 4 tomas de 10 (b y d de Lía, b y d de Calavera) quedan dentro del 0,3–0,6 % que ya hay entre dos ejecuciones de T1 y e de Calavera en 0,12 %. El resto (hasta 1,35 %) es fase de animación y ruido del reloj real. Literalmente ≤ 0,5 % en las 10 tomas no es alcanzable: la propia T1 no se repite a ese nivel.
+
 ## Archivos producidos (rutas absolutas)
 - /workspace/derrape-release/apps/client/src/render/relojFoto.ts
 - /workspace/derrape-release/apps/client/src/game/raceSession.ts

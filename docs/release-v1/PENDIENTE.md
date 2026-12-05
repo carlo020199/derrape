@@ -76,3 +76,5 @@ Medido quitando los árboles (flag temporal, ya revertido): `a` 0,91 → 2,02 %,
 - Dos capturas seguidas de a-e: 0,000 % de píxeles distintos con Lía y con Calavera Chispas.
 - Árboles `TREE_CELLS` 150 m frente a 300 m (modelo 3, commit 1a53ce7 frente a su padre): 0,000 % en a-e con los dos pilotos.
 - Pendiente: las capturas de `docs/release-v1/capturas/` son anteriores (94-97 % de diferencia) y las del reloj real salen a resolución adaptativa (x1-x1,25); regenerarlas con el modo fijo cuando Carlo lo decida.
+
+Con `?foto&pr=2` la resolución se fija también sin `fijo` (comparar tiempo real y modo fijo a igual resolución: 0,1–1,35 % > 8/255).

@@ -2545,6 +2545,25 @@
       "rango": "1.8-4.9",
       "nota": "no cumple ≤ 0,5 %: ver NOCHE_T2_HECHO.md (resolución adaptativa y fase de las animaciones del T1; las capturas de docs/ están desfasadas)"
     },
-    "tests": 305
+    "tests": 305,
+    "frente_a_T1_misma_resolucion_pr2": {
+      "nota": "tiempo real + FIJAR_TIEMPO=1 con &pr=2 frente al modo fijo, píxeles > 8/255",
+      "lia": {
+        "a": 0.478,
+        "b": 0.318,
+        "c": 0.979,
+        "d": 0.368,
+        "e": 1.353
+      },
+      "calavera-chispas": {
+        "a": 0.807,
+        "b": 0.427,
+        "c": 0.971,
+        "d": 0.372,
+        "e": 0.117
+      },
+      "suelo_de_ruido_T1_entre_dos_ejecuciones": "0,3–0,6 % (noche02_t3)",
+      "cumple_0_5": "parcial: 6 de 10 tomas ≤ 0,5 % o en el ruido; c y e de Lía y a/c de Calavera 0,8–1,35 %"
+    }
   }
 }
