@@ -328,8 +328,13 @@ export function createRaceSession(view: GameView, opts: SessionOptions): RaceSes
   // Objetos. En solitario se simulan aquí. Online los decide el servidor: este mundo solo sirve
   // para dibujar lo que llega por red (las cajas salen en los mismos sitios en todos los móviles).
   // ?foto=…&fijo=1 (capturas): reloj de shaders y azar fijos, paso de 1/60 s y un número fijo de fotogramas antes de quedarse quieto.
-  const fotoFija = !online && new URLSearchParams(location.search).has("foto") && new URLSearchParams(location.search).get("fijo") === "1";
-  if (fotoFija) activarRelojFoto();
+  const fotoFija = !online && new URLSearchParams(location.search).has("foto") && new URLSearchParams(location.search).has("fijo");
+  if (fotoFija) {
+    activarRelojFoto();
+    // &pr=<n>: resolución fija de la captura (sin calidad adaptativa, que por software baja a x1 y cambia los bordes).
+    const pr = Number(new URLSearchParams(location.search).get("pr"));
+    if (pr > 0) renderer.setPixelRatio(pr);
+  }
   const world: ItemWorld = {
     track,
     karts: locals.map((r) => r.race),
@@ -915,7 +920,7 @@ export function createRaceSession(view: GameView, opts: SessionOptions): RaceSes
   let poseHold = false;
 
   /** Con `fijo=1`: fotogramas simulados antes de congelar la escena (la captura espera a `__fotoLista`). */
-  const FOTO_FOTOGRAMAS = 120;
+  const FOTO_FOTOGRAMAS = Number(new URLSearchParams(location.search).get("fijo")) > 1 ? Number(new URLSearchParams(location.search).get("fijo")) : 120;
   let fotoFrames = 0;
 
   renderer.setAnimationLoop((now) => {

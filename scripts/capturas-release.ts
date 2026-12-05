@@ -248,7 +248,7 @@ page.on("console", (m) => m.type() === "error" && errores.push(m.text()));
 const todas = [...SHOTS.map((s) => ({ ...s, dir: out })), ...(conVuelta && !process.env.FOTOS ? SHOTS_VUELTA.map((s) => ({ ...s, vista: undefined as string | undefined, extra: undefined as string | undefined, dir: `${out}/vuelta` })) : [])];
 if (conVuelta) mkdirSync(`${out}/vuelta`, { recursive: true });
 for (const s of todas) {
-  await page.goto(`${base}/?track=${TRACK}&foto=${s.foto}${s.vista ? `&vista=${s.vista}` : ""}${process.env.SIN_FIJO ? "" : "&fijo=1"}${s.extra ?? ""}${process.env.EXTRA ?? ""}`, { timeout: 120000 });
+  await page.goto(`${base}/?track=${TRACK}&foto=${s.foto}${s.vista ? `&vista=${s.vista}` : ""}${process.env.SIN_FIJO || process.env.EXTRA?.includes("fijo=") ? "" : "&fijo=1"}${s.extra ?? ""}${process.env.EXTRA ?? ""}`, { timeout: 120000 });
   await page.waitForFunction(() => (window as unknown as { __escena?: unknown }).__escena, null, { timeout: 60000 });
   // Modo determinista (&fijo=1): el cliente simula 120 fotogramas a 1/60 s y congela la escena. SIN_FIJO=1 vuelve al reloj real.
   if (process.env.SIN_FIJO) await page.waitForTimeout(Number(process.env.ASENTAR ?? 6000)); // cámara asentada (por software va a ~20 fps)
