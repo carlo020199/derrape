@@ -86,3 +86,25 @@ Con `?foto&pr=2` la resolución se fija también sin `fijo` (comparar tiempo rea
 - Resultado (Laguna): 4 karts 50 → 46 llamadas y 80 579 → 74 967 triángulos; 8 karts 58 → 54 y 82 383 → 76 771. Peor encuadre con Lía y 4 karts (`renderer.info`, `a-salida`): 91 028 → 86 432 triángulos y 60 → 56 llamadas (margen 8 568 bajo 95 000; el peor antes era `c-curva-valla`, 93 036).
 - Píxeles a-g, Lía y Calavera, modo fijo, antes (`&arboles=celdas`) frente a después: 0,000 % > 8/255 (`a-salida` tiene 2 píxeles distintos, ≤ 8/255).
 - No se ha hecho LOD de árboles lejanos: con el margen cumplido no hacía falta cambiar nada visible.
+
+## Pulido-04 · nota C1–C10 antes/después (rama `release1/pulido-04`, desde `main` 8419c99)
+Capturas oficiales a-e (y f, g, selecciones y tomas de vuelta de Lía) regeneradas en modo fijo desde `main` y guardadas en `docs/screenshots/release1/` (Lía en la raíz, Calavera Chispas en `calavera-chispas/` y copias `calavera-chispas-*`). Las de partida, de `main`, están en `docs/screenshots/release1/antes-04/` (a-e de los dos pilotos y las tres de vuelta de Lía).
+
+**Notas «antes»: Hydrogen** (`HYDROGEN_PULIDO04_T1.md`, sobre las capturas de `main`). **Notas «después»: mías (Plan B), NO de Hydrogen**: su cuota diaria estaba agotada (429) en la segunda llamada. Para que la comparación sea justa pongo también mi nota «antes» en los tres criterios que se tocan; los demás no se han tocado y conservan la de Hydrogen.
+
+| Criterio | Hydrogen antes | Mi antes | Mi después | Qué cambia / evidencia |
+|---|---:|---:|---:|---|
+| C1 Encuadre | 7 | — | 7 | Sin cambios (cámara no tocada) |
+| C2 Color | 6,5 | — | 6,5 | Morado 82,2–94,6 % y casi negro 0,7–4,6 % (antes ≤ 4,3 %); `c-curva-valla` casi negro 0,76 → 1,89 % por las copas oscuras de los árboles nuevos |
+| **C3 Laguna** | **3** | 4 | **5** | Río lejano más ancho: `b` 5,95 → 6,43 % y `d` 6,49 → 7,56 % (Lía), Calavera 6,09 / 7,23 %. En `a-salida` (0,55 %) sigue casi oculta tras la cresta: no se pudo sin tocar terreno/calzada. Un resplandor más fuerte (probado) la *empeoraba* (b 4,99 %, d 5,41 %: el aditivo saca los píxeles de ΔE 15) y se descartó |
+| **C4 Cielo** | **3,5** | 4 | **6** | Las nubes eran hexágonos (`CircleGeometry` de 6 lados); ahora 12 lados, lóbulos redondos con borde claro en `vuelta-25/55/82` y `c`. Sigue sin degradado vertical suave dentro de cada nube |
+| C5 Cálidos | 6 | — | 6 | Sin cambios |
+| C6 Bordes | 5,5 | — | 5,5 | Sin cambios |
+| **C7 Relleno lateral** | **2,5** | 3 | **5** | Árboles de relleno de toda la vuelta (un par cada 21 m desde el metro 180), con la escala ajustada a la caída entre el asfalto y el suelo (copa a nivel de la calzada): ahora hay masas de copas en los laterales de `vuelta-25`, `vuelta-82` y `c-curva-valla`. En `vuelta-55` (horquilla peraltada, la calzada ocupa casi todo el lateral) la mejora es pequeña; probado más denso (cada 14 m): no se ve más y cuesta +4 000 triángulos, descartado. Región plana mayor sin cambios (6,8–9,3 %) |
+| C8 Pilotos | 4 | — | 4 | Sin cambios (fuera de los tres peores) |
+| C9 Legibilidad | 5 | — | 5 | Sin cambios |
+| C10 Técnico | n/v | — | 8 | Medido: `npm run medir` Laguna **54 llamadas / 79 761 triángulos** (8 karts; antes 54 / 76 771); peor encuadre a-e **56 / 89 422** (`a-salida`, Lía, 4 karts) frente a ≤ 60 y ≤ 95 000; peor circuito del juego, Viñedos 37 / 100 296 (≤ 120 / 150 000) |
+
+**Coste de los arreglos** (triángulos, 8 karts, `medir`): nubes +3 000 (más lados, menos nubes), árboles +0 en la parrilla (descartados fuera de cámara) y entre +1 500 y +7 000 en tomas de vuelta; llamadas +0. Límite del encargo en el peor encuadre: 89 422 de 95 000 (margen 5 578).
+
+**No verificado**: fps reales en iPhone/Android (pendiente de prueba en dispositivo; los pasos de arriba siguen valiendo, atención a las zonas de la vuelta con más árboles: metros 740 y 820–1 220).

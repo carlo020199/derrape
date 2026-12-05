@@ -2847,5 +2847,258 @@
     },
     "dentroDePresupuesto": true,
     "nota": "Charco de luna extra delante de las eses (d=720) y radio 40 m; 26 farolillos instanciados con halo aditivo (3 llamadas); calzada de tablones sin gravilla (sin coste). fps en iPhone: pendiente de prueba en dispositivo."
+  },
+  "pulido04_t1": {
+    "cambio": "nubes de 12 lados (antes hexágonos, 36→30 nubes); árboles de relleno de vuelta cada 21 m con escala según la caída del terreno; río lejano de la Laguna más ancho (halfs 60,68,76,70,44,26,14 → 60,76,92,88,56,30,14)",
+    "base": "main 8419c99 (PR #36)",
+    "medir_escena_laguna_8karts": {
+      "antes": {
+        "calls": 54,
+        "triangles": 76771
+      },
+      "despues": {
+        "calls": 54,
+        "triangles": 79761
+      }
+    },
+    "peor_circuito_medir_8karts": {
+      "circuito": "viñedos",
+      "calls": 37,
+      "triangles": 100296,
+      "nota": "sin cambios; máximo de llamadas por circuito: 54 (Ribera y Laguna)"
+    },
+    "renderer.info_capturas_modo_fijo_4karts": {
+      "antes_lia": {
+        "a-salida": {
+          "llamadas": 56,
+          "triangulos": 86432,
+          "c3_laguna_pct": 0.54,
+          "c7_region_plana_pct": 6.84
+        },
+        "b-recta-campanario": {
+          "llamadas": 49,
+          "triangulos": 68160,
+          "c3_laguna_pct": 5.95,
+          "c7_region_plana_pct": 8.09
+        },
+        "c-curva-valla": {
+          "llamadas": 52,
+          "triangulos": 79132,
+          "c3_laguna_pct": 0.86,
+          "c7_region_plana_pct": 6.84
+        },
+        "d-laguna": {
+          "llamadas": 46,
+          "triangulos": 59632,
+          "c3_laguna_pct": 6.49,
+          "c7_region_plana_pct": 9.33
+        },
+        "e-frontal": {
+          "llamadas": 48,
+          "triangulos": 64566,
+          "c3_laguna_pct": 1.41,
+          "c7_region_plana_pct": 8.4
+        },
+        "f-derrape": {
+          "llamadas": 56,
+          "triangulos": 83112,
+          "c3_laguna_pct": 0.58,
+          "c7_region_plana_pct": 9.02
+        },
+        "g-derrape-cerca": {
+          "llamadas": 55,
+          "triangulos": 82846,
+          "c3_laguna_pct": 0.98,
+          "c7_region_plana_pct": 19.29
+        },
+        "vuelta-25": {
+          "llamadas": 49,
+          "triangulos": 71280,
+          "c3_laguna_pct": 0.51,
+          "c7_region_plana_pct": 7.16
+        },
+        "vuelta-55": {
+          "llamadas": 51,
+          "triangulos": 78868,
+          "c3_laguna_pct": 0.51,
+          "c7_region_plana_pct": 7.16
+        },
+        "vuelta-82": {
+          "llamadas": 51,
+          "triangulos": 74218,
+          "c3_laguna_pct": 0.54,
+          "c7_region_plana_pct": 7.16
+        }
+      },
+      "despues_lia": {
+        "a-salida": {
+          "llamadas": 56,
+          "triangulos": 89422,
+          "c3_laguna_pct": 0.55,
+          "c7_region_plana_pct": 6.84
+        },
+        "b-recta-campanario": {
+          "llamadas": 49,
+          "triangulos": 71150,
+          "c3_laguna_pct": 6.43,
+          "c7_region_plana_pct": 8.09
+        },
+        "c-curva-valla": {
+          "llamadas": 52,
+          "triangulos": 86762,
+          "c3_laguna_pct": 0.64,
+          "c7_region_plana_pct": 6.84
+        },
+        "d-laguna": {
+          "llamadas": 46,
+          "triangulos": 62622,
+          "c3_laguna_pct": 7.56,
+          "c7_region_plana_pct": 9.33
+        },
+        "e-frontal": {
+          "llamadas": 48,
+          "triangulos": 68084,
+          "c3_laguna_pct": 1.41,
+          "c7_region_plana_pct": 8.4
+        },
+        "f-derrape": {
+          "llamadas": 56,
+          "triangulos": 86290,
+          "c3_laguna_pct": 0.58,
+          "c7_region_plana_pct": 9.02
+        },
+        "g-derrape-cerca": {
+          "llamadas": 55,
+          "triangulos": 86024,
+          "c3_laguna_pct": 0.97,
+          "c7_region_plana_pct": 19.29
+        },
+        "vuelta-25": {
+          "llamadas": 49,
+          "triangulos": 77662,
+          "c3_laguna_pct": 0.51,
+          "c7_region_plana_pct": 7.16
+        },
+        "vuelta-55": {
+          "llamadas": 51,
+          "triangulos": 87590,
+          "c3_laguna_pct": 0.51,
+          "c7_region_plana_pct": 7.16
+        },
+        "vuelta-82": {
+          "llamadas": 51,
+          "triangulos": 79808,
+          "c3_laguna_pct": 0.54,
+          "c7_region_plana_pct": 7.16
+        }
+      },
+      "antes_calavera_chispas": {
+        "a-salida": {
+          "llamadas": 53,
+          "triangulos": 84586,
+          "c3_laguna_pct": 0.19,
+          "c7_region_plana_pct": 6.84
+        },
+        "b-recta-campanario": {
+          "llamadas": 46,
+          "triangulos": 66314,
+          "c3_laguna_pct": 5.6,
+          "c7_region_plana_pct": 8.09
+        },
+        "c-curva-valla": {
+          "llamadas": 49,
+          "triangulos": 77286,
+          "c3_laguna_pct": 0.52,
+          "c7_region_plana_pct": 6.84
+        },
+        "d-laguna": {
+          "llamadas": 43,
+          "triangulos": 57786,
+          "c3_laguna_pct": 6.16,
+          "c7_region_plana_pct": 9.33
+        },
+        "e-frontal": {
+          "llamadas": 45,
+          "triangulos": 62708,
+          "c3_laguna_pct": 0.11,
+          "c7_region_plana_pct": 8.4
+        },
+        "f-derrape": {
+          "llamadas": 53,
+          "triangulos": 81266,
+          "c3_laguna_pct": 0.29,
+          "c7_region_plana_pct": 8.4
+        },
+        "g-derrape-cerca": {
+          "llamadas": 52,
+          "triangulos": 81000,
+          "c3_laguna_pct": 0.17,
+          "c7_region_plana_pct": 16.49
+        }
+      },
+      "despues_calavera_chispas": {
+        "a-salida": {
+          "llamadas": 53,
+          "triangulos": 87576,
+          "c3_laguna_pct": 0.21,
+          "c7_region_plana_pct": 6.84
+        },
+        "b-recta-campanario": {
+          "llamadas": 46,
+          "triangulos": 69304,
+          "c3_laguna_pct": 6.09,
+          "c7_region_plana_pct": 8.09
+        },
+        "c-curva-valla": {
+          "llamadas": 49,
+          "triangulos": 84916,
+          "c3_laguna_pct": 0.3,
+          "c7_region_plana_pct": 6.84
+        },
+        "d-laguna": {
+          "llamadas": 43,
+          "triangulos": 60776,
+          "c3_laguna_pct": 7.23,
+          "c7_region_plana_pct": 9.33
+        },
+        "e-frontal": {
+          "llamadas": 45,
+          "triangulos": 66226,
+          "c3_laguna_pct": 0.11,
+          "c7_region_plana_pct": 8.4
+        },
+        "f-derrape": {
+          "llamadas": 53,
+          "triangulos": 84444,
+          "c3_laguna_pct": 0.29,
+          "c7_region_plana_pct": 8.4
+        },
+        "g-derrape-cerca": {
+          "llamadas": 52,
+          "triangulos": 84178,
+          "c3_laguna_pct": 0.16,
+          "c7_region_plana_pct": 16.49
+        }
+      }
+    },
+    "peor_encuadre_a_e": {
+      "calls": 56,
+      "triangles": 89422,
+      "captura": "a-salida (Lía, 4 karts)",
+      "limites": "≤ 60 llamadas y ≤ 95 000 triángulos"
+    },
+    "piloto_y_coche_cerca_lejos": {
+      "lia+hueso": {
+        "cerca": 9516,
+        "lejos": 478
+      },
+      "calavera-chispas+medianoche": {
+        "cerca": 8452,
+        "lejos": 550
+      },
+      "nota": "sin cambios (salida de npm run medir)"
+    },
+    "dentroDePresupuesto": true,
+    "nota": "fps en iPhone: pendiente de prueba en dispositivo."
   }
 }
