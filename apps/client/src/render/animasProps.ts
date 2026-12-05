@@ -1,3 +1,4 @@
+import { segundosEscena } from "./relojFoto";
 import * as THREE from "three";
 import { closestPoint, pointAt, surfaceY, type Track } from "@derrape/shared";
 import { PALETTE, sharedBoneToon, toonMaterial } from "./materials";
@@ -604,7 +605,7 @@ export function createFireflies(over: { x: number; z: number; y: number; rx: num
   pts.renderOrder = 4;
   pts.name = "luciernagas";
   pts.onBeforeRender = () => {
-    mat.uniforms.uTime!.value = performance.now() / 1000;
+    mat.uniforms.uTime!.value = segundosEscena();
   };
   return pts;
 }
@@ -838,7 +839,7 @@ export function createLanterns(track: Track, height: (x: number, z: number) => n
   };
   bodies.onBeforeRender = (_r, _s, camera) => {
     const shader = bodies.material.userData.shader as { uniforms: { uTime: { value: number } } } | undefined;
-    if (shader) shader.uniforms.uTime.value = performance.now() / 1000;
+    if (shader) shader.uniforms.uTime.value = segundosEscena();
     selectNearest(camera);
   };
 
@@ -866,7 +867,7 @@ export function createLanterns(track: Track, height: (x: number, z: number) => n
   halos.renderOrder = 3;
   halos.name = "halos-farolillos";
   halos.onBeforeRender = () => {
-    haloMat.uniforms.uTime!.value = performance.now() / 1000;
+    haloMat.uniforms.uTime!.value = segundosEscena();
   };
 
   // Postes de Sombra con brazo para los que cuelgan en las curvas.

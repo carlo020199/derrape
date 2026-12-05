@@ -1,3 +1,4 @@
+import { segundosEscena } from "./relojFoto";
 import * as THREE from "three";
 import { closestPoint, pointAt, RAMP, surfaceNormal, surfaceY, type Track, type TrackDef } from "@derrape/shared";
 import { createAnimasMoon, createClouds, createHaze, createHills } from "./sky";
@@ -852,7 +853,7 @@ export function decorateAnimas(scene: THREE.Object3D, track: Track, def: TrackDe
     lagoon.name = "laguna";
     const waterMat = lagoon.material as THREE.ShaderMaterial;
     lagoon.onBeforeRender = () => {
-      waterMat.uniforms.uTime!.value = performance.now() / 1000;
+      waterMat.uniforms.uTime!.value = segundosEscena();
     };
     scene.add(lagoon);
     scene.add(riverGlow(shape, waterY));

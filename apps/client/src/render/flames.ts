@@ -1,3 +1,4 @@
+import { azarEscena } from "./relojFoto";
 import * as THREE from "three";
 import { PALETTE } from "./materials";
 
@@ -123,13 +124,13 @@ export class Fire {
         y: at.y,
         z: at.z,
         hex,
-        size: 0.08 + Math.random() * 0.05,
+        size: 0.08 + azarEscena() * 0.05,
         life: 0.22,
         maxLife: 0.22,
         spark: true,
-        vx: (Math.random() - 0.5) * speed,
-        vy: speed * 0.35 + Math.random() * speed * 0.4,
-        vz: (Math.random() - 0.5) * speed,
+        vx: (azarEscena() - 0.5) * speed,
+        vy: speed * 0.35 + azarEscena() * speed * 0.4,
+        vz: (azarEscena() - 0.5) * speed,
       });
     }
   }
