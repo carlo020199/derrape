@@ -2819,5 +2819,33 @@
         }
       }
     }
+  },
+  "desvan_pulido29": {
+    "antes": {
+      "llamadas": 43,
+      "triangulos": 53710
+    },
+    "despues": {
+      "llamadas": 46,
+      "triangulos": 54412
+    },
+    "nota": "Suelo de tablones/alfombras (1 llamada, shader), 2 mallas de charcos y haces de luna turquesa, calzada con tablones (mismo material, sin llamadas extra). Presupuesto Desván ≤90 / ≤110 000. fps en iPhone: pendiente de prueba en dispositivo."
+  },
+  "desvan_pulido30": {
+    "antes": {
+      "llamadas": 46,
+      "triangulos": 54412
+    },
+    "despues": {
+      "llamadas": 49,
+      "triangulos": 58462
+    },
+    "rendererInfoCapturas": "47-54 llamadas · 63 625-72 153 triángulos (390×844, Lía+Hueso)",
+    "limites": {
+      "llamadas": 90,
+      "triangulos": 110000
+    },
+    "dentroDePresupuesto": true,
+    "nota": "Charco de luna extra delante de las eses (d=720) y radio 40 m; 26 farolillos instanciados con halo aditivo (3 llamadas); calzada de tablones sin gravilla (sin coste). fps en iPhone: pendiente de prueba en dispositivo."
   }
 }

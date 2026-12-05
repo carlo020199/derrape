@@ -1078,7 +1078,7 @@ const desvan: ThemeKit = {
   ground: 0x201838,
   light: { hemiSky: 0xfff0e0, hemiGround: 0x6a4a78, hemi: 0.85, key: 0xffe2b8, keyIntensity: 1.4 },
   // El Desván se queda con el asfalto de antes (emisivo 0,2): el oscurecido de T4 es solo para Ánimas.
-  track: { ...animas.track, asphaltGlow: 0.2 },
+  track: { ...animas.track, asphaltGlow: 0.2, planks: true },
   decorate(scene, track, def) {
     decorateAnimas(scene, track, def);
   },

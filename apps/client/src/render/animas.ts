@@ -2,9 +2,10 @@ import { segundosEscena } from "./relojFoto";
 import * as THREE from "three";
 import { closestPoint, pointAt, RAMP, surfaceNormal, surfaceY, type Track, type TrackDef } from "@derrape/shared";
 import { createAnimasMoon, createClouds, createHaze, createHills } from "./sky";
-import { PALETTE, animasTerrainMaterial, sharedBoneToon, toonMaterial } from "./materials";
-import { createFences, createFireflies, createLanterns, createRocks, createTrees } from "./animasProps";
-import { desvanScenery } from "./desvanProps";
+import { PALETTE, animasTerrainMaterial, boneToonMaterial, sharedBoneToon, toonMaterial } from "./materials";
+import { createFences, createFillTrees, createFireflies, createLanterns, createRocks, createTrees } from "./animasProps";
+import { DESVAN_GROUND_Y, desvanScenery } from "./desvanProps";
+import { desvanLuz } from "./desvanLuz";
 import { groundBoostMesh } from "./groundBoost";
 import { furnitureMesh } from "./furniture";
 import { paintedAsphaltMesh } from "./paintedAsphalt";
@@ -878,6 +879,11 @@ export function decorateAnimas(scene: THREE.Object3D, track: Track, def: TrackDe
   if (def.theme === "desvan") {
     // Sin campanario ni laguna: muebles gigantes de juguete a los lados (una malla por celda de 170 m).
     for (const mesh of desvanScenery(track, def)) scene.add(mesh);
+    for (const mesh of desvanLuz(track, def)) scene.add(mesh);
+    // Farolillos de papel con halo aditivo (los mismos de la Laguna, instanciados y sin luces): puntos cálidos Brasa/Llama junto a la pista.
+    const lanterns = createLanterns(track, () => DESVAN_GROUND_Y, null, 26);
+    scene.add(lanterns.bodies, lanterns.halos);
+    if (lanterns.poles) scene.add(lanterns.poles);
   } else if (!towerPlaced) placeTower(spot.y);
 
   const pumpkinMark = def.landmarks?.find((m) => m.kind === "calabaza");

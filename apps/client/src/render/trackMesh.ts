@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { roadFrameAt, roadNormal, type RoadFrame, type Track } from "@derrape/shared";
-import { PALETTE, animasAsphaltLineMaterial, animasAsphaltMaterial, markShared, sharedVertexToonDouble } from "./materials";
+import { PALETTE, animasAsphaltLineMaterial, animasAsphaltMaterial, desvanAsphaltMaterial, markShared, sharedVertexToonDouble } from "./materials";
 
 // Malla de la pista generada a partir de la línea central: asfalto, bordillos, arcén,
 // muros y talud hasta el suelo (para los tramos elevados).
@@ -26,6 +26,8 @@ export interface TrackColors {
   animasAsphalt?: boolean;
   /** Intensidad del emisivo Ánima prof. de ese asfalto (por defecto 0,2). */
   asphaltGlow?: number;
+  /** Con `animasAsphalt`: tablones de madera en la calzada (Desván) en vez de gravilla. */
+  planks?: boolean;
   /** Línea Espectro (0,15 m) en los dos bordes de la calzada, antes del bordillo. */
   bankEdge?: boolean;
 }
@@ -328,7 +330,7 @@ export function createTrackMesh(track: Track, colors: TrackColors): THREE.Group 
   const v = track.verge;
 
   // Asfalto y bordillos. En llano el realce es el de siempre (0,02 / 0,04).
-  const roadMat = colors.animasAsphalt ? animasAsphaltMaterial(colors.asphaltGlow) : sharedVertexToonDouble();
+  const roadMat = colors.animasAsphalt ? (colors.planks ? desvanAsphaltMaterial() : animasAsphaltMaterial(colors.asphaltGlow)) : sharedVertexToonDouble();
   roadStrip((w) => -w / 2, (w) => w / 2, 0.02, 0.02, flat(new THREE.Color(colors.road)), roadMat, [], !!colors.animasAsphalt);
   const innerA = colors.innerCurbA != null ? new THREE.Color(colors.innerCurbA) : null;
   const innerB = colors.innerCurbB != null ? new THREE.Color(colors.innerCurbB) : null;
