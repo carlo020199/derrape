@@ -2517,5 +2517,34 @@
         "farolillosDibujados": 21
       }
     }
+  },
+  "noche04_t2": {
+    "modo": "?foto=…&fijo=1 (&fijo=N fotogramas, &pr=N resolución); scripts/capturas-release.ts lo añade por defecto (SIN_FIJO=1 lo quita)",
+    "dosCapturasSeguidas_pctPixelesDistintos": {
+      "lia": {
+        "a": 0.0,
+        "b": 0.0,
+        "c": 0.0,
+        "d": 0.0,
+        "e": 0.0
+      },
+      "calavera-chispas": {
+        "a": 0.0,
+        "b": 0.0,
+        "c": 0.0,
+        "d": 0.0,
+        "e": 0.0
+      }
+    },
+    "arboles_celda150_vs_300_pctPixelesDistintos": {
+      "lia": 0.0,
+      "calavera-chispas": 0.0,
+      "tomas": "a-e"
+    },
+    "diferenciaFrenteAT1_pctMayor8_256": {
+      "rango": "1.8-4.9",
+      "nota": "no cumple ≤ 0,5 %: ver NOCHE_T2_HECHO.md (resolución adaptativa y fase de las animaciones del T1; las capturas de docs/ están desfasadas)"
+    },
+    "tests": 305
   }
 }

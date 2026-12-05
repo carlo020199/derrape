@@ -70,3 +70,9 @@ Medido quitando los árboles (flag temporal, ya revertido): `a` 0,91 → 2,02 %,
 ## Fps: proxy y lo que solo se confirma en el móvil (noche02_t3)
 **Proxy en el repo:** `npx tsx scripts/medir-fps.ts http://localhost:5173 laguna-de-las-animas 4` (con `npm run dev -w @derrape/client` en marcha) da ms/fotograma (SwiftShader, no es una GPU móvil) y ms de CPU en JS con y sin throttling ×4; `KARTS=4 npm run medir` da llamadas y triángulos sin WebGL. Laguna, 4 karts: 50 → 49 llamadas (`medir`), 60 → 59 (`renderer.info` en juego); ms JS ×4 ≈ 3,0–3,6 (ruido). Con SwiftShader el ms/fotograma (58–77) no distingue una llamada de diferencia.
 **Solo en el móvil:** que los 60 fps se sostienen en un iPhone de hace 3–4 años y un Android de gama media (salida, vallas, laguna); si el cuello es de relleno (píxeles) y no de llamadas, bajar `pixelRatio` rendirá más que agrupar más.
+
+## Capturas deterministas (noche04_t2)
+- `?foto=…&fijo=1` (solo con `?foto`, nunca en partida): reloj de shaders fijo, azar con semilla (fuego, chispas, objetos), paso de 1/60 s, 120 fotogramas y escena congelada; sin calidad adaptativa. `&fijo=N` cambia los fotogramas y `&pr=N` fija la resolución. `capturas-release.ts` lo usa por defecto y espera a `__fotoLista` (`SIN_FIJO=1` vuelve al reloj real).
+- Dos capturas seguidas de a-e: 0,000 % de píxeles distintos con Lía y con Calavera Chispas.
+- Árboles `TREE_CELLS` 150 m frente a 300 m (modelo 3, commit 1a53ce7 frente a su padre): 0,000 % en a-e con los dos pilotos.
+- Pendiente: las capturas de `docs/release-v1/capturas/` son anteriores (94-97 % de diferencia) y las del reloj real salen a resolución adaptativa (x1-x1,25); regenerarlas con el modo fijo cuando Carlo lo decida.
