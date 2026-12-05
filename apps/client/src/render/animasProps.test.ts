@@ -38,7 +38,7 @@ describe("farolillos grandes de la vuelta", () => {
     expect(min).toBeGreaterThanOrEqual(1);
   });
 
-  it("son entre 80 y 160 y miden entre 3,6 y 7 m", async () => {
+  it("son entre 80 y 160 y miden entre 3 y 6,5 m", async () => {
     const track = buildTrackFromDef(await TRACKS.find((t) => t.id === "laguna-de-las-animas")!.load());
     const spots = lapLanterns(track, () => -999);
     expect(spots.length).toBeGreaterThan(80);

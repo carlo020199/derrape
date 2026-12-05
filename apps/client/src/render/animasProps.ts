@@ -706,8 +706,8 @@ export const LAP = {
   tanMax: 230,
   tanAcross: 25,
   /** Escala (m) de los de la línea central y de los de la tangente (crece con la distancia para que se lean). */
-  nearScale: [4, 6.5] as [number, number],
-  farScale: [3.6, 7] as [number, number],
+  nearScale: [3, 5] as [number, number],
+  farScale: [3.6, 6.5] as [number, number],
   /** Tramos [desde, hasta) en metros donde no se ponen (ya los cubre SKY_START). */
   skip: [[1390, 1492], [0, 60]] as [number, number][],
 };
