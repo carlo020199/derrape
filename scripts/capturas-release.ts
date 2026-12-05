@@ -32,7 +32,10 @@ const SHOTS_BASE = [
   // (104–112 m, −2 a −6 m), −3 m es el único punto con C7 ≤ 10 %: las rodadas caen a los dos lados del kart.
   { name: "d-laguna", foto: "108,-3,0" },
   // Extra para C9: cámara delante del kart (?vista=k,distancia,altura,giro°) para ver la cara del piloto y el morro del coche.
-  { name: "e-frontal", foto: "14,0,0", vista: "k,6.2,2.3,28" },
+  // Antes k,6.2,2.3,28: la calzada en primer plano daba una región plana del 18,35 % (C7 pide ≤ 10 %). Barrido de distancia (3,2–8 m),
+  // altura (1,2–2,6 m) y giro (10–60°): lo único que lo baja es acercar la cámara; k,3.9,1.8,35 da 8,4 % y deja ver la cara de Lía, las
+  // cuencas y los dientes del morro (algo recortado a la izquierda). 50 llamadas y 74 178 triángulos.
+  { name: "e-frontal", foto: "14,0,0", vista: "k,3.9,1.8,35" },
   // Derrape (&derrape=1: chasis girado y llama de derrape; la física sigue quieta): con la cámara de carrera y de cerca,
   // de cerca por detrás (5,2 m), para ver que las llamas salen de la boca de cada escape.
   { name: "f-derrape", foto: "14,0,0", extra: "&derrape=1" },
