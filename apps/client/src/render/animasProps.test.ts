@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import * as THREE from "three";
 import { TRACKS, buildTrackFromDef, pointAt } from "@derrape/shared";
 import { CAMERA, placeChase } from "./chaseCamera";
-import { LAP, lapLanterns } from "./animasProps";
+import { LAP, createTrees, lapLanterns, setTreeBatching } from "./animasProps";
 
 /** Cuántos farolillos grandes caen en la banda 20–67 % de la altura (tercio medio-superior) con la cámara de carrera vertical en `d` m. */
 function enBanda(spots: { x: number; y: number; z: number }[], track: ReturnType<typeof buildTrackFromDef>, d: number, cam: THREE.PerspectiveCamera) {
@@ -47,5 +47,38 @@ describe("farolillos grandes de la vuelta", () => {
       expect(s.scale).toBeGreaterThanOrEqual(Math.min(LAP.nearScale[0], LAP.farScale[0]) - 1e-9);
       expect(s.scale).toBeLessThanOrEqual(Math.max(LAP.nearScale[1], LAP.farScale[1]) + 1e-9);
     }
+  });
+});
+
+describe("árboles de la Laguna: BatchedMesh frente a celdas instanciadas", () => {
+  it("colocan los mismos árboles (posición, escala, giro y modelo) en una sola malla con descarte por instancia", async () => {
+    const track = buildTrackFromDef(await TRACKS.find((t) => t.id === "laguna-de-las-animas")!.load());
+    const build = (batch: boolean) => {
+      setTreeBatching(batch);
+      try {
+        return createTrees(track, () => 0, () => true);
+      } finally {
+        setTreeBatching(null);
+      }
+    };
+    const batched = build(true);
+    expect(batched).toHaveLength(1);
+    const mesh = batched[0] as THREE.BatchedMesh;
+    expect(mesh.isBatchedMesh).toBe(true);
+    expect(mesh.perObjectFrustumCulled).toBe(true);
+    const claves = (ms: THREE.Matrix4[]) => ms.map((m) => m.elements.map((e) => e.toFixed(4)).join(",")).sort();
+    const delLote: THREE.Matrix4[][] = [[], [], []];
+    for (let i = 0; i < mesh.instanceCount; i++) delLote[mesh.getGeometryIdAt(i)]!.push(mesh.getMatrixAt(i, new THREE.Matrix4()));
+    const delasCeldas: THREE.Matrix4[][] = [[], [], []];
+    for (const cell of build(false) as THREE.InstancedMesh[]) {
+      const modelo = Number(cell.name.split("-")[1]) - 1;
+      for (let i = 0; i < cell.count; i++) {
+        const m = new THREE.Matrix4();
+        cell.getMatrixAt(i, m);
+        delasCeldas[modelo]!.push(m);
+      }
+    }
+    expect(delLote.reduce((n, l) => n + l.length, 0)).toBeGreaterThanOrEqual(40);
+    for (let model = 0; model < 3; model++) expect(claves(delLote[model]!)).toEqual(claves(delasCeldas[model]!));
   });
 });

@@ -366,8 +366,50 @@ const TREE_CELLS = [300, 300, 150];
 
 type TreeSlot = { x: number; y: number; z: number; model: number; s: number; rot: number };
 
-/** Grupo de árboles instanciados: una malla por modelo. `height` da el suelo en cada punto. */
-export function createTrees(track: Track, height: (x: number, z: number) => number, lagoonClear: (x: number, z: number) => boolean, target = 66, frameClear: (x: number, z: number) => boolean = lagoonClear): THREE.InstancedMesh[] {
+let treeBatching: boolean | null = null;
+/** Fuerza (true/false) o devuelve a la detección (null) el uso de BatchedMesh en los árboles. Para medir sin WebGL y para probar la alternativa. */
+export function setTreeBatching(value: boolean | null) {
+  treeBatching = value;
+}
+let multiDrawDetected: boolean | null = null;
+/**
+ * BatchedMesh descarta cada instancia por su esfera, pero solo cuesta una llamada si el navegador tiene WEBGL_multi_draw:
+ * sin la extensión three.js dibuja instancia a instancia (una llamada de GL por árbol visible), peor que las celdas.
+ * `?arboles=celdas` fuerza las celdas instanciadas (para comparar).
+ */
+function useTreeBatching(): boolean {
+  if (treeBatching !== null) return treeBatching;
+  if (/[?&]arboles=celdas\b/.test(globalThis.location?.search ?? "")) return false;
+  if (multiDrawDetected === null) {
+    multiDrawDetected = false;
+    try {
+      const gl = document.createElement("canvas").getContext("webgl2");
+      multiDrawDetected = !!gl && typeof gl.getExtension === "function" && !!gl.getExtension("WEBGL_multi_draw");
+      gl?.getExtension?.("WEBGL_lose_context")?.loseContext();
+    } catch {
+      multiDrawDetected = false;
+    }
+  }
+  return multiDrawDetected;
+}
+
+/** Los tres modelos en una sola BatchedMesh (una llamada) con descarte por instancia: sustituye a las celdas de 300/150 m. */
+function batchedTrees(geos: THREE.BufferGeometry[], matrices: THREE.Matrix4[][], mat: THREE.Material): THREE.BatchedMesh {
+  const total = matrices.reduce((n, l) => n + l.length, 0);
+  const vertices = geos.reduce((n, g, i) => n + (matrices[i]!.length ? g.getAttribute("position").count : 0), 0);
+  const mesh = new THREE.BatchedMesh(total, vertices, 0, mat);
+  geos.forEach((geo, model) => {
+    if (!matrices[model]!.length) return;
+    const id = mesh.addGeometry(geo);
+    for (const mx of matrices[model]!) mesh.setMatrixAt(mesh.addInstance(id), mx);
+  });
+  mesh.sortObjects = false; // opacos: el z-buffer basta y no se ordena nada por fotograma
+  mesh.name = "arboles";
+  return mesh;
+}
+
+/** Grupo de árboles: una BatchedMesh con los tres modelos (o, sin multi-draw, una InstancedMesh por modelo y celda). `height` da el suelo en cada punto. */
+export function createTrees(track: Track, height: (x: number, z: number) => number, lagoonClear: (x: number, z: number) => boolean, target = 66, frameClear: (x: number, z: number) => boolean = lagoonClear): (THREE.InstancedMesh | THREE.BatchedMesh)[] {
   const geos = treeGeometries();
   const mat = toonMaterial({ vertexColors: true });
   const slots: TreeSlot[] = [];
@@ -432,15 +474,11 @@ export function createTrees(track: Track, height: (x: number, z: number) => numb
   slots.push(...fillTreeSlots(track, height, lagoonClear));
   const m = new THREE.Matrix4();
   const up = new THREE.Vector3(0, 1, 0);
-  return geos.flatMap((geo, model) =>
-    instancedByCell(
-      geo,
-      mat,
-      slots.filter((s) => s.model === model).map((s) => m.clone().compose(new THREE.Vector3(s.x, s.y, s.z), new THREE.Quaternion().setFromAxisAngle(up, s.rot), new THREE.Vector3(s.s, s.s, s.s))),
-      `arboles-${model + 1}`,
-      TREE_CELLS[model] ?? CELL,
-    ),
+  const byModel = geos.map((_, model) =>
+    slots.filter((s) => s.model === model).map((s) => m.clone().compose(new THREE.Vector3(s.x, s.y, s.z), new THREE.Quaternion().setFromAxisAngle(up, s.rot), new THREE.Vector3(s.s, s.s, s.s))),
   );
+  if (useTreeBatching()) return [batchedTrees(geos, byModel, mat)];
+  return geos.flatMap((geo, model) => instancedByCell(geo, mat, byModel[model]!, `arboles-${model + 1}`, TREE_CELLS[model] ?? CELL));
 }
 
 /**
