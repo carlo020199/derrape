@@ -1,0 +1,117 @@
+{
+  "fecha": "2026-11-29T23:12:03.849Z",
+  "personaje": "calavera-chispas",
+  "kart": "medianoche",
+  "a-salida": {
+    "c2_moradoPct": 93,
+    "c2_casiNegroPct": 1.38,
+    "c3_lagunaPct": 0.71,
+    "c3_lagunaTercioMedioSuperiorPct": 0.69,
+    "c7_bloquesPlanosPctDelTerrenoVisible": 23.44,
+    "c7_regionPlanaMayorPctPantalla": 3.73,
+    "c7_bloquesPlanosRelativoPct": 4.69,
+    "ancho": 780,
+    "alto": 1688,
+    "renderInfo": {
+      "calls": 60,
+      "triangles": 89722
+    },
+    "msPorFotogramaSoftware": 54.2
+  },
+  "b-recta-campanario": {
+    "c2_moradoPct": 93.33,
+    "c2_casiNegroPct": 1.4,
+    "c3_lagunaPct": 0.56,
+    "c3_lagunaTercioMedioSuperiorPct": 0.54,
+    "c7_bloquesPlanosPctDelTerrenoVisible": 28.65,
+    "c7_regionPlanaMayorPctPantalla": 6.22,
+    "c7_bloquesPlanosRelativoPct": 9.38,
+    "ancho": 780,
+    "alto": 1688,
+    "renderInfo": {
+      "calls": 58,
+      "triangles": 87182
+    },
+    "msPorFotogramaSoftware": 50.9
+  },
+  "c-curva-valla": {
+    "c2_moradoPct": 93.59,
+    "c2_casiNegroPct": 1.06,
+    "c3_lagunaPct": 0.57,
+    "c3_lagunaTercioMedioSuperiorPct": 0.5,
+    "c7_bloquesPlanosPctDelTerrenoVisible": 19.27,
+    "c7_regionPlanaMayorPctPantalla": 5.29,
+    "c7_bloquesPlanosRelativoPct": 2.6,
+    "ancho": 780,
+    "alto": 1688,
+    "renderInfo": {
+      "calls": 63,
+      "triangles": 96112
+    },
+    "msPorFotogramaSoftware": 49.7
+  },
+  "d-laguna": {
+    "c2_moradoPct": 76.66,
+    "c2_casiNegroPct": 1.17,
+    "c3_lagunaPct": 17.79,
+    "c3_lagunaTercioMedioSuperiorPct": 16.98,
+    "c7_bloquesPlanosPctDelTerrenoVisible": 20.83,
+    "c7_regionPlanaMayorPctPantalla": 3.42,
+    "c7_bloquesPlanosRelativoPct": 6.77,
+    "ancho": 780,
+    "alto": 1688,
+    "renderInfo": {
+      "calls": 71,
+      "triangles": 102508
+    },
+    "msPorFotogramaSoftware": 56
+  },
+  "e-frontal": {
+    "c2_moradoPct": 94.52,
+    "c2_casiNegroPct": 1.54,
+    "c3_lagunaPct": 0.13,
+    "c3_lagunaTercioMedioSuperiorPct": 0.11,
+    "c7_bloquesPlanosPctDelTerrenoVisible": 35.94,
+    "c7_regionPlanaMayorPctPantalla": 10.27,
+    "c7_bloquesPlanosRelativoPct": 15.1,
+    "ancho": 780,
+    "alto": 1688,
+    "renderInfo": {
+      "calls": 55,
+      "triangles": 90794
+    },
+    "msPorFotogramaSoftware": 50.9
+  },
+  "erroresDeConsola": [
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+  ]
+}

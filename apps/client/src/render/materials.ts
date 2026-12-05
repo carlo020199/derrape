@@ -126,9 +126,16 @@ function animasAsphaltGradient(): THREE.DataTexture {
 }
 
 /**
+ * Rodadas oscuras del asfalto de Ánimas, dos por carril: centro de cada banda como fracción del semiancho de la calzada,
+ * semiancho de la banda (m), borde suavizado (m), oscuro en el borde (fracción hacia Noche) y cuánto más oscuro es el centro.
+ */
+export const RUTS = { inner: 0.1, outer: 0.45, half: 0.35, soft: 0.08, dark: 0.72, core: 0.13 };
+
+/**
  * Asfalto de Ánimas, todo en el shader y sin triángulos extra:
  * - manchas grandes y suaves en Sombra #2E2547 (×1,5 de luminosidad), con ruido de valor en mundo (4–14 m);
  * - dos rodadas pulidas, algo más claras, a ±30 % del semiancho y rotas a lo largo (ruido sobre la distancia recorrida);
+ * - rodadas oscuras (`RUTS`): dos bandas anchas por carril hacia Noche #120F1E, con el borde suavizado y el centro más oscuro, sin ruido;
  * - manchas de aceite oscuras, más densas en el eje y en las rodadas;
  * - borde oscuro (hacia Noche #120F1E) en el último metro y medio de cada lado.
  * Sin ruido fino: el grano de alta frecuencia se leía como estática gris. `aRoad` = (metros desde el eje, distancia, semiancho).
@@ -136,14 +143,21 @@ function animasAsphaltGradient(): THREE.DataTexture {
 function mottle(mat: THREE.MeshToonMaterial) {
   mat.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
-      .replace("#include <common>", "#include <common>\nvarying vec3 vWP;\nattribute vec3 aRoad;\nvarying vec3 vRoad;")
-      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvWP = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvRoad = aRoad;");
+      .replace("#include <common>", "#include <common>\nvarying vec3 vWP;\nattribute vec3 aRoad;\nvarying vec3 vRoad;\nattribute vec4 aAxis;\nvarying vec4 vAxis;")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvWP = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvRoad = aRoad;\nvAxis = aAxis;");
     shader.fragmentShader = shader.fragmentShader
       .replace(
         "#include <common>",
         `#include <common>
+#define RUT_IN ${RUTS.inner.toFixed(3)}
+#define RUT_OUT ${RUTS.outer.toFixed(3)}
+#define RUT_HALF ${RUTS.half.toFixed(3)}
+#define RUT_SOFT ${RUTS.soft.toFixed(3)}
+#define RUT_DARK ${RUTS.dark.toFixed(3)}
+#define RUT_CORE ${RUTS.core.toFixed(3)}
 varying vec3 vWP;
 varying vec3 vRoad;
+varying vec4 vAxis;
 float mh(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float mn(vec2 p) {
   vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
@@ -164,30 +178,41 @@ float oil = mn(vec2(vRoad.y * 0.16, vRoad.x * 0.55 + 31.0));
 float oilZone = max(1.0 - smoothstep(0.0, 1.6, abs(vRoad.x)), rut);
 mottle *= 1.0 - 0.55 * smoothstep(0.58, 0.66, oil) * (0.45 + 0.55 * oilZone);
 mottle *= mix(0.38, 1.0, smoothstep(0.0, 2.2, vRoad.z - abs(vRoad.x)));
-// Gravilla y esquirlas de hueso: puntos redondos sueltos y claros en celdas del suelo, en dos capas para que el plano liso
-// se rompa a cualquier distancia: fina (celdas de 33 cm, hasta ~35 m) y gruesa (celdas de 1 m, de 7 a ~55 m).
-// Se desvanecen con la distancia para no brillar como estática.
+// Lunares sueltos, grandes y espaciados, de contraste muy bajo: ±4 % de valor (unos claros y otros oscuros), en dos capas
+// (celdas de 1,25 m hasta ~35 m y de 2,5 m de 7 a ~55 m). Se desvanecen con la distancia para no leerse como estática.
 float cam = distance(vWP, cameraPosition);
 float edgeW = smoothstep(0.5, 1.8, vRoad.z - abs(vRoad.x));
 {
-  vec2 cell = vWP.xz * 3.0;
+  vec2 cell = vWP.xz * 0.8;
   vec2 ci = floor(cell);
-  vec2 off = vec2(mh(ci + 1.7), mh(ci + 5.1)) * 0.5 + 0.25;
-  float rad = 0.18 + 0.14 * mh(ci + 9.9);
+  vec2 off = vec2(mh(ci + 1.7), mh(ci + 5.1)) * 0.4 + 0.3;
+  float rad = 0.2 + 0.12 * mh(ci + 9.9);
   float aa = max(fwidth(cell.x), fwidth(cell.y));
-  float dot_ = (1.0 - smoothstep(rad - aa, rad + aa, length(fract(cell) - off))) * step(0.62, mh(ci + 7.3));
-  mottle += 1.3 * dot_ * (1.0 - smoothstep(24.0, 40.0, cam)) * edgeW * (0.7 + 0.6 * mh(ci + 3.3));
+  float dot_ = (1.0 - smoothstep(rad - aa, rad + aa, length(fract(cell) - off))) * step(0.7, mh(ci + 7.3));
+  mottle *= 1.0 + 0.04 * (mh(ci + 3.3) < 0.5 ? -1.0 : 1.0) * dot_ * (1.0 - smoothstep(24.0, 40.0, cam)) * edgeW;
 }
 {
-  vec2 cell = vWP.xz * 1.0 + 40.0;
+  vec2 cell = vWP.xz * 0.4 + 40.0;
   vec2 ci = floor(cell);
   vec2 off = vec2(mh(ci + 2.9), mh(ci + 6.1)) * 0.4 + 0.3;
-  float rad = 0.14 + 0.1 * mh(ci + 4.4);
+  float rad = 0.16 + 0.1 * mh(ci + 4.4);
   float aa = max(fwidth(cell.x), fwidth(cell.y));
-  float dot_ = (1.0 - smoothstep(rad - aa, rad + aa, length(fract(cell) - off))) * step(0.58, mh(ci + 8.8));
-  mottle += 1.0 * dot_ * smoothstep(6.0, 12.0, cam) * (1.0 - smoothstep(34.0, 56.0, cam)) * edgeW * (0.7 + 0.6 * mh(ci + 5.5));
+  float dot_ = (1.0 - smoothstep(rad - aa, rad + aa, length(fract(cell) - off))) * step(0.66, mh(ci + 8.8));
+  mottle *= 1.0 + 0.04 * (mh(ci + 5.5) < 0.5 ? -1.0 : 1.0) * dot_ * smoothstep(6.0, 12.0, cam) * (1.0 - smoothstep(34.0, 56.0, cam)) * edgeW;
 }
 diffuseColor.rgb *= mottle;
+// Rodadas: dos bandas oscuras por carril (cada mitad de la calzada), anchas, con el borde suavizado y el centro algo más
+// oscuro, hacia Noche #120F1E. Sin ruido: rompen el plano del asfalto cercano (C7) sin subir los lunares de ±4 %.
+// Lateral en mundo desde el eje del anillo (no vRoad.x interpolado, que se quiebra en la Ese).
+float laneX = abs(dot(vWP.xz - vAxis.xy, normalize(vAxis.zw)));
+float rutSoft = max(RUT_SOFT, fwidth(laneX) * 1.5);
+float ruts = 0.0;
+for (int r = 0; r < 2; r++) {
+  float bd = abs(laneX - (r == 0 ? RUT_IN : RUT_OUT) * vRoad.z);
+  ruts = max(ruts, (1.0 - smoothstep(max(RUT_HALF - rutSoft, 0.0), RUT_HALF, bd)) * (RUT_DARK + RUT_CORE * (1.0 - bd / RUT_HALF)));
+}
+ruts *= step(0.3, vRoad.z);
+diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.0060, 0.0048, 0.0129), ruts);
 // Línea guía Espectro #3FF2C8 a ~0,5 m del borde (ejemplo1): fina, nítida, y más ancha de lo que mide un píxel para que no desaparezca lejos.
 float edgeD = vRoad.z - abs(vRoad.x);
 float lineW = max(0.1, fwidth(edgeD) * 1.1);
@@ -195,29 +220,75 @@ float guide = (1.0 - smoothstep(lineW, lineW * 1.5, abs(edgeD - 0.55))) * step(0
 diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.05, 0.88, 0.58) * 0.5, guide);`,
       )
       // El emisivo aporta casi toda la luz del asfalto: también lleva las manchas.
-      .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance *= mottle;\ntotalEmissiveRadiance = mix(totalEmissiveRadiance, vec3(0.05, 0.88, 0.58) * 0.85, guide);");
+      .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance *= mottle * (1.0 - ruts);\ntotalEmissiveRadiance = mix(totalEmissiveRadiance, vec3(0.05, 0.88, 0.58) * 0.85, guide);");
   };
   return mat;
 }
 
-let animasRoad: THREE.MeshToonMaterial | null = null;
-/** Asfalto de Ánimas: Ciruela #1E1830 con un emisivo bajo para no fundirse con el cielo. */
-export function animasAsphaltMaterial(): THREE.MeshToonMaterial {
-  if (!animasRoad) {
-    animasRoad = markShared(
+const animasRoads = new Map<number, THREE.MeshToonMaterial>();
+/** Asfalto de Ánimas: Ciruela #1E1830 con un emisivo bajo para no fundirse con el cielo. Uno por intensidad de emisivo. */
+export function animasAsphaltMaterial(glow = 0.2): THREE.MeshToonMaterial {
+  let mat = animasRoads.get(glow);
+  if (!mat) {
+    mat = markShared(
       mottle(
         new THREE.MeshToonMaterial({
           color: PALETTE.ciruela,
           // Índigo saturado (ejemplo1: #291F53 / #1F234C), no el gris lavanda de Ciruela: Ánima prof. a baja intensidad.
           emissive: PALETTE.animaProfunda,
-          emissiveIntensity: 0.2,
+          emissiveIntensity: glow,
           gradientMap: animasAsphaltGradient(),
           side: THREE.DoubleSide,
         }),
       ),
     );
+    animasRoads.set(glow, mat);
   }
-  return animasRoad;
+  return mat;
+}
+
+let desvanRoad: THREE.MeshToonMaterial | null = null;
+/**
+ * Calzada del Desván: el asfalto de Ánimas sin gravilla y con tablones de madera (2,7 m de ancho, de 9 m de largo a tresbolillo),
+ * un tono distinto por tablón, juntas oscuras y veta. Sigue siendo un solo material y sin triángulos extra.
+ */
+export function desvanAsphaltMaterial(): THREE.MeshToonMaterial {
+  if (!desvanRoad) {
+    const mat = new THREE.MeshToonMaterial({
+      color: PALETTE.ciruela,
+      emissive: PALETTE.ciruela,
+      emissiveIntensity: 1.4,
+      gradientMap: animasAsphaltGradient(),
+      side: THREE.DoubleSide,
+    });
+    mottle(mat);
+    const base = mat.onBeforeCompile;
+    mat.onBeforeCompile = (shader, renderer) => {
+      base.call(mat, shader, renderer);
+      shader.fragmentShader = shader.fragmentShader
+        // Sin gravilla, sea cual sea la fuerza que tenga en el asfalto de Ánimas (cambió de 1,6/1,2 a 1,3/1,0 y esto dejó de coincidir).
+        .replace(/mottle \+= [\d.]+ \* dot_/g, "mottle += 0.0 * dot_")
+        .replace(
+          "diffuseColor.rgb *= mottle;",
+          `{
+  float pw = 2.7;
+  float pi_ = floor((vRoad.x + 60.0) / pw);
+  float along = (vRoad.y + mh(vec2(pi_, 1.0)) * 9.0) / 9.0;
+  float tone = mh(vec2(pi_, floor(along)));
+  float grain = mn(vec2(vRoad.y * 0.35, vRoad.x * 5.0));
+  float wood = 0.8 + 1.0 * tone + 0.3 * grain;
+  float seamL = min(fract((vRoad.x + 60.0) / pw), 1.0 - fract((vRoad.x + 60.0) / pw)) * pw;
+  float seamA = min(fract(along), 1.0 - fract(along)) * 9.0;
+  float aa = fwidth(vRoad.x) + fwidth(vRoad.y);
+  float seam = 1.0 - smoothstep(0.02, 0.06 + aa, min(seamL, seamA));
+  mottle *= wood * (1.0 - 0.7 * seam);
+}
+diffuseColor.rgb *= mottle;`,
+        );
+    };
+    desvanRoad = markShared(mat);
+  }
+  return desvanRoad;
 }
 
 let animasLine: THREE.MeshToonMaterial | null = null;

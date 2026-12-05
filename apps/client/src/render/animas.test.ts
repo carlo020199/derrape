@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import * as THREE from "three";
 import { TRACKS, buildTrackFromDef, closestPoint, pointAt, surfaceY } from "@derrape/shared";
-import { ANIMAS_GROUND_Y, campanarioGeometry, flightCorridorMinY, jawLocalGeometry, lagoonShape, terrainHeightField, terrainMeshes, triangleCount } from "./animas";
+import { createFences } from "./animasProps";
+import { ANIMAS_GROUND_Y, campanarioGeometry, flightCorridorMinY, jawLocalGeometry, lagoonDistance, lagoonShape, lagoonWaterGeometry, terrainGrid, terrainHeightField, terrainMeshes, triangleCount } from "./animas";
 import { THEMES } from "./themes";
 import { createKartModel } from "./kartModel";
 
@@ -33,7 +34,7 @@ function lowestVergeY(track: ReturnType<typeof buildTrackFromDef>) {
   return min;
 }
 
-function animasHeight(track: ReturnType<typeof buildTrackFromDef>) {
+function animasLagoon(track: ReturnType<typeof buildTrackFromDef>) {
   const big = track.zones.find((z) => z.type === "ramp" && z.size === "L")!;
   let low = Infinity;
   for (let d = big.from - 6; d <= big.to + 50; d += 2) {
@@ -44,7 +45,12 @@ function animasHeight(track: ReturnType<typeof buildTrackFromDef>) {
   const spot = pointAt(track, 92, 16);
   const lip2 = pointAt(track, big.to);
   const mid = { x: (spot.x + lip2.x) / 2 + 6, z: Math.max(spot.z, lip2.z) - 56 };
-  return terrainHeightField(track, lagoonShape(mid, { x: spot.x, z: spot.z }), waterY, ANIMAS_GROUND_Y, { x: spot.x, z: spot.z, top: waterY + 14 });
+  const shape = lagoonShape(mid, { x: spot.x, z: spot.z });
+  return { shape, waterY, height: terrainHeightField(track, shape, waterY, ANIMAS_GROUND_Y, { x: spot.x, z: spot.z, top: waterY + 14 }) };
+}
+
+function animasHeight(track: ReturnType<typeof buildTrackFromDef>) {
+  return animasLagoon(track).height;
 }
 
 describe("suelo de Ánimas", () => {
@@ -120,5 +126,71 @@ describe("apoyo del kart", () => {
       expect(min, kart).toBeGreaterThan(-0.02);
       expect(min, kart).toBeLessThan(0.05);
     }
+  });
+
+  it("la valla de calaveras con tramo a los dos bordes pone postes a izquierda y derecha de la calzada (toma d)", async () => {
+    const track = await lagunaTrack();
+    const sin = createFences(track);
+    const con = createFences(track, 3.4, 150, [[94, 150]]);
+    expect(con.count).toBeGreaterThan(sin.count);
+    // Cada grupo de postes sigue siendo ≤ 25 instancias (el descarte por esfera es por grupo).
+    for (const g of con.posts.children) expect((g as THREE.InstancedMesh).count).toBeLessThanOrEqual(25);
+    const sides = new Set<number>();
+    for (const g of con.posts.children) {
+      const mesh = g as THREE.InstancedMesh;
+      const m = new THREE.Matrix4();
+      const p = new THREE.Vector3();
+      for (let i = 0; i < mesh.count; i++) {
+        mesh.getMatrixAt(i, m);
+        p.setFromMatrixPosition(m);
+        const c = closestPoint(track, p.x, p.z);
+        if (c.distance >= 94 && c.distance <= 150) sides.add(Math.sign(c.lateral));
+      }
+    }
+    expect(sides.has(1) && sides.has(-1)).toBe(true);
+  });
+});
+
+describe("agua de la Laguna", () => {
+  it("la cuenca está hundida, el borde de tierra queda sobre el agua con margen irregular y la calzada queda lejos del agua", async () => {
+    const track = await lagunaTrack();
+    const { shape, waterY, height } = animasLagoon(track);
+    expect(height(shape.mid.x, shape.mid.z)).toBeLessThan(waterY - 2.5);
+    // Anillo a 5–6 m fuera de la orilla del óvalo: siempre por encima del nivel del agua, con alturas distintas.
+    const margins: number[] = [];
+    for (let a = 0; a < Math.PI * 2; a += 0.1) {
+      const k = 1 + 0.08 * Math.sin(a * 3);
+      const x = shape.mid.x + Math.cos(a) * (shape.rx * k + 6);
+      const z = shape.mid.z + Math.sin(a) * (shape.rz * k + 6);
+      const { d, lift } = lagoonDistance(shape, x, z);
+      if (d > 3 && d < 8 && lift === 0) margins.push(height(x, z) - waterY);
+    }
+    expect(margins.length).toBeGreaterThan(10);
+    const sorted = [...margins].sort((p, q) => p - q);
+    expect(sorted[Math.floor(sorted.length * 0.1)]!).toBeGreaterThan(0.2);
+    expect(sorted[sorted.length - 1]! - sorted[0]!).toBeGreaterThan(0.4);
+    // Los karts no tocan el agua: el nivel queda al menos 1,5 m por debajo del asfalto de la zona del salto.
+    const big = track.zones.find((z) => z.type === "ramp" && z.size === "L")!;
+    for (let d = big.from - 6; d <= big.to + 50; d += 2) {
+      const p = pointAt(track, d);
+      expect(p.y - waterY).toBeGreaterThan(1.5);
+    }
+  });
+
+  it("la malla del agua está recortada por la orilla: tiene vértices con profundidad positiva y negativa y pocos triángulos", async () => {
+    const track = await lagunaTrack();
+    const { shape, waterY, height } = animasLagoon(track);
+    const geo = lagoonWaterGeometry(shape, terrainGrid(height), waterY);
+    const depth = geo.getAttribute("aDepth");
+    let max = -Infinity;
+    let neg = 0;
+    for (let i = 0; i < depth.count; i++) {
+      max = Math.max(max, depth.getX(i));
+      if (depth.getX(i) < 0) neg++;
+    }
+    expect(max).toBeGreaterThan(3);
+    expect(neg).toBeGreaterThan(0);
+    expect(triangleCount(geo)).toBeLessThan(6000);
+    expect(triangleCount(geo)).toBeGreaterThan(500);
   });
 });

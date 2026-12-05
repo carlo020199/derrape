@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { roadFrameAt, roadNormal, type RoadFrame, type Track } from "@derrape/shared";
-import { PALETTE, animasAsphaltLineMaterial, animasAsphaltMaterial, markShared, sharedVertexToonDouble } from "./materials";
+import { PALETTE, animasAsphaltLineMaterial, animasAsphaltMaterial, desvanAsphaltMaterial, markShared, sharedVertexToonDouble } from "./materials";
 
 // Malla de la pista generada a partir de la línea central: asfalto, bordillos, arcén,
 // muros y talud hasta el suelo (para los tramos elevados).
@@ -24,6 +24,10 @@ export interface TrackColors {
   innerCurbB?: number;
   /** Asfalto con su propia rampa de toon y un emisivo bajo. Solo Ánimas. */
   animasAsphalt?: boolean;
+  /** Intensidad del emisivo Ánima prof. de ese asfalto (por defecto 0,2). */
+  asphaltGlow?: number;
+  /** Con `animasAsphalt`: tablones de madera en la calzada (Desván) en vez de gravilla. */
+  planks?: boolean;
   /** Línea Espectro (0,15 m) en los dos bordes de la calzada, antes del bordillo. */
   bankEdge?: boolean;
 }
@@ -262,6 +266,7 @@ export function createTrackMesh(track: Track, colors: TrackColors): THREE.Group 
     const col: number[] = [];
     const idx: number[] = [];
     const roadAttr: number[] = [];
+    const axisAttr: number[] = [];
     // `dist` es la distancia a lo largo de la pista (en el último tramo sigue creciendo en vez de volver a 0).
     const emit = (r: Ring, c: THREE.Color, dist: number) => {
       const n = roadNormal(r.heading, r.grade, r.bank);
@@ -277,6 +282,7 @@ export function createTrackMesh(track: Track, colors: TrackColors): THREE.Group 
         nor.push(n.x, n.y, n.z);
         col.push(c.r, c.g, c.b);
         roadAttr.push(off, dist, r.width / 2);
+        axisAttr.push(r.x, r.z, lx, lz);
       }
       return base;
     };
@@ -305,6 +311,9 @@ export function createTrackMesh(track: Track, colors: TrackColors): THREE.Group 
     geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
     // Metros desde el eje, distancia recorrida y semiancho: el asfalto pinta rodadas y borde oscuro con ellos.
     if (roadCoords) geo.setAttribute("aRoad", new THREE.Float32BufferAttribute(roadAttr, 3));
+    // Punto del eje y normal izquierda del anillo de cada vértice: el shader saca el lateral en mundo, exacto en cada anillo.
+    // `aRoad.x` interpolado se quiebra en los triángulos donde cambian deprisa el peralte y el rumbo (rodadas en dientes de sierra).
+    if (roadCoords) geo.setAttribute("aAxis", new THREE.Float32BufferAttribute(axisAttr, 4));
     geo.setIndex(idx);
     const mesh = new THREE.Mesh(geo, mat);
     group.add(mesh);
@@ -321,7 +330,7 @@ export function createTrackMesh(track: Track, colors: TrackColors): THREE.Group 
   const v = track.verge;
 
   // Asfalto y bordillos. En llano el realce es el de siempre (0,02 / 0,04).
-  const roadMat = colors.animasAsphalt ? animasAsphaltMaterial() : sharedVertexToonDouble();
+  const roadMat = colors.animasAsphalt ? (colors.planks ? desvanAsphaltMaterial() : animasAsphaltMaterial(colors.asphaltGlow)) : sharedVertexToonDouble();
   roadStrip((w) => -w / 2, (w) => w / 2, 0.02, 0.02, flat(new THREE.Color(colors.road)), roadMat, [], !!colors.animasAsphalt);
   const innerA = colors.innerCurbA != null ? new THREE.Color(colors.innerCurbA) : null;
   const innerB = colors.innerCurbB != null ? new THREE.Color(colors.innerCurbB) : null;

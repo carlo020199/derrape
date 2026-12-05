@@ -75,6 +75,30 @@ describe("malla de la pista", () => {
     expect(Math.min(positive, negative)).toBeLessThanOrEqual(2);
   });
 
+  it("aAxis da en cada vértice del asfalto de Ánimas el lateral real (el que pintan las rodadas)", async () => {
+    const { track, group } = await build("laguna-de-las-animas");
+    const road = group.children[0] as THREE.Mesh;
+    const pos = road.geometry.getAttribute("position");
+    const axis = road.geometry.getAttribute("aAxis");
+    const roadAttr = road.geometry.getAttribute("aRoad");
+    expect(axis.count).toBe(pos.count);
+    let same = 0;
+    for (let i = 0; i < pos.count; i++) {
+      const lx = axis.getZ(i);
+      const lz = axis.getW(i);
+      expect(Math.hypot(lx, lz)).toBeCloseTo(1, 5);
+      const lateral = (pos.getX(i) - axis.getX(i)) * lx + (pos.getZ(i) - axis.getY(i)) * lz;
+      const off = roadAttr.getX(i);
+      // Mismo lado que aRoad.x y nunca más lejos del eje: squashOffset solo acerca el borde interior de las curvas cerradas.
+      expect(Math.sign(lateral)).toBe(Math.sign(off));
+      expect(Math.abs(lateral)).toBeLessThanOrEqual(Math.abs(off) + 1e-3);
+      if (Math.abs(lateral - off) < 1e-3) same++;
+    }
+    // Fuera de las horquillas el lateral en mundo es exactamente el de aRoad.
+    expect(same / pos.count).toBeGreaterThan(0.95);
+    expect(pos.count).toBeGreaterThan(track.points.length * 2);
+  });
+
   it("squashOffset no toca el lado exterior ni los desplazamientos pequeños y no cruza el centro de curvatura", () => {
     expect(squashOffset(8, -1 / 7)).toBe(8);
     expect(squashOffset(2, 1 / 40)).toBe(2);

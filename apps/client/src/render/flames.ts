@@ -1,3 +1,4 @@
+import { azarEscena } from "./relojFoto";
 import * as THREE from "three";
 import { PALETTE } from "./materials";
 
@@ -116,24 +117,6 @@ export class Fire {
     this.slots.push({ x: at.x, y: at.y, z: at.z, hex, size, life: 0, maxLife: 0, spark: false, vx: 0, vy: 0, vz: 0 });
   }
 
-  /** Chispa que ya nace con velocidad (la estela de la llama). */
-  puff(at: THREE.Vector3, hex: number, vel: THREE.Vector3, size: number, life: number) {
-    if (this.slots.length >= MAX) return;
-    this.slots.push({
-      x: at.x,
-      y: at.y,
-      z: at.z,
-      hex,
-      size,
-      life: Math.min(0.25, life),
-      maxLife: Math.min(0.25, life),
-      spark: true,
-      vx: vel.x,
-      vy: vel.y,
-      vz: vel.z,
-    });
-  }
-
   spark(at: THREE.Vector3, hex: number, count = 1, speed = 4) {
     for (let k = 0; k < count && this.slots.length < MAX; k++) {
       this.slots.push({
@@ -141,13 +124,13 @@ export class Fire {
         y: at.y,
         z: at.z,
         hex,
-        size: 0.08 + Math.random() * 0.05,
+        size: 0.08 + azarEscena() * 0.05,
         life: 0.22,
         maxLife: 0.22,
         spark: true,
-        vx: (Math.random() - 0.5) * speed,
-        vy: speed * 0.35 + Math.random() * speed * 0.4,
-        vz: (Math.random() - 0.5) * speed,
+        vx: (azarEscena() - 0.5) * speed,
+        vy: speed * 0.35 + azarEscena() * speed * 0.4,
+        vz: (azarEscena() - 0.5) * speed,
       });
     }
   }
@@ -210,23 +193,22 @@ export class Fire {
   }
 }
 
-const _side = new THREE.Vector3();
-const _up = new THREE.Vector3(0, 1, 0);
-const _puff = new THREE.Vector3();
+const _p = new THREE.Vector3();
 
 /**
- * Llama pegada a la boca del escape, hacia atrás.
+ * Llama pegada a la boca del escape, hacia atrás, en el espacio local de la boca (`pin`, +Z = salida).
+ * Cada sprite va en el eje del tubo a una distancia fija de la boca y se lleva con la matriz del escape
+ * del fotograma: gira y derrapa con el kart, sin hélice ni partículas sueltas en el mundo. Solo parpadea
+ * de tamaño. Hay que llamarla con el kart ya orientado (después de `orientKart`).
  * En reposo mide ~0,35 del largo del coche y los sprites son pequeños.
  * Con turbo llega a 1,2 y se queda translúcida (la textura tapa como mucho al 70 %).
  */
 export function paintExhaust(
   fire: Fire,
-  at: THREE.Vector3,
-  dir: THREE.Vector3,
+  pin: THREE.Object3D,
   length: number,
   mode: "idle" | "drift" | "boost",
   time: number,
-  dt = 0,
   tint: BoostTint = "blue",
 ) {
   const boost = mode === "boost";
@@ -238,28 +220,22 @@ export function paintExhaust(
   const core = turbo ? t.core : PALETTE.llama;
   const mid = turbo ? t.mid : PALETTE.brasa;
   const edge = turbo ? t.edge : PALETTE.brasa;
+  pin.updateWorldMatrix(true, false);
+  const m = pin.matrixWorld;
+  // Fase propia de cada escape (local y fija) para que no parpadeen a la vez.
+  const phase = pin.position.x * 7;
+  // Brillo de la boca, siempre (kart parado, salida, carrera, selección): Llama en reposo, sin luz real.
+  fire.flame(_p.set(0, 0, 0).applyMatrix4(m), core, Math.max(0.09, length * 0.3));
   const n = boost ? (tint === "tri" ? 15 : 12) : 9;
-  _side.set(dir.z, 0, -dir.x);
-  if (_side.lengthSq() < 1e-4) _side.set(1, 0, 0);
-  _side.normalize();
   for (let i = 0; i < n; i++) {
-    const t = i / (n - 1);
-    const flicker = 0.86 + Math.sin(time * 28 + i * 1.7 + at.x) * 0.14;
-    const along = t * length * flicker;
-    const spread = t * length * (boost ? 0.12 : 0.06);
-    const ang = i * 1.8 + time * 7;
-    _puff.copy(at).addScaledVector(dir, along);
-    _puff.addScaledVector(_side, Math.cos(ang) * spread);
-    _puff.addScaledVector(_up, Math.sin(ang) * spread * 0.25);
-    const size = length * (boost ? 0.12 + t * 0.16 : 0.28 + t * 0.32) * flicker;
-    fire.flame(_puff, t < 0.3 ? core : t < 0.65 ? mid : edge, size);
+    const f = i / (n - 1);
+    const flicker = 0.86 + Math.sin(time * 28 + i * 1.7 + phase) * 0.14;
+    const size = length * (boost ? 0.12 + f * 0.16 : 0.28 + f * 0.32) * flicker;
+    fire.flame(_p.set(0, 0, f * length).applyMatrix4(m), f < 0.3 ? core : f < 0.65 ? mid : edge, size);
   }
-  if (dt > 0 && Math.floor(time * 12) !== Math.floor((time - dt) * 12)) {
-    _puff.copy(at).addScaledVector(dir, length * 0.55);
-    _side.copy(dir).multiplyScalar(length * 0.6);
-    // Chispas Espectro que se despegan de la llama.
-    fire.puff(_puff, boost ? t.spark : PALETTE.espectro, _side, length * (boost ? 0.12 : 0.07), 0.22);
-  }
+  // Chispa Espectro en el eje de la llama: parpadea (12 Hz) en vez de soltarse en el mundo.
+  const blink = 0.55 + 0.45 * Math.abs(Math.sin(time * Math.PI * 12 + phase));
+  fire.flame(_p.set(0, 0, length * 0.55).applyMatrix4(m), boost ? t.spark : PALETTE.espectro, length * (boost ? 0.12 : 0.07) * blink);
 }
 
 /** Melena o coleta: varios sprites del sistema de fuego, no geometría. */

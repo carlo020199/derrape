@@ -11,13 +11,19 @@ const { noche: NOCHE, hueso: HUESO, huesoSombra: HUESO_SOMBRA, sombra: SOMBRA, c
 const TYRE = 0x141018;
 const half = Math.PI / 2;
 
+/** Boca de escape: posición y eje de salida (unitario), ambos en coordenadas del chasis y fijos. */
+export interface ExhaustDef {
+  pos: THREE.Vector3;
+  dir: THREE.Vector3;
+}
+
 export interface BuiltKartSkin {
   geo: THREE.BufferGeometry;
   /** Piezas emisivas (faros, pilotos traseros): material sin luz. */
   glow: THREE.BufferGeometry | null;
   seat: THREE.Vector3;
   rear: THREE.Vector3[];
-  exhausts: THREE.Vector3[];
+  exhausts: ExhaustDef[];
   /** Faros delanteros: reciben un halo aditivo. */
   lamps: THREE.Vector3[];
 }
@@ -26,30 +32,30 @@ export interface BuiltKartSkin {
 function wheel(p: Parts, r: number, w: number, x: number, z: number, rim: number) {
   const sign = Math.sign(x || 1);
   const tube = r * 0.36;
-  p.add(new THREE.TorusGeometry(r * 0.66, tube, 6, 14), TYRE, [x, r, z], [0, half, 0], [1, 1, w / (2 * tube)]);
+  p.add(new THREE.TorusGeometry(r * 0.66, tube, 6, 16), TYRE, [x, r, z], [0, half, 0], [1, 1, w / (2 * tube)]);
   // Aro de flanco en morado medio (#4A3F66): da volumen y lee la rueda como neumático, no como mancha negra (3×12 = 72 triángulos).
-  p.add(new THREE.TorusGeometry(r * 0.86, r * 0.06, 3, 12), 0x4a3f66, [x + sign * w * 0.4, r, z], [0, half, 0]);
-  p.add(new THREE.CylinderGeometry(r * 0.5, r * 0.5, w * 0.56, 12), rim, [x + sign * w * 0.18, r, z], [0, 0, half]);
+  p.add(new THREE.TorusGeometry(r * 0.86, r * 0.06, 3, 16), 0x4a3f66, [x + sign * w * 0.4, r, z], [0, half, 0]);
+  p.add(new THREE.CylinderGeometry(r * 0.5, r * 0.5, w * 0.56, 10), rim, [x + sign * w * 0.18, r, z], [0, 0, half]);
   p.add(new THREE.CylinderGeometry(r * 0.2, r * 0.2, w * 0.64, 6), NOCHE, [x + sign * w * 0.18, r, z], [0, 0, half]);
-  p.add(new THREE.SphereGeometry(r * 0.2, 6, 4), HUESO, [x + sign * w * 0.47, r, z], [0, 0, 0], [0.4, 1, 1]);
+  p.add(new THREE.SphereGeometry(r * 0.2, 5, 4), HUESO, [x + sign * w * 0.47, r, z], [0, 0, 0], [0.4, 1, 1]);
 }
 
 /** Escape cilíndrico apuntando hacia atrás; devuelve la boca (donde nace la llama). */
-function exhaust(p: Parts, x: number, y: number, z: number, color: number, tiltDeg = 22, len = 0.5): THREE.Vector3 {
+function exhaust(p: Parts, x: number, y: number, z: number, color: number, tiltDeg = 22, len = 0.5): ExhaustDef {
   const tilt = -half + (tiltDeg * Math.PI) / 180;
   const dir = new THREE.Vector3(0, 1, 0).applyEuler(new THREE.Euler(tilt, 0, 0));
   const mouth = new THREE.Vector3(x, y, z);
   const c = mouth.clone().addScaledVector(dir, -len * 0.5);
   p.add(new THREE.CylinderGeometry(0.085, 0.13, len, 9), color, [c.x, c.y, c.z], [tilt, 0, 0]);
   p.add(new THREE.TorusGeometry(0.095, 0.022, 4, 10), NOCHE, [mouth.x, mouth.y, mouth.z], [tilt + half, 0, 0]);
-  return mouth;
+  return { pos: mouth, dir };
 }
 
 function seatAndWheel(p: Parts, seatY: number, seatZ: number, back: number) {
   // Asiento en Sombra: respaldo y cojín redondeados.
   p.rounded(0.66, 0.2, 0.52, SOMBRA, [0, seatY - 0.08, seatZ], undefined, 0.09);
   p.rounded(0.66, 0.62, 0.18, SOMBRA, [0, seatY + 0.26, seatZ - 0.27], [-0.18, 0, 0], 0.09);
-  // Volante en Noche con cubo en Ánima.
+  // Volante en Noche con un cubo en Ánima (DALI: kart «Hueso»).
   const wy = seatY + 0.3;
   const wz = seatZ + 0.62 + back;
   p.add(new THREE.TorusGeometry(0.19, 0.036, 6, 14), NOCHE, [0, wy, wz], [-0.95, 0, 0]);
@@ -130,6 +136,8 @@ export function buildMedianocheKart(look: KartLook): BuiltKartSkin {
     p.rounded(0.1, 0.07, 1.3, BRASA, [s * (wid * 0.41 + 0.03), 0.64, -0.12], undefined, 0.03);
   }
   p.rounded(wid * 0.6, 0.07, 0.1, BRASA, [0, 0.66, fz + 0.66], undefined, 0.03);
+  // Ribete de hombro en Hueso sombra (#C8B597): recorta la carrocería oscura sobre el asfalto a tamaño de móvil.
+  for (const s of [-1, 1] as const) p.add(new THREE.BoxGeometry(0.09, 0.07, 1.5), HUESO_SOMBRA, [s * (wid * 0.34), 0.74, -0.05]);
   // Morro redondeado y paragolpes de hueso.
   p.add(new THREE.SphereGeometry(0.4, 12, 8), SOMBRA, [0, 0.5, fz + 0.52], [0, 0, 0], [1.3, 0.8, 0.9]);
   p.rounded(wid * 0.6, 0.09, 0.14, HUESO, [0, 0.36, fz + 0.9], undefined, 0.04);
@@ -138,7 +146,7 @@ export function buildMedianocheKart(look: KartLook): BuiltKartSkin {
   const lamps: THREE.Vector3[] = [];
   for (const s of [-1, 1] as const) {
     const lx = s * 0.4;
-    p.add(new THREE.TorusGeometry(0.16, 0.035, 6, 14), NOCHE, [lx, 0.56, fz + 0.86]);
+    p.add(new THREE.TorusGeometry(0.16, 0.035, 6, 12), NOCHE, [lx, 0.56, fz + 0.86]);
     g.add(new THREE.SphereGeometry(0.14, 10, 8), LLAMA, [lx, 0.56, fz + 0.88], [0, 0, 0], [1, 1, 0.55]);
     lamps.push(new THREE.Vector3(lx, 0.56, fz + 1.0));
     g.rounded(0.2, 0.09, 0.05, BRASA, [s * 0.42, 0.6, rz - 0.62], undefined, 0.02);
@@ -160,11 +168,11 @@ export function buildMedianocheKart(look: KartLook): BuiltKartSkin {
   wheel(p, look.rearWheel, look.rearWheelW, rx, rz, ANIMA_PROF);
 
   // Escapes laterales en Hueso sombra (casi horizontales).
-  const sideExhaust = (x: number): THREE.Vector3 => {
+  const sideExhaust = (x: number): ExhaustDef => {
     const mouth = new THREE.Vector3(x, 0.42, rz - 0.52);
     p.add(new THREE.CylinderGeometry(0.075, 0.115, 0.6, 9), HUESO_SOMBRA, [x, 0.42, rz - 0.22], [-half + 0.08, 0, 0]);
     p.add(new THREE.TorusGeometry(0.085, 0.02, 4, 10), NOCHE, [mouth.x, mouth.y, mouth.z], [0.08, 0, 0]);
-    return mouth;
+    return { pos: mouth, dir: new THREE.Vector3(0, Math.sin(0.08), -Math.cos(0.08)) };
   };
   const exhausts = [sideExhaust(-wid * 0.44), sideExhaust(wid * 0.44)];
 

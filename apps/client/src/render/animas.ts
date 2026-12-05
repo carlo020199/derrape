@@ -1,9 +1,11 @@
+import { segundosEscena } from "./relojFoto";
 import * as THREE from "three";
 import { closestPoint, pointAt, RAMP, surfaceNormal, surfaceY, type Track, type TrackDef } from "@derrape/shared";
 import { createAnimasMoon, createClouds, createHaze, createHills } from "./sky";
-import { PALETTE, animasTerrainMaterial, boneToonMaterial, sharedBoneToon, toonMaterial } from "./materials";
-import { createFences, createFillTrees, createFireflies, createLanterns, createRocks, createTrees } from "./animasProps";
-import { desvanScenery } from "./desvanProps";
+import { PALETTE, animasTerrainMaterial, sharedBoneToon, toonMaterial } from "./materials";
+import { createFences, createFireflies, createLanterns, createRocks, createTrees } from "./animasProps";
+import { DESVAN_GROUND_Y, desvanScenery } from "./desvanProps";
+import { desvanLuz } from "./desvanLuz";
 import { groundBoostMesh } from "./groundBoost";
 import { furnitureMesh } from "./furniture";
 import { paintedAsphaltMesh } from "./paintedAsphalt";
@@ -105,8 +107,12 @@ export function campanarioGeometry(): THREE.BufferGeometry {
  */
 function campanarioLuz(): THREE.BufferGeometry {
   const win = new THREE.CapsuleGeometry(0.42, 1.2, 3, 10);
-  const bell = new THREE.SphereGeometry(0.95, 16, 12);
-  const parts = [bake(bell, M(0, 9.2, 1.85), LLAMA)];
+  // Campana con su perfil (corona, hombro y boca abierta), no una esfera: con el aro en el ecuador se leía como un planeta.
+  const bell = new THREE.LatheGeometry(
+    [[0, -0.62], [0.96, -0.62], [0.86, -0.52], [0.66, -0.25], [0.56, 0.2], [0.5, 0.58], [0.3, 0.76], [0, 0.78]].map(([r, y]) => new THREE.Vector2(r, y)),
+    16,
+  );
+  const parts = [bake(bell, M(0, 9.2, 1.7), LLAMA)];
   for (const yaw of [-Math.PI / 3, 0, Math.PI / 3]) {
     const turn = new THREE.Matrix4().makeRotationY(yaw);
     for (const [y, r, sx, sy] of [[5.6, 1.62, 1, 1], [12.2, 1.45, 0.85, 0.8]] as const) {
@@ -390,44 +396,53 @@ export function lagoonDistance(shape: LagoonShape, x: number, z: number): { d: n
 }
 
 /**
- * Cauce de la laguna: tira de triángulos con ancho variable más un óvalo.
- * `aCentre` vale 1 en el eje y 0 en la orilla (color y espuma). Posiciones en mundo (x, z).
+ * Agua de la laguna: una rejilla con los mismos vértices y la misma diagonal que el terreno. `aDepth` es la profundidad
+ * (nivel del agua − altura de la malla de terreno dibujada) en cada vértice y el fragment descarta lo que queda por encima
+ * de 0, así la orilla es exactamente la intersección del nivel con el terreno (irregular, sigue la cuenca) y no un óvalo.
+ * Solo entran las celdas con agua a menos de 6 m del contorno de la laguna. Posiciones en mundo; el nivel va en `y`.
  */
-export function lagoonGeometry(shape: LagoonShape): THREE.BufferGeometry {
-  const pos: number[] = [];
-  const cen: number[] = [];
-  const idx: number[] = [];
-  const { mid, rx, rz, rivers } = shape;
-  pos.push(mid.x, 0, mid.z);
-  cen.push(1);
-  const seg = 32;
-  for (let i = 0; i < seg; i++) {
-    const a = (i / seg) * Math.PI * 2;
-    const k = 1 + 0.08 * Math.sin(a * 3);
-    pos.push(mid.x + Math.cos(a) * rx * k, 0, mid.z + Math.sin(a) * rz * k);
-    cen.push(0);
-    idx.push(0, 1 + i, 1 + ((i + 1) % seg));
+export function lagoonWaterGeometry(shape: LagoonShape, grid: Float32Array, waterY: number): THREE.BufferGeometry {
+  const { x0, z0, n, step, stepZ } = GRID;
+  const W = n + 1;
+  const depth = new Float32Array(W * W);
+  const level = new Float32Array(W * W);
+  const near = new Uint8Array(W * W);
+  for (let j = 0; j <= n; j++) {
+    for (let i = 0; i <= n; i++) {
+      const k = j * W + i;
+      const { d, lift } = lagoonDistance(shape, x0 + i * step, z0 + j * stepZ);
+      level[k] = waterY + lift;
+      depth[k] = level[k]! - grid[k]!;
+      near[k] = d < 6 ? 1 : 0;
+    }
   }
-  for (const river of rivers) {
-    const base = pos.length / 3;
-    for (let i = 0; i < river.length; i++) {
-      const c = river[i]!;
-      const a = river[Math.max(0, i - 1)]!;
-      const b = river[Math.min(river.length - 1, i + 1)]!;
-      const tl = Math.hypot(b.x - a.x, b.z - a.z) || 1;
-      const lx = -(b.z - a.z) / tl;
-      const lz = (b.x - a.x) / tl;
-      pos.push(c.x + lx * c.half, c.lift, c.z + lz * c.half, c.x, c.lift, c.z, c.x - lx * c.half, c.lift, c.z - lz * c.half);
-      cen.push(0, 1, 0);
-      if (i < river.length - 1) {
-        const o = base + i * 3;
-        idx.push(o, o + 3, o + 1, o + 1, o + 3, o + 4, o + 1, o + 4, o + 2, o + 2, o + 4, o + 5);
-      }
+  const remap = new Int32Array(W * W).fill(-1);
+  const pos: number[] = [];
+  const dep: number[] = [];
+  const idx: number[] = [];
+  const vertex = (i: number, j: number) => {
+    const k = j * W + i;
+    if (remap[k]! < 0) {
+      remap[k] = pos.length / 3;
+      pos.push(x0 + i * step, level[k]!, z0 + j * stepZ);
+      dep.push(depth[k]!);
+    }
+    return remap[k]!;
+  };
+  for (let j = 0; j < n; j++) {
+    for (let i = 0; i < n; i++) {
+      const ks = [j * W + i, j * W + i + 1, (j + 1) * W + i, (j + 1) * W + i + 1];
+      if (!ks.some((k) => depth[k]! > 0 && near[k])) continue;
+      const a = vertex(i, j);
+      const b = vertex(i + 1, j);
+      const c = vertex(i, j + 1);
+      const e = vertex(i + 1, j + 1);
+      idx.push(a, c, b, b, c, e);
     }
   }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(pos), 3));
-  geo.setAttribute("aCentre", new THREE.BufferAttribute(new Float32Array(cen), 1));
+  geo.setAttribute("aDepth", new THREE.BufferAttribute(new Float32Array(dep), 1));
   geo.setIndex(idx);
   return geo;
 }
@@ -448,6 +463,20 @@ function vnoise(x: number, z: number) {
   const c = vhash(ix, iz + 1);
   const d = vhash(ix + 1, iz + 1);
   return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+}
+
+/**
+ * Perfil de la cuenca: el fondo baja hasta ~4 m bajo el agua hacia el centro (el agua se hace más oscura y profunda) y la orilla
+ * es una línea irregular (±3,5 m de ruido sobre la distancia). Fuera, el borde de tierra queda entre 0,45 y 1,3 m POR ENCIMA del
+ * nivel del agua, con margen distinto en cada tramo, y sube hasta una meseta como mucho 1,2 m más alta; `terrainHeightField` la
+ * funde con el terreno de siempre a 12–34 m de la orilla (el terreno de alrededor estaba por debajo del agua). El agua no es un plano que corta
+ * el suelo en un óvalo: se recorta donde el terreno queda por debajo de su nivel (ver `lagoonWaterMesh`).
+ */
+export function lagoonProfile(x: number, z: number, d: number, level: number) {
+  const dn = d + 7 * (vnoise(x * 0.04 + 11, z * 0.04 + 5) - 0.5);
+  if (dn < 0) return level - 4.2 * (1 - Math.exp(dn / 8));
+  const bank = 0.45 + 0.85 * vnoise(x * 0.07 + 2, z * 0.07 + 8);
+  return level + bank * (1 - Math.exp(-dn / 1.2)) + Math.min(Math.max(0, dn - 3) * 0.12, 1.2);
 }
 
 /**
@@ -483,6 +512,7 @@ export function terrainHeightField(track: Track, shape: LagoonShape, waterY: num
       const lagoonFar = THREE.MathUtils.smoothstep(lagoonDistance(shape, x, z).d, 8, 22);
       h += berm * (3 + 3 * vnoise(c.distance * 0.11, 9.1)) * (1 - airborne) * lagoonFar;
     }
+    let cap = Infinity;
     // Otros tramos de pista (por debajo o por encima): el terreno no los tapa ni los deja flotando.
     for (const q of samples) {
       let sep = Math.abs(q.d - c.distance);
@@ -491,14 +521,17 @@ export function terrainHeightField(track: Track, shape: LagoonShape, waterY: num
       const dd = Math.max(0, Math.hypot(x - q.x, z - q.z) - q.r);
       if (dd > 60) continue;
       h = Math.min(h, q.y - 4.5 + dd * 0.45);
+      cap = Math.min(cap, q.y - 4.5 + dd * 0.45);
       out = Math.min(out, dd);
     }
     const amp = 4 + 11 * vnoise(x * 0.012 + 3, z * 0.012);
     const bumps = vnoise(x * 0.045, z * 0.045) * 0.65 + vnoise(x * 0.11, z * 0.11) * 0.35;
     h += amp * bumps * THREE.MathUtils.smoothstep(out, 8, 42);
     const { d, lift } = lagoonDistance(shape, x, z);
-    // Junto a la recta de salida la orilla cae en talud empinado: el arcén ancho de arriba se conserva.
-    h = Math.min(h, waterY + lift - 1.2 + Math.max(0, d) * (0.45 + 1.4 * shoulder));
+    const rim = lagoonProfile(x, z, d, waterY + lift);
+    const near = 1 - THREE.MathUtils.smoothstep(d, 12, 34);
+    // La meseta de la orilla no sube por encima de la calzada propia (si está cerca) ni tapa otros tramos de pista.
+    h = rim > h ? Math.min(h + (rim - h) * near, Math.max(h, Math.min(cap, out < 20 ? roadY - 1.0 : Infinity))) : h + (rim - h) * near;
     // Isla-colina del campanario, al final del río: el agua la rodea.
     if (hill) {
       const hd = Math.hypot(x - hill.x, z - hill.z);
@@ -511,36 +544,64 @@ export function terrainHeightField(track: Track, shape: LagoonShape, waterY: num
 
 /**
  * Terreno de hierba toon morada a los lados de la pista: rejilla con la altura de `terrainHeightField`,
- * partida en 5×5 trozos para que el frustum culling descarte lo que no se ve (cada trozo, una llamada).
+ * partida en 3×3 trozos para que el frustum culling descarte lo que no se ve (cada trozo, una llamada).
  * Color por vértice #2E2547 → #5B4E7A (más claro en las lomas). Normales por diferencias centrales: sin costuras.
  */
-export function terrainMeshes(height: (x: number, z: number) => number, groundY: number, material: THREE.Material): THREE.Mesh[] {
-  const x0 = -380;
-  const z0 = -300;
-  const n = 100;
-  const chunks = 5;
-  const step = 760 / n;
-  const stepZ = step * 1.05;
+const GRID = { x0: -380, z0: -300, n: 100, step: 7.6, stepZ: 7.98 };
+
+/** Alturas del terreno en los vértices de la malla (se comparten con la malla del agua). */
+export function terrainGrid(height: (x: number, z: number) => number) {
+  const { x0, z0, n, step, stepZ } = GRID;
   const W = n + 1;
   const h = new Float32Array(W * W);
+  for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) h[j * W + i] = height(x0 + i * step, z0 + j * stepZ);
+  return h;
+}
+
+/** Altura de la malla de terreno dibujada (interpolación por triángulos, con la misma diagonal que `terrainMeshes`). */
+export function terrainMeshHeight(h: Float32Array, x: number, z: number) {
+  const { x0, z0, n, step, stepZ } = GRID;
+  const gx = THREE.MathUtils.clamp((x - x0) / step, 0, n - 1e-6);
+  const gz = THREE.MathUtils.clamp((z - z0) / stepZ, 0, n - 1e-6);
+  const i = Math.floor(gx);
+  const j = Math.floor(gz);
+  const fx = gx - i;
+  const fz = gz - j;
+  const W = n + 1;
+  const h00 = h[j * W + i]!;
+  const h10 = h[j * W + i + 1]!;
+  const h01 = h[(j + 1) * W + i]!;
+  const h11 = h[(j + 1) * W + i + 1]!;
+  return fx + fz <= 1 ? h00 + fx * (h10 - h00) + fz * (h01 - h00) : h11 + (1 - fx) * (h01 - h11) + (1 - fz) * (h10 - h11);
+}
+
+export function terrainMeshes(height: (x: number, z: number) => number, groundY: number, material: THREE.Material, grid = terrainGrid(height)): THREE.Mesh[] {
+  const { x0, z0, n, step, stepZ } = GRID;
+  const chunks = 3;
+  const W = n + 1;
+  const h = grid;
   const px = (i: number) => x0 + i * step;
   const pz = (j: number) => z0 + j * stepZ;
-  for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) h[j * W + i] = height(px(i), pz(j));
   const at = (i: number, j: number) => h[Math.min(n, Math.max(0, j)) * W + Math.min(n, Math.max(0, i))]!;
   // Un tono por encima de la paleta: el sombreado toon y la niebla lo oscurecen hasta ~#2E2547 → #5B4E7A.
   const lo = new THREE.Color(0x5b3fb0);
   const hi = new THREE.Color(0x9b6bff);
   const tmp = new THREE.Color();
   const meshes: THREE.Mesh[] = [];
-  const cells = n / chunks;
+  // Fronteras de los trozos en celdas (el último puede ser un poco mayor si n no es múltiplo de `chunks`).
+  const edge = (k: number) => Math.round((k * n) / chunks);
   for (let cj = 0; cj < chunks; cj++) {
     for (let ci = 0; ci < chunks; ci++) {
       const pos: number[] = [];
       const nor: number[] = [];
       const col: number[] = [];
       const idx: number[] = [];
-      for (let j = cj * cells; j <= (cj + 1) * cells; j++) {
-        for (let i = ci * cells; i <= (ci + 1) * cells; i++) {
+      const i0 = edge(ci);
+      const j0 = edge(cj);
+      const cellsX = edge(ci + 1) - i0;
+      const cellsZ = edge(cj + 1) - j0;
+      for (let j = j0; j <= j0 + cellsZ; j++) {
+        for (let i = i0; i <= i0 + cellsX; i++) {
           const y = at(i, j);
           pos.push(px(i), y, pz(j));
           const nx = (at(i - 1, j) - at(i + 1, j)) / (2 * step);
@@ -552,9 +613,9 @@ export function terrainMeshes(height: (x: number, z: number) => number, groundY:
           col.push(tmp.r, tmp.g, tmp.b);
         }
       }
-      const row = cells + 1;
-      for (let j = 0; j < cells; j++) {
-        for (let i = 0; i < cells; i++) {
+      const row = cellsX + 1;
+      for (let j = 0; j < cellsZ; j++) {
+        for (let i = 0; i < cellsX; i++) {
           const a = j * row + i;
           idx.push(a, a + row, a + 1, a + 1, a + row, a + row + 1);
         }
@@ -574,23 +635,27 @@ export function terrainMeshes(height: (x: number, z: number) => number, groundY:
 }
 
 const WATER_VERT = /* glsl */ `
-attribute float aCentre;
-varying float vCentre;
+attribute float aDepth;
+uniform float uTime;
+varying float vDepth;
 varying vec2 vXZ;
 #include <fog_pars_vertex>
 void main() {
-  vCentre = aCentre;
+  vDepth = aDepth;
   vXZ = position.xz;
-  vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+  // Ondulación barata: dos senos cruzados, amplitud máxima 2,5 cm.
+  vec3 p = position;
+  p.y += 0.0125 * (sin(position.x * 0.31 + uTime * 1.1) + sin(position.z * 0.43 - uTime * 0.8 + position.x * 0.17));
+  vec4 mvPosition = modelViewMatrix * vec4(p, 1.0);
   gl_Position = projectionMatrix * mvPosition;
   #include <fog_vertex>
 }
 `;
 
-// Color Espectro #3FF2C8 en el eje y #1FA896 en la orilla; ondas y espuma con ruido de valor barato.
+// Degradado por profundidad: #1FA896 en la orilla → #7FFFE0 en lo más hondo (4 m). Espuma en la línea de contacto.
 const WATER_FRAG = /* glsl */ `
 uniform float uTime;
-varying float vCentre;
+varying float vDepth;
 varying vec2 vXZ;
 #include <fog_pars_fragment>
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -601,18 +666,19 @@ float vnoise(vec2 p) {
   return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
 }
 void main() {
+  if (vDepth < 0.0) discard;
   vec2 q = vXZ * 0.16;
   float n = vnoise(q + vec2(uTime * 0.12, uTime * 0.07)) * 0.6 + vnoise(q * 2.3 - vec2(uTime * 0.18, -uTime * 0.1)) * 0.4;
-  float c = clamp(vCentre + (n - 0.5) * 0.35, 0.0, 1.0);
-  vec3 deep = vec3(0.122, 0.659, 0.588);
-  vec3 light = vec3(0.247, 0.949, 0.784);
-  vec3 col = mix(deep, light, smoothstep(0.0, 0.85, c));
-  // Ondas: bandas de espuma que se desplazan, cortadas en escalones (toon).
+  float t = clamp(smoothstep(0.0, 4.0, vDepth) + (n - 0.5) * 0.12, 0.0, 1.0);
+  vec3 shore = vec3(0.122, 0.659, 0.588);
+  vec3 deep = vec3(0.498, 1.0, 0.878);
+  vec3 col = mix(shore, deep, t);
+  // Ondas: bandas de espuma que se desplazan, cortadas en escalones (toon). La espuma es el claro de la paleta del agua
+  // (#7FFFE0), no un blanco verdoso fuera de ella: así sigue dentro del degradado Espectro que mide C3.
   float w = sin((vXZ.x * 0.35 + vXZ.y * 0.28) + n * 6.0 - uTime * 1.3);
-  float foam = step(0.82, w * 0.5 + 0.5) * smoothstep(0.1, 0.5, c);
-  col = mix(col, vec3(0.75, 1.0, 0.93), foam * 0.55);
-  // Orilla clara.
-  col = mix(col, vec3(0.80, 1.0, 0.94), (1.0 - smoothstep(0.0, 0.16, vCentre)) * 0.9);
+  col = mix(col, deep, step(0.82, w * 0.5 + 0.5) * smoothstep(0.4, 1.2, vDepth) * 0.6);
+  // Espuma en la línea de contacto con la tierra (ancho irregular).
+  col = mix(col, deep, (1.0 - smoothstep(0.25, 0.75 + 0.35 * n, vDepth)) * 0.95);
   gl_FragColor = vec4(col, 1.0);
   // La niebla solo apaga el agua a medias: el río lejano tiene que seguir brillando como un camino de luz.
   #ifdef USE_FOG
@@ -622,14 +688,13 @@ void main() {
 `;
 
 function lagoonMaterial() {
-  const mat = new THREE.ShaderMaterial({
+  return new THREE.ShaderMaterial({
     uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uTime: { value: 0 } }]),
     vertexShader: WATER_VERT,
     fragmentShader: WATER_FRAG,
     fog: true,
     side: THREE.DoubleSide,
   });
-  return mat;
 }
 
 /**
@@ -691,17 +756,22 @@ export function decorateAnimas(scene: THREE.Object3D, track: Track, def: TrackDe
   const spot = pointAt(track, 92, 16);
   const towerFoot = { x: spot.x, z: spot.z };
   const placeTower = (groundY: number) => {
-    const tower = new THREE.Mesh(campanarioGeometry(), bone);
+    // El aro de la campana va horneado en la malla del campanario (misma piel de hueso): una llamada menos.
+    // Va en la boca de la campana, y detrás hay un hueco arqueado en Noche (el campanario de ejemplo1).
+    const ring = new THREE.TorusGeometry(0.98, 0.1, 6, 16);
+    const arch = new THREE.CapsuleGeometry(1.25, 1.1, 3, 12);
+    const tower = new THREE.Mesh(
+      merge([campanarioGeometry(), bake(ring, M(0, 8.6, 1.7, Math.PI / 2), HUESO), bake(arch, M(0, 9.2, 1.45, 0, 0, 0, 1, 1, 0.3), PALETTE.noche)]),
+      bone,
+    );
+    ring.dispose();
+    arch.dispose();
     tower.position.set(spot.x, groundY - 0.4, spot.z);
     tower.scale.setScalar(2.1);
     // De cara a la parrilla (d = 18), no a la calzada de al lado: así la campana y las ventanas se ven desde la salida.
     const grid = pointAt(track, 18, 0);
     tower.rotation.y = Math.atan2(grid.x - spot.x, grid.z - spot.z);
     tower.add(new THREE.Mesh(campanarioLuz(), new THREE.MeshBasicMaterial({ vertexColors: true })));
-    const bellRing = new THREE.Mesh(new THREE.TorusGeometry(1.15, 0.12, 8, 16), boneToonMaterial());
-    bellRing.position.set(0, 9.2, 1.85);
-    bellRing.rotation.x = Math.PI / 2;
-    tower.add(bellRing);
     tower.name = "campanario";
     scene.add(tower);
   };
@@ -714,22 +784,18 @@ export function decorateAnimas(scene: THREE.Object3D, track: Track, def: TrackDe
     const jaw = new THREE.Mesh(jawLocalGeometry(), bone);
     placeOnTrack(jaw, lip.x, lip.y, lip.z, lip.heading);
     jaw.name = "mandibula";
-    const brasaMat = new THREE.MeshBasicMaterial({ color: BRASA });
-    for (let i = 0; i < 3; i++) {
-      const band = new THREE.Mesh(new THREE.BoxGeometry(7.4, 0.22, 0.42), brasaMat);
-      band.position.set(0, 0.85 + i * 0.48, -0.35);
-      jaw.add(band);
-    }
-    scene.add(jaw);
-    const eyeGeo = new THREE.SphereGeometry(0.78, 12, 10);
-    const eyes = new THREE.InstancedMesh(eyeGeo, new THREE.MeshBasicMaterial({ color: ANIMA }), 2);
+    // Bandas Brasa y ojos Ánima: emisivos (sin luz), en una sola malla con color por vértice y en coordenadas de mundo.
     const base = new THREE.Matrix4().makeRotationY(lip.heading);
     base.setPosition(lip.x, lip.y, lip.z);
+    const bandBox = new THREE.BoxGeometry(7.4, 0.22, 0.42);
+    const eyeGeo = new THREE.SphereGeometry(0.78, 12, 10);
+    const glow: THREE.BufferGeometry[] = [0, 1, 2].map((i) => bake(bandBox, base.clone().multiply(M(0, 0.85 + i * 0.48, -0.35)), BRASA));
     // Cuencas en la cara del cráneo, mirando a quien se acerca.
-    for (const [i, x] of [-1.35, 1.35].entries()) {
-      const local = M(x, 11.4, -1.15);
-      eyes.setMatrixAt(i, base.clone().multiply(local));
-    }
+    for (const x of [-1.35, 1.35]) glow.push(bake(eyeGeo, base.clone().multiply(M(x, 11.4, -1.15)), ANIMA));
+    bandBox.dispose();
+    eyeGeo.dispose();
+    scene.add(jaw);
+    const eyes = new THREE.Mesh(merge(glow), new THREE.MeshBasicMaterial({ vertexColors: true }));
     eyes.frustumCulled = false;
     eyes.name = "ojos-calavera";
     scene.add(eyes);
@@ -777,37 +843,47 @@ export function decorateAnimas(scene: THREE.Object3D, track: Track, def: TrackDe
     const lip2 = pointAt(track, big.to);
     const mid = { x: (towerFoot.x + lip2.x) / 2 + 6, z: Math.max(towerFoot.z, lip2.z) - 56 };
     const shape = lagoonShape(mid, towerFoot);
-    const lagoon = new THREE.Mesh(lagoonGeometry(shape), lagoonMaterial());
     const height = terrainHeightField(track, shape, waterY, GROUND_Y, { x: spot.x, z: spot.z, top: waterY + 14 });
-    for (const chunk of terrainMeshes(height, GROUND_Y, animasTerrainMaterial())) scene.add(chunk);
+    const grid = terrainGrid(height);
+    const lagoon = new THREE.Mesh(lagoonWaterGeometry(shape, grid, waterY), lagoonMaterial());
+    for (const chunk of terrainMeshes(height, GROUND_Y, animasTerrainMaterial(), grid)) scene.add(chunk);
     placeTower(height(towerFoot.x, towerFoot.z));
     towerPlaced = true;
-    lagoon.position.y = waterY;
     lagoon.renderOrder = 0; // después del cielo (-1): el río lejano queda a más de 230 m, fuera de la cúpula
     lagoon.frustumCulled = false;
     lagoon.name = "laguna";
     const waterMat = lagoon.material as THREE.ShaderMaterial;
     lagoon.onBeforeRender = () => {
-      waterMat.uniforms.uTime!.value = performance.now() / 1000;
+      waterMat.uniforms.uTime!.value = segundosEscena();
     };
     scene.add(lagoon);
     scene.add(riverGlow(shape, waterY));
 
     // Árboles, farolillos y vallas de hueso. `height` es el mismo terreno que se dibuja.
-    for (const mesh of createTrees(track, height, (x, z) => lagoonDistance(shape, x, z).d > 8)) scene.add(mesh);
-    for (const mesh of createFillTrees(track, height, (x, z) => lagoonDistance(shape, x, z).d > 8)) scene.add(mesh);
-    scene.add(createRocks(track, height, (x, z) => lagoonDistance(shape, x, z).d > 8));
+    for (const mesh of createTrees(track, height, (x, z) => lagoonDistance(shape, x, z).d > 8, 66, (x, z) => lagoonDistance(shape, x, z).d > 3)) scene.add(mesh);
+    for (const mesh of createRocks(track, height, (x, z) => lagoonDistance(shape, x, z).d > 8)) scene.add(mesh);
     const lanterns = createLanterns(track, height, { x: shape.mid.x, z: shape.mid.z, y: waterY, rx: shape.rx, rz: shape.rz });
     scene.add(lanterns.bodies, lanterns.halos);
-    if (lanterns.poles) scene.add(lanterns.poles);
     scene.add(createFireflies({ x: shape.mid.x, z: shape.mid.z, y: waterY, rx: shape.rx, rz: shape.rz }, shape.rivers));
-    const fences = createFences(track);
+    const fences = createFences(track, 3.4, 150, [[94, 150]]); // + postes a los dos bordes del encuadre de d-laguna
+    // Los postes de farolillo (Sombra, 480 triángulos) van dentro de la malla de la cuerda de las vallas: una llamada menos.
+    if (lanterns.poles) {
+      const rope = fences.rope.geometry;
+      fences.rope.geometry = merge([rope, lanterns.poles.geometry]);
+      rope.dispose();
+      lanterns.poles.geometry.dispose();
+    }
     scene.add(fences.posts, fences.rope);
   }
 
   if (def.theme === "desvan") {
     // Sin campanario ni laguna: muebles gigantes de juguete a los lados (una malla por celda de 170 m).
     for (const mesh of desvanScenery(track, def)) scene.add(mesh);
+    for (const mesh of desvanLuz(track, def)) scene.add(mesh);
+    // Farolillos de papel con halo aditivo (los mismos de la Laguna, instanciados y sin luces): puntos cálidos Brasa/Llama junto a la pista.
+    const lanterns = createLanterns(track, () => DESVAN_GROUND_Y, null, 26);
+    scene.add(lanterns.bodies, lanterns.halos);
+    if (lanterns.poles) scene.add(lanterns.poles);
   } else if (!towerPlaced) placeTower(spot.y);
 
   const pumpkinMark = def.landmarks?.find((m) => m.kind === "calabaza");

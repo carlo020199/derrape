@@ -1,3 +1,4 @@
+import { segundosEscena } from "./relojFoto";
 import * as THREE from "three";
 import { isPadType, pointAt, surfaceY, type PadType, type Track } from "@derrape/shared";
 import { PALETTE } from "./materials";
@@ -174,7 +175,7 @@ export function groundBoostMesh(track: Track): THREE.Mesh | null {
   mesh.name = "turbos-suelo";
   mesh.renderOrder = 1;
   mesh.onBeforeRender = () => {
-    uTime.value = (performance.now() / 1000) % 1000;
+    uTime.value = segundosEscena() % 1000;
   };
   return mesh;
 }

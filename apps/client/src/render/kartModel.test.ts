@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { Mesh } from "three";
 import { CHARACTERS, KARTS } from "@derrape/shared";
-import { createKartModel, disposeKartModelCache, triangleCount, type KartModel } from "./kartModel";
+import { Quaternion, Vector3 } from "three";
+import { createKartModel, disposeKartModelCache, exhaustAxis, triangleCount, type KartModel } from "./kartModel";
 import { buildChispas, buildLia } from "./pilots";
 
 function modelTris(m: KartModel) {
@@ -55,7 +56,19 @@ describe("pilotos y karts redondeados", () => {
           if (o.name === "contorno") shells.push(o as Mesh);
         });
         expect(shells.length).toBeGreaterThanOrEqual(2);
-        for (const s of shells) expect(s.scale.x).toBeCloseTo(1.04);
+        // Los demás conservan el casco escalado 1,04. Los pilotos del release llevan el contorno inflado 0,025 m por las normales (grosor uniforme), sin escalar.
+        const release = c.id === "lia" || c.id === "calavera-chispas";
+        if (!release) for (const s of shells) expect(s.scale.x).toBeCloseTo(1.04);
+        else for (const s of shells) {
+          expect(s.scale.x).toBeCloseTo(1);
+          const base = s.parent!.children.find((o) => o !== s && (o as Mesh).isMesh) as Mesh;
+          const a = s.geometry.getAttribute("position");
+          const b = base.geometry.getAttribute("position");
+          expect(a.count).toBe(b.count);
+          let moved = 0;
+          for (let i = 0; i < a.count; i += 37) moved = Math.max(moved, Math.hypot(a.getX(i) - b.getX(i), a.getY(i) - b.getY(i), a.getZ(i) - b.getZ(i)));
+          expect(moved).toBeCloseTo(0.025, 3);
+        }
         expect(m.exhausts.length).toBeGreaterThan(0);
         for (const e of m.exhausts) expect(e.position.z).toBeLessThan(0.2);
       }
@@ -76,6 +89,47 @@ describe("pilotos y karts redondeados", () => {
     // Medianoche tiene dos faros con halo; Hueso, ninguno.
     expect(createKartModel(0xff6a1f, "calavera-chispas", "medianoche").lamps).toHaveLength(2);
     expect(createKartModel(0xff6a1f, "lia", "hueso").lamps).toHaveLength(0);
+  });
+
+  it("los escapes son hijos rígidos del chasis: al girar el kart, su posición y rotación locales no cambian", () => {
+    for (const k of KARTS) {
+      const m = createKartModel(0xff6a1f, "lia", k.id);
+      const before = m.exhausts.map((e) => ({ p: e.position.clone(), q: e.quaternion.clone() }));
+      const localAxis = m.exhausts.map((e) => exhaustAxis(e, new Vector3()).applyQuaternion(m.root.quaternion.clone().invert()));
+      for (let i = 0; i < 90; i++) {
+        m.root.rotation.y = i * 0.2;
+        m.body.rotation.y = Math.sin(i) * 0.5;
+        m.body.rotation.z = Math.cos(i) * 0.2;
+        m.animate(i * 0.05, 1 / 60, i % 7 === 0, i / 60);
+        m.setMood(i % 3 === 0 ? "glance" : "idle", i / 60);
+      }
+      m.exhausts.forEach((e, i) => {
+        expect(e.parent, `${k.id} escape ${i}`).toBe(m.body);
+        expect(e.children).toHaveLength(0);
+        expect(e.position.distanceTo(before[i]!.p)).toBe(0);
+        expect(e.quaternion.equals(before[i]!.q)).toBe(true);
+        expect(e.quaternion).toBeInstanceOf(Quaternion);
+        // El eje de salida en el mundo es el eje local fijo girado por el chasis: sale por detrás, no hacia la cámara.
+        const world = exhaustAxis(e, new Vector3());
+        const expected = before[i]!.q.clone();
+        const axis = new Vector3(0, 0, 1).applyQuaternion(expected);
+        m.body.updateWorldMatrix(true, false);
+        expect(world.distanceTo(axis.transformDirection(m.body.matrixWorld))).toBeLessThan(1e-6);
+        expect(axis.z).toBeLessThan(0);
+        expect(localAxis[i]!.z).toBeLessThan(0);
+      });
+    }
+    disposeKartModelCache();
+  });
+
+  it("la llama sale por el eje propio de cada escape, no por un vector común (el de antes se desviaba del tubo)", () => {
+    const m = createKartModel(0xff6a1f, "lia", "derrapin");
+    const old = new Vector3(0, 0.28, -1).normalize();
+    const angles = m.exhausts.map((e) => (exhaustAxis(e, new Vector3()).angleTo(old) * 180) / Math.PI);
+    // Con el vector común de antes la llama se salía del tubo más de 5° (9,4° medidos).
+    expect(Math.max(...angles)).toBeGreaterThan(5);
+    for (const e of m.exhausts) expect(exhaustAxis(e, new Vector3()).length()).toBeCloseTo(1, 6);
+    disposeKartModelCache();
   });
 
   it("C8: la cabeza mide entre el 45 y el 50 % del piloto sentado", () => {

@@ -41,7 +41,9 @@ class Pool<T extends THREE.Object3D> {
 
 export class ItemsView {
   readonly group = new THREE.Group();
-  private boxes: THREE.Mesh[] = [];
+  /** Todas las cajas de objetos en una sola llamada de dibujo. */
+  private boxes: THREE.InstancedMesh | null = null;
+  private readonly dummy = new THREE.Object3D();
   private oils: Pool<THREE.Mesh>;
   private rockets: Pool<THREE.Group>;
   private time = 0;
@@ -49,11 +51,11 @@ export class ItemsView {
   constructor(world: ItemWorld) {
     const boxGeo = new THREE.BoxGeometry(1.3, 1.3, 1.3);
     const boxMat = new THREE.MeshBasicMaterial({ map: questionTexture(), transparent: true, opacity: 0.9 });
-    for (const b of world.boxes) {
-      const m = new THREE.Mesh(boxGeo, boxMat);
-      m.position.set(b.x, 1.1, b.z);
-      this.group.add(m);
-      this.boxes.push(m);
+    if (world.boxes.length) {
+      this.boxes = new THREE.InstancedMesh(boxGeo, boxMat, world.boxes.length);
+      this.boxes.name = "cajas-objeto";
+      this.boxes.frustumCulled = false;
+      this.group.add(this.boxes);
     }
 
     const oilGeo = new THREE.CircleGeometry(1.7, 20);
@@ -82,14 +84,21 @@ export class ItemsView {
 
   update(world: ItemWorld, dt: number) {
     this.time += dt;
-    world.boxes.forEach((b, i) => {
-      const m = this.boxes[i]!;
-      m.visible = b.respawn === 0;
-      m.rotation.set(0.4, this.time * 1.5 + i, 0.2);
-      const c = closestPoint(world.track, b.x, b.z);
-      const base = world.track.relief ? surfaceY(c) : 0;
-      m.position.y = base + 1.1 + Math.sin(this.time * 2.5 + i) * 0.15;
-    });
+    const boxes = this.boxes;
+    if (boxes) {
+      const d = this.dummy;
+      world.boxes.forEach((b, i) => {
+        const c = closestPoint(world.track, b.x, b.z);
+        const base = world.track.relief ? surfaceY(c) : 0;
+        d.position.set(b.x, base + 1.1 + Math.sin(this.time * 2.5 + i) * 0.15, b.z);
+        d.rotation.set(0.4, this.time * 1.5 + i, 0.2);
+        // Una caja recogida (en reaparición) se esconde con escala 0.
+        d.scale.setScalar(b.respawn === 0 ? 1 : 0);
+        d.updateMatrix();
+        boxes.setMatrixAt(i, d.matrix);
+      });
+      boxes.instanceMatrix.needsUpdate = true;
+    }
 
     const oils = this.oils.show(world.oils.length);
     world.oils.forEach((o, i) => {

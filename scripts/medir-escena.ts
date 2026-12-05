@@ -1,6 +1,8 @@
 // Cuenta llamadas de dibujo y triángulos de una carrera en la parrilla.
 // Misma regla que el renderer: un objeto entra entero si su esfera toca el frustum
-// (un InstancedMesh no descarta instancias sueltas). Sin WebGL: el canvas se simula.
+// (un InstancedMesh no descarta instancias sueltas; un BatchedMesh sí, instancia a instancia, y cuenta una llamada).
+// Sin WebGL: el canvas se simula. ARBOLES=celdas mide los árboles como InstancedMesh por celdas (sin BatchedMesh).
+// KARTS=4 npm run medir mide con 4 karts en la parrilla (por defecto 8).
 
 import * as THREE from "three";
 import { TRACKS, buildTrackFromDef, gridPose, pointAt } from "@derrape/shared";
@@ -12,7 +14,11 @@ import { BlobShadows } from "../apps/client/src/render/blobShadow";
 import { Fire } from "../apps/client/src/render/flames";
 import { ItemsView } from "../apps/client/src/render/itemsView";
 import { createItemBoxes } from "@derrape/shared";
-import { CAMERA } from "../apps/client/src/render/chaseCamera";
+import { CAMERA, placeChase } from "../apps/client/src/render/chaseCamera";
+import { setTreeBatching } from "../apps/client/src/render/animasProps";
+
+// Sin WebGL no se puede detectar WEBGL_multi_draw: se fuerza el camino que usará un navegador que la tenga.
+setTreeBatching(process.env.ARBOLES !== "celdas");
 
 const g = globalThis as { document?: unknown };
 if (!g.document) {
@@ -53,6 +59,28 @@ function count(scene: THREE.Scene, camera: THREE.Camera) {
     const mesh = obj as THREE.Mesh;
     if (!mesh.geometry) return;
     for (let p: THREE.Object3D | null = mesh; p; p = p.parent) if (!p.visible) return;
+    const batched = mesh as THREE.BatchedMesh;
+    if (batched.isBatchedMesh && batched.perObjectFrustumCulled) {
+      // Misma prueba que BatchedMesh.onBeforeRender: esfera de cada instancia contra el frustum, en coordenadas de mundo.
+      let tris = 0;
+      const sphere = new THREE.Sphere();
+      const m = new THREE.Matrix4();
+      const range: { count?: number } = {};
+      for (let i = 0; i < batched.instanceCount; i++) {
+        if (!batched.getVisibleAt(i)) continue;
+        const gid = batched.getGeometryIdAt(i);
+        batched.getMatrixAt(i, m);
+        batched.getBoundingSphereAt(gid, sphere)!.applyMatrix4(m).applyMatrix4(batched.matrixWorld);
+        if (!frustum.intersectsSphere(sphere)) continue;
+        batched.getGeometryRangeAt(gid, range);
+        tris += range.count! / 3;
+      }
+      if (tris === 0) return; // multi-draw sin instancias visibles: no hay llamada
+      calls++;
+      triangles += tris;
+      kinds[mesh.name || "batched"] = (kinds[mesh.name || "batched"] ?? 0) + tris;
+      return;
+    }
     if (!(mesh as THREE.InstancedMesh).isInstancedMesh && !mesh.isMesh && !(mesh as unknown as THREE.Points).isPoints) return;
     if (mesh.frustumCulled !== false) {
       const inst = mesh as THREE.InstancedMesh;
@@ -98,16 +126,10 @@ async function one(id: string) {
   new BlobShadows(scene);
   const pose = gridPose(track, 0);
   const cam = new THREE.PerspectiveCamera(CAMERA.baseFov + (track.relief ? CAMERA.reliefPortraitExtraFov : CAMERA.portraitExtraFov), 390 / 844, 0.1, 260);
-  const fx = Math.sin(pose.heading);
-  const fz = Math.cos(pose.heading);
-  // Misma cámara que la carrera: en circuitos con relieve (Ánimas) es la de relieve en vertical.
-  const dist = track.relief ? CAMERA.reliefPortraitDistance : CAMERA.portraitDistance;
-  const height = track.relief ? CAMERA.reliefPortraitHeight : CAMERA.portraitHeight;
-  const look = track.relief ? CAMERA.reliefPortraitLookAhead : CAMERA.lookAhead;
-  cam.position.set(pose.x - fx * dist, pose.y + height, pose.z - fz * dist);
-  cam.lookAt(pose.x + fx * look, pose.y + 0.8, pose.z + fz * look);
+  // Misma cámara que la carrera (ChaseCamera): centrada detrás del kart, en el plano de su rumbo.
+  placeChase(cam, pose.x, pose.y, pose.z, pose.heading, track.relief);
   cam.updateProjectionMatrix();
-  for (let i = 0; i < karts.length; i++) {
+  for (let i = 0; i < Math.min(karts.length, Number(process.env.KARTS ?? karts.length)); i++) {
     const [c, k, color] = karts[i] ?? karts[0]!;
     const model = createKartModel(color, c, k);
     // Delante de la cámara, como en una carrera: si no, la parrilla queda a la espalda y no cuenta.

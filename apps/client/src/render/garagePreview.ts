@@ -14,7 +14,6 @@ export class GaragePreview {
   private camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
   private model: KartModel | null = null;
   private fire: Fire;
-  private flameAt = new THREE.Vector3();
   private cheer = 0;
   private time = 0;
   private last = 0;
@@ -173,14 +172,7 @@ export class GaragePreview {
       this.model.animate(yaw, dt, false, this.time);
       this.model.setMood(this.cheer > 0 ? "celebrate" : "idle", this.time);
       for (const a of this.model.lamps) this.fire.flame(a.getWorldPosition(new THREE.Vector3()), PALETTE.llama, 0.55);
-      const dir = this.flameAt;
-      const local = new THREE.Vector3(0, 0.28, -1).normalize();
-      for (const a of this.model.exhausts) {
-        a.updateWorldMatrix(true, false);
-        const at = a.getWorldPosition(new THREE.Vector3());
-        dir.copy(local).transformDirection(a.matrixWorld);
-        paintExhaust(this.fire, at, dir, this.model.flameLength * 0.35, "idle", this.time, dt);
-      }
+      for (const a of this.model.exhausts) paintExhaust(this.fire, a, this.model.flameLength * 0.35, "idle", this.time);
       for (const a of this.model.ornaments) paintHair(this.fire, a.getWorldPosition(new THREE.Vector3()), this.model.ornamentSpectral, this.time, 1.2);
     }
     this.fire.end(dt);

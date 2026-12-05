@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { Parts, mix, type Vec3 } from "./parts";
-import { buildHuesoKart, buildMedianocheKart, type BuiltKartSkin } from "./kartSkins";
+import { buildHuesoKart, buildMedianocheKart, type BuiltKartSkin, type ExhaustDef } from "./kartSkins";
 import { buildChispas, buildLia, type BuiltPilot } from "./pilots";
 import { PALETTE, driverOutlineMaterial, sharedBoneToon, sharedVertexToon } from "./materials";
 import {
@@ -18,7 +18,10 @@ import {
 // El coche es una malla; el piloto son cuerpo + cabeza, cada uno con contorno por escala.
 // Las llamas no van en la malla: cuelgan de anclas que lee `flames.ts`.
 
-export type Mood = "idle" | "celebrate" | "angry";
+/** Giro de la cabeza (rad) al mirar a la cámara en la cuenta atrás. */
+const GLANCE_YAW = 1.95;
+
+export type Mood = "idle" | "celebrate" | "angry" | "glance";
 
 export interface KartModel {
   root: THREE.Group;
@@ -26,7 +29,7 @@ export interface KartModel {
   body: THREE.Group;
   /** Posiciones locales de las ruedas traseras, para las chispas. */
   rearWheels: THREE.Vector3[];
-  /** Bocas de escape, en el chasis. */
+  /** Bocas de escape: hijos rígidos de `body`, con posición y rotación locales fijas; su eje +Z es el de salida (ver `exhaustAxis`). */
   exhausts: THREE.Object3D[];
   /** Faros delanteros (Medianoche): reciben un halo aditivo. */
   lamps: THREE.Object3D[];
@@ -70,7 +73,7 @@ interface BuiltKart {
   lamps?: THREE.Vector3[];
   seat: THREE.Vector3;
   rear: THREE.Vector3[];
-  exhausts: THREE.Vector3[];
+  exhausts: ExhaustDef[];
 }
 
 interface BuiltDriver {
@@ -205,14 +208,14 @@ function buildKartGeometry(look: KartLook, color: number): BuiltKart {
   }
 
   // Escapes: 4 en los pesados, pareja central en Derrapín, 2 en el resto.
-  const exhausts: THREE.Vector3[] = [];
+  const exhausts: ExhaustDef[] = [];
   const tilt = -Math.PI / 2 + (25 * Math.PI) / 180;
   const dir = new THREE.Vector3(0, 1, 0).applyEuler(new THREE.Euler(tilt, 0, 0));
   const addExhaust = (x: number, y: number, z: number) => {
     const mouth = new THREE.Vector3(x, y, z);
     const center = mouth.clone().addScaledVector(dir, -0.28);
     p.cyl(0.09, 0.15, 0.7, MARFIL, [center.x, center.y, center.z], [tilt, 0, 0]);
-    exhausts.push(mouth);
+    exhausts.push({ pos: mouth, dir: dir.clone() });
   };
   const ey = yBody + 0.06;
   const ez = -len * 0.58;
@@ -475,6 +478,23 @@ function pin(parent: THREE.Object3D, pos: THREE.Vector3) {
   return o;
 }
 
+/** Boca de escape fija en el chasis: +Z local = eje de salida. No se toca nunca después (ni ruedas, ni volante, ni cámara). */
+function pinExhaust(parent: THREE.Object3D, e: ExhaustDef) {
+  const o = pin(parent, e.pos);
+  o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), e.dir);
+  o.matrixAutoUpdate = false;
+  o.updateMatrix();
+  o.name = "escape";
+  return o;
+}
+
+const _axisZ = new THREE.Vector3(0, 0, 1);
+/** Eje de salida del escape en el mundo (sale por detrás del chasis, nunca mira a la cámara). */
+export function exhaustAxis(pin: THREE.Object3D, out: THREE.Vector3) {
+  pin.updateWorldMatrix(true, false);
+  return out.copy(_axisZ).transformDirection(pin.matrixWorld);
+}
+
 /** Color de la carrocería del modelo barato: el de la piel si tiene paleta propia, si no el del jugador. */
 function lodBody(look: KartLook, color: number) {
   return look.skin === "hueso" ? HUESO : look.skin === "medianoche" ? SOMBRA : color;
@@ -511,9 +531,25 @@ function buildLod(look: KartLook, color: number, c: CharacterDef): { kart: THREE
   return { kart: p.build(), driver: d.build() };
 }
 
-function outlined(geo: THREE.BufferGeometry, parent: THREE.Object3D) {
-  const shell = new THREE.Mesh(geo, outlineMat);
-  shell.scale.setScalar(1.04);
+const shellCache = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
+/** Copia de la malla inflada 0,025 m a lo largo de sus normales: grosor uniforme (el escalado desde el origen ensucia cuencas y dientes). */
+function inflated(geo: THREE.BufferGeometry, d = 0.025): THREE.BufferGeometry {
+  let out = shellCache.get(geo);
+  if (out) return out;
+  out = geo.clone();
+  const pos = out.getAttribute("position");
+  const nor = out.getAttribute("normal");
+  for (let i = 0; i < pos.count; i++) pos.setXYZ(i, pos.getX(i) + nor.getX(i) * d, pos.getY(i) + nor.getY(i) * d, pos.getZ(i) + nor.getZ(i) * d);
+  pos.needsUpdate = true;
+  out.userData.shared = true;
+  shellCache.set(geo, out);
+  return out;
+}
+
+/** Contorno + malla. `even`: contorno de grosor uniforme (pilotos del release); si no, el casco escalado de siempre. */
+function outlined(geo: THREE.BufferGeometry, parent: THREE.Object3D, even = false) {
+  const shell = new THREE.Mesh(even ? inflated(geo) : geo, outlineMat);
+  if (!even) shell.scale.setScalar(1.04);
   shell.name = "contorno";
   parent.add(shell);
   parent.add(new THREE.Mesh(geo, boneMat));
@@ -553,7 +589,7 @@ export function createKartModel(color: number = BRASA, characterId: string = DEF
   body.add(hiKart);
   const glowMesh = parts.glow ? new THREE.Mesh(parts.glow, sharedGlowMaterial()) : null;
   if (glowMesh) body.add(glowMesh);
-  const exhausts = parts.exhausts.map((pos) => pin(body, pos));
+  const exhausts = parts.exhausts.map((e) => pinExhaust(body, e));
   const lamps = (parts.lamps ?? []).map((pos) => pin(body, pos));
   const lod = buildLod(kart.look, color, character);
   lod.kart.userData.shared = false;
@@ -581,16 +617,16 @@ export function createKartModel(color: number = BRASA, characterId: string = DEF
   let eyes: THREE.Mesh;
 
   if (pilot) {
-    shells.push(outlined(pilot.body, driverBody));
+    shells.push(outlined(pilot.body, driverBody, true));
     head.position.copy(pilot.headPos);
-    shells.push(outlined(pilot.head, head));
+    shells.push(outlined(pilot.head, head, true));
     eyes = new THREE.Mesh(pilot.eyes, eyeMat);
     head.add(eyes);
     pilot.arms.forEach((a, i) => {
       const g = new THREE.Group();
       g.position.copy(a.pivot);
       g.rotation.set(ARM_REST, 0, 0);
-      shells.push(outlined(a.geo, g));
+      shells.push(outlined(a.geo, g, true));
       driver.add(g);
       armPivots[i] = g;
       hiExtra.push(g);
@@ -635,6 +671,7 @@ export function createKartModel(color: number = BRASA, characterId: string = DEF
   let lastHeading: number | null = null;
   let steer = 0;
   let armsUp = 0;
+  let glanceYaw = 0;
   let wasBoosting = false;
   let bounceT = 1;
   const baseEyeColor = eyeMat.color.getHex();
@@ -702,7 +739,9 @@ export function createKartModel(color: number = BRASA, characterId: string = DEF
         g.rotation.set(ARM_REST - 2.2 * armsUp + Math.sin(time * 12 + i * Math.PI) * 0.25 * armsUp, 0, side * (0.1 + 0.35 * armsUp));
       });
       const bounce = bounceT < 1 ? Math.sin(Math.PI * bounceT) * 0.08 : 0;
-      head.rotation.y = steer * 0.4;
+      // Mirada por encima del hombro hacia la cámara (que va a la izquierda del kart): enseña cuencas y dientes.
+      glanceYaw += ((next === "glance" ? GLANCE_YAW : 0) - glanceYaw) * Math.min(1, dt * 6);
+      head.rotation.y = steer * 0.4 + glanceYaw;
       if (next === "celebrate") {
         driver.position.y = baseY + Math.abs(Math.sin(time * 8)) * 0.12 + bounce;
         driver.rotation.set(0, Math.sin(time * 6) * 0.35, 0);
