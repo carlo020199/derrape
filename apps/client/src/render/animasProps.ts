@@ -685,6 +685,61 @@ const SKY_LAKE: [number, number, number, number][] = [
   [-42.3, 161.7, 45, 10.5],
 ];
 
+/**
+ * Grandes y altos repartidos por toda la vuelta (siguen la línea central): uno cada `LAP.stride` m, alternando lados,
+ * 15–36 m por encima del suelo y a 8–22 m del eje, y otra familia en la tangente (80–230 m por delante: en las curvas la línea central se sale del encuadre), para que haya varios en el tercio medio-superior con la cámara en cualquier punto.
+ * Salen de la misma malla instanciada y del mismo halo que los demás: +0 llamadas.
+ */
+export const LAP = {
+  stride: 30,
+  /** Distancia lateral al eje (m) y altura sobre la calzada (m). */
+  latMin: 8,
+  latMax: 22,
+  hMin: 15,
+  hMax: 36,
+  /** Los de la tangente: uno cada `tanStride` m, a `tanMin`–`tanMax` m por delante del punto y hasta `tanAcross` m a cada lado. */
+  tanStride: 20,
+  tanMin: 80,
+  tanMax: 230,
+  tanAcross: 25,
+  /** Escala (m) de los de la línea central y de los de la tangente (crece con la distancia para que se lean). */
+  nearScale: [4, 6.5] as [number, number],
+  farScale: [3.6, 7] as [number, number],
+  /** Tramos [desde, hasta) en metros donde no se ponen (ya los cubre SKY_START). */
+  skip: [[1390, 1492], [0, 60]] as [number, number][],
+};
+
+/** Cuántos farolillos se dibujan como máximo en un fotograma: los más cercanos dentro del frustum (el resto no se ve). */
+const LANTERN_DRAW_MAX = 48;
+
+/** Farolillos grandes de la vuelta: posición y escala. Se separan de `createLanterns` para poder barrer la cobertura sin WebGL. */
+export function lapLanterns(track: Track, height: (x: number, z: number) => number, cfg = LAP): { x: number; y: number; z: number; scale: number }[] {
+  const out: { x: number; y: number; z: number; scale: number }[] = [];
+  const put = (x: number, z: number, groundY: number, k: number, scale: number) => {
+    const h = cfg.hMin + (((k * 13) % 7) / 6) * (cfg.hMax - cfg.hMin);
+    out.push({ x, y: Math.max(groundY, height(x, z)) + h, z, scale });
+  };
+  const skipped = (d: number) => cfg.skip.some(([a, b]) => d >= a && d < b);
+  // Siguiendo la línea central, alternando lados.
+  for (let k = 0; k * cfg.stride < track.length; k++) {
+    const d = (k + 0.5) * cfg.stride;
+    if (skipped(d)) continue;
+    const at = pointAt(track, d, (k % 2 === 0 ? 1 : -1) * (cfg.latMin + ((k * 7) % 5) * ((cfg.latMax - cfg.latMin) / 4)));
+    put(at.x, at.z, at.y, k, cfg.nearScale[0] + (((k * 13) % 7) / 6) * (cfg.nearScale[1] - cfg.nearScale[0]));
+  }
+  // En la tangente: en las curvas la línea central se sale del encuadre; estos quedan delante de la cámara recta, sobre lo que haya al otro lado.
+  for (let k = 0; k * cfg.tanStride < track.length; k++) {
+    const d = (k + 0.25) * cfg.tanStride;
+    if (skipped(d)) continue;
+    const at = pointAt(track, d);
+    const ahead = cfg.tanMin + ((k * 5) % 4) * ((cfg.tanMax - cfg.tanMin) / 3);
+    const across = (k % 2 === 0 ? 1 : -1) * (((k * 3) % 5) / 4) * cfg.tanAcross;
+    const fx = Math.sin(at.heading), fz = Math.cos(at.heading);
+    put(at.x + fx * ahead + fz * across, at.z + fz * ahead - fx * across, at.y, k + 3, cfg.farScale[0] + ((ahead - cfg.tanMin) / (cfg.tanMax - cfg.tanMin)) * (cfg.farScale[1] - cfg.farScale[0]));
+  }
+  return out;
+}
+
 export interface Lanterns {
   bodies: THREE.InstancedMesh;
   halos: THREE.Mesh;
@@ -725,21 +780,63 @@ export function createLanterns(track: Track, height: (x: number, z: number) => n
   if (over) {
     for (const [dx, dz, h, scale] of SKY_LAKE) spots.push({ x: over.x + dx, y: over.y + h, z: over.z + dz, pole: false, heading: 0, scale });
   }
-  const bodies = new THREE.InstancedMesh(lanternGeometry(), lanternMaterial(), spots.length);
-  const offsets = new Float32Array(spots.length * 3);
-  const scales = new Float32Array(spots.length);
+  for (const l of lapLanterns(track, height)) spots.push({ ...l, pole: false, heading: 0 });
+  const total = spots.length;
+  const shown = Math.min(total, LANTERN_DRAW_MAX);
+  const allMat = new Float32Array(total * 16);
+  const allOff = new Float32Array(total * 4); // x, y, z, escala
   const m = new THREE.Matrix4();
   spots.forEach((s, i) => {
-    bodies.setMatrixAt(i, m.compose(new THREE.Vector3(s.x, s.y, s.z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.sin(i * 1.3) * 0.06), new THREE.Vector3(s.scale, s.scale, s.scale)));
-    offsets.set([s.x, s.y, s.z], i * 3);
-    scales[i] = s.scale;
+    m.compose(new THREE.Vector3(s.x, s.y, s.z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.sin(i * 1.3) * 0.06), new THREE.Vector3(s.scale, s.scale, s.scale));
+    m.toArray(allMat, i * 16);
+    allOff.set([s.x, s.y, s.z, s.scale], i * 4);
   });
-  bodies.count = spots.length;
+  const bodies = new THREE.InstancedMesh(lanternGeometry(), lanternMaterial(), shown);
+  const offsets = new Float32Array(shown * 3);
+  const scales = new Float32Array(shown);
+  bodies.count = shown;
   bodies.frustumCulled = false;
   bodies.name = "farolillos";
-  bodies.onBeforeRender = () => {
+  // Cada fotograma se copian al buffer solo los más cercanos dentro del frustum (el InstancedMesh no descarta instancias
+  // sueltas: sin esto, cada farolillo de la vuelta sumaría ~140 triángulos a todas las tomas).
+  const order = new Uint16Array(total);
+  const dist = new Float32Array(total);
+  const frustum = new THREE.Frustum();
+  const viewProj = new THREE.Matrix4();
+  const sphere = new THREE.Sphere();
+  const selectNearest = (camera: THREE.Camera) => {
+    frustum.setFromProjectionMatrix(viewProj.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+    const ex = camera.matrixWorld.elements[12]!, ey = camera.matrixWorld.elements[13]!, ez = camera.matrixWorld.elements[14]!;
+    let n = 0;
+    for (let i = 0; i < total; i++) {
+      // El halo es el que más sobresale: radio 1,2 × escala × 2,4 / 2.
+      sphere.center.set(allOff[i * 4]!, allOff[i * 4 + 1]!, allOff[i * 4 + 2]!);
+      sphere.radius = allOff[i * 4 + 3]! * 1.3;
+      if (!frustum.intersectsSphere(sphere)) continue;
+      dist[i] = Math.hypot(sphere.center.x - ex, sphere.center.y - ey, sphere.center.z - ez);
+      order[n++] = i;
+    }
+    const sel = order.subarray(0, n).sort((a, b) => dist[a]! - dist[b]!);
+    const count = Math.min(n, shown);
+    const mat = bodies.instanceMatrix.array as Float32Array;
+    for (let j = 0; j < count; j++) {
+      const i = sel[j]!;
+      mat.set(allMat.subarray(i * 16, i * 16 + 16), j * 16);
+      offsets[j * 3] = allOff[i * 4]!;
+      offsets[j * 3 + 1] = allOff[i * 4 + 1]!;
+      offsets[j * 3 + 2] = allOff[i * 4 + 2]!;
+      scales[j] = allOff[i * 4 + 3]!;
+    }
+    bodies.count = count;
+    halo.instanceCount = count;
+    bodies.instanceMatrix.needsUpdate = true;
+    haloOffset.needsUpdate = true;
+    haloScale.needsUpdate = true;
+  };
+  bodies.onBeforeRender = (_r, _s, camera) => {
     const shader = bodies.material.userData.shader as { uniforms: { uTime: { value: number } } } | undefined;
     if (shader) shader.uniforms.uTime.value = performance.now() / 1000;
+    selectNearest(camera);
   };
 
   const quad = new THREE.PlaneGeometry(1, 1);
@@ -747,9 +844,11 @@ export function createLanterns(track: Track, height: (x: number, z: number) => n
   halo.index = quad.index;
   halo.setAttribute("position", quad.getAttribute("position"));
   halo.setAttribute("uv", quad.getAttribute("uv"));
-  halo.setAttribute("aOffset", new THREE.InstancedBufferAttribute(offsets, 3));
-  halo.setAttribute("aScale", new THREE.InstancedBufferAttribute(scales, 1));
-  halo.instanceCount = spots.length;
+  const haloOffset = new THREE.InstancedBufferAttribute(offsets, 3);
+  const haloScale = new THREE.InstancedBufferAttribute(scales, 1);
+  halo.setAttribute("aOffset", haloOffset);
+  halo.setAttribute("aScale", haloScale);
+  halo.instanceCount = shown;
   const haloMat = new THREE.ShaderMaterial({
     uniforms: { uTime: { value: 0 } },
     vertexShader: HALO_VERT,
@@ -780,5 +879,5 @@ export function createLanterns(track: Track, height: (x: number, z: number) => n
     poles.frustumCulled = false;
     poles.name = "postes-farolillo";
   }
-  return { bodies, halos, poles, count: spots.length };
+  return { bodies, halos, poles, count: total };
 }
