@@ -109,9 +109,9 @@ export function createClouds(niebla: number, sombra: number, radius = 218): THRE
   const r = rng(77);
   const parts: { geo: THREE.BufferGeometry; color: number }[] = [];
   const layers = [
-    { n: 16, elev: [0.04, 0.13], size: 26, mix: 0.55 },
-    { n: 12, elev: [0.13, 0.25], size: 34, mix: 0.3 },
-    { n: 8, elev: [0.25, 0.42], size: 40, mix: 0 },
+    { n: 13, elev: [0.04, 0.13], size: 26, mix: 0.55 },
+    { n: 10, elev: [0.13, 0.25], size: 34, mix: 0.3 },
+    { n: 7, elev: [0.25, 0.42], size: 40, mix: 0 },
   ];
   const base = new THREE.Color(niebla);
   const shade = new THREE.Color(sombra);
@@ -143,7 +143,7 @@ export function createClouds(niebla: number, sombra: number, radius = 218): THRE
         const rad = w * (0.16 + 0.1 * Math.cos((i / (puffs - 1) - 0.5) * Math.PI)) * (0.8 + r() * 0.4);
         // Borde superior claro: Ánima #9B6BFF asoma como un creciente por encima del cuerpo, que baja un poco y se encoge (degradado en tres tonos).
         for (const [color, dy, dz, list, k] of [[bot, -rad * 0.22, 0, bots, 1], [RIM, rad * 0.08, 0.05, rims, 1], [top, -rad * 0.07, 0.07, tops, 0.93], [mid, -rad * 0.1, 0.1, bellies, 0.9]] as const) {
-          const g = new THREE.CircleGeometry(rad * k, 6);
+          const g = new THREE.CircleGeometry(rad * k, 12); // 12 lados: lóbulos redondos (con 6 se leían como hexágonos)
           g.scale(1, 0.6, 1);
           g.applyMatrix4(new THREE.Matrix4().makeTranslation(u, dy * 0.6, dz));
           g.applyMatrix4(place);
