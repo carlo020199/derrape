@@ -364,7 +364,7 @@ export function lagoonShape(mid: { x: number; z: number }, end: { x: number; z: 
       [mid.x, mid.z + rz * 0.6, 14],
     ].map(([x, z]) => new THREE.Vector3(x, 0, z)),
   );
-  const halfs = [60, 68, 76, 70, 44, 26, 14];
+  const halfs = [60, 76, 92, 88, 56, 30, 14];
   const arm: LagoonShape["rivers"][number] = [];
   for (let i = 0; i <= 40; i++) {
     const t = i / 40;
