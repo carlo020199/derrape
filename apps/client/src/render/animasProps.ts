@@ -472,6 +472,7 @@ export function createTrees(track: Track, height: (x: number, z: number) => numb
   }
   // Los arbolillos de relleno son el modelo 3 en pequeño: comparten celda y llamada con los grandes.
   slots.push(...fillTreeSlots(track, height, lagoonClear));
+  slots.push(...lapTreeSlots(track, height, lagoonClear));
   const m = new THREE.Matrix4();
   const up = new THREE.Vector3(0, 1, 0);
   const byModel = geos.map((_, model) =>
@@ -510,6 +511,47 @@ function fillTreeSlots(track: Track, height: (x: number, z: number) => number, l
     if (Math.abs(c.lateral) < c.width / 2 + track.verge + 1.5) continue;
     if (!lagoonClear(at.x, at.z)) continue;
     slots.push({ x: at.x, y: height(at.x, at.z) - 0.15, z: at.z, model: 2, s: 0.85 + rnd() * 0.4, rot: rnd() * Math.PI * 2 });
+  }
+  return slots;
+}
+
+/** Alto y radio de copa de los tres modelos de `treeGeometries` a escala 1 (medidos con la caja de límites). */
+const TREE_H = [11, 8.3, 5.1];
+const TREE_R = [4.3, 3.1, 3];
+/** Primer y último metro de la vuelta con árboles de relleno: la salida (tomas a, b, d) y la meta ya tienen los suyos. */
+const LAP_TREES_FROM = 180;
+const LAP_TREES_STEP = 21;
+
+/**
+ * Árboles de relleno de toda la vuelta, un par cada 21 m. En una partida real la cámara va centrada y la calzada, elevada, queda sobre un
+ * terreno que cae 0,42 m por cada metro: los árboles de siempre (1–2 m de escala) asomaban por debajo del borde y los laterales eran
+ * morado liso. Aquí la escala se ajusta a la caída entre el asfalto y el suelo para que la copa llegue al nivel de la calzada, y el árbol
+ * se aparta del borde lo que mide su copa. Mismos modelos y misma BatchedMesh: no suman llamadas, y solo se dibuja lo que cae en cámara.
+ */
+function lapTreeSlots(track: Track, height: (x: number, z: number) => number, lagoonClear: (x: number, z: number) => boolean): TreeSlot[] {
+  const slots: TreeSlot[] = [];
+  let seed = 31337;
+  const rnd = () => {
+    seed = (seed * 16807) % 2147483647;
+    return (seed - 1) / 2147483646;
+  };
+  let k = 0;
+  for (let d = LAP_TREES_FROM; d < track.length - 70; d += LAP_TREES_STEP) {
+    for (const side of [1, -1]) {
+      const dd = d + (rnd() - 0.5) * LAP_TREES_STEP * 0.6;
+      const p = pointAt(track, dd);
+      const model = (k++ + Math.floor(rnd() * 2)) % 3;
+      const extra = 2.5 + rnd() * 7;
+      // Primera pasada con la escala base para saber el suelo; la copa se acerca al nivel de la calzada, sin pasar de 3,2.
+      const probe = pointAt(track, dd, side * (p.width / 2 + track.verge + extra + TREE_R[model]! * 1.6));
+      const drop = Math.max(0, p.y - height(probe.x, probe.z));
+      const s = THREE.MathUtils.clamp((drop + 3.5 + rnd() * 4) / TREE_H[model]!, 0.9, 3.2);
+      const at = pointAt(track, dd, side * (p.width / 2 + track.verge + extra + TREE_R[model]! * s * 0.65));
+      const c = closestPoint(track, at.x, at.z);
+      if (Math.abs(c.lateral) < c.width / 2 + track.verge + 2.5) continue;
+      if (!lagoonClear(at.x, at.z)) continue;
+      slots.push({ x: at.x, y: height(at.x, at.z) - 0.15, z: at.z, model, s, rot: rnd() * Math.PI * 2 });
+    }
   }
   return slots;
 }

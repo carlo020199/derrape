@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import * as THREE from "three";
-import { TRACKS, buildTrackFromDef, pointAt } from "@derrape/shared";
+import { TRACKS, buildTrackFromDef, closestPoint, pointAt } from "@derrape/shared";
 import { CAMERA, placeChase } from "./chaseCamera";
 import { LAP, createTrees, lapLanterns, setTreeBatching } from "./animasProps";
 
@@ -80,5 +80,40 @@ describe("árboles de la Laguna: BatchedMesh frente a celdas instanciadas", () =
     }
     expect(delLote.reduce((n, l) => n + l.length, 0)).toBeGreaterThanOrEqual(40);
     for (let model = 0; model < 3; model++) expect(claves(delLote[model]!)).toEqual(claves(delasCeldas[model]!));
+  });
+});
+
+describe("árboles de relleno de la vuelta", () => {
+  it("hay árboles a los dos lados de la calzada en cada tramo de 100 m y crecen cuando el suelo cae bajo el asfalto", async () => {
+    const track = buildTrackFromDef(await TRACKS.find((t) => t.id === "laguna-de-las-animas")!.load());
+    setTreeBatching(true);
+    let mesh: THREE.BatchedMesh;
+    try {
+      // Suelo 12 m por debajo de la pista: la escala tiene que crecer para que las copas asomen.
+      mesh = createTrees(track, (x, z) => closestPoint(track, x, z).y - 12, () => true)[0] as THREE.BatchedMesh;
+    } finally {
+      setTreeBatching(null);
+    }
+    let maxEscala = 0;
+    const lados: Record<number, { izq: number; der: number }> = {};
+    const m = new THREE.Matrix4();
+    const pos = new THREE.Vector3();
+    const esc = new THREE.Vector3();
+    for (let i = 0; i < mesh.instanceCount; i++) {
+      mesh.getMatrixAt(i, m);
+      m.decompose(pos, new THREE.Quaternion(), esc);
+      const c = closestPoint(track, pos.x, pos.z);
+      if (c.distance < 180 || c.distance > track.length - 70) continue;
+      const k = Math.floor(c.distance / 100);
+      lados[k] ??= { izq: 0, der: 0 };
+      if (c.lateral > 0) lados[k]!.izq++;
+      else lados[k]!.der++;
+      maxEscala = Math.max(maxEscala, esc.y);
+    }
+    for (let k = 2; k < Math.floor((track.length - 70) / 100); k++) {
+      expect(lados[k]?.izq ?? 0, `izquierda en ${k * 100} m`).toBeGreaterThanOrEqual(2);
+      expect(lados[k]?.der ?? 0, `derecha en ${k * 100} m`).toBeGreaterThanOrEqual(2);
+    }
+    expect(maxEscala).toBeGreaterThan(2.5);
   });
 });
