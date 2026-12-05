@@ -39,8 +39,8 @@ No se han tocado `main`, las ramas `desvan/*`, `/workspace/derrape-cc/repo` ni l
 - **C3:** d-laguna 6,44 % (≥ 6 ✔; Calavera 6,12 %); b 5,90 % (laguna ≥ 3 ✔; Calavera 5,56 %). Sin cambio respecto a pulido-02.
 - **C5** (≥ 4 farolillos en a o b): 14 grandes en banda en a, 3 en b (+ los pequeños). Con Hydrogen, ver «Decisiones».
 - **C7** (región plana mayor ≤ 10 %): a 6,84, b 7,78, c 6,84, d 9,02 (iguales que antes). e-frontal y g-derrape-cerca siguen en 18–20 %, como ya estaban (son tomas extra de cámara de frente/derrape, no de carrera).
-- **C2** morado: 85,1–94,5 % (bajó 0,3–1,6 puntos en a, c y d por los farolillos amarillos; sigue > 55 %).
-- **Presupuesto** (Lía, `renderer.info`): peor toma **60 llamadas** (a y f) y **93 184 triángulos** (c en la primera versión; 93 044 en la final). Calavera: 46–57 llamadas, 66 158–91 190 triángulos.
+- **C2** morado: 85,1–94,5 % (bajó 0,2–1,3 puntos en a, c y d por los farolillos amarillos; sigue > 55 %).
+- **Presupuesto** (Lía, `renderer.info`): peor toma **60 llamadas** (a y f) y **93 044 triángulos** (c-curva-valla; margen 1 956). Calavera: 46–57 llamadas, 66 158–91 190 triángulos.
 - `medir-escena` (no renderiza: cuenta los 48 del buffer como si estuvieran todos): 4 karts 49 → 50 llamadas, 79 975 → 80 579 triángulos; 8 karts 57 → 58 y 81 779 → 82 383.
 
 ## Archivos producidos (rutas absolutas)
