@@ -1,6 +1,6 @@
 ESTADO: COMPLETO
 
-Rama `release1/pulido-03`, creada desde `origin/release1/pulido-02` (3ee86a7, tras `git fetch`). PR (base `release1/pulido-02`, **sin fusionar**): ver el final de este archivo.
+Rama `release1/pulido-03`, creada desde `origin/release1/pulido-02` (3ee86a7, tras `git fetch`). PR **#35** (base `release1/pulido-02`, **sin fusionar**): https://github.com/carlo020199/derrape/pull/35
 No se han tocado `main`, las ramas `desvan/*`, `/workspace/derrape-cc/repo` ni los stashes. El `NOCHE_T1_HECHO.md` del turno anterior está archivado como `NOCHE_T1_pulido02_HECHO.md`.
 
 ## Qué se ha hecho
