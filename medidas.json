@@ -2161,5 +2161,361 @@
         "e": 0.24
       }
     }
+  },
+  "noche04_t1": {
+    "fecha": "2026-12-05",
+    "rama": "release1/pulido-03 (sobre 3ee86a7, release1/pulido-02)",
+    "nota": "Farolillos grandes de Brasa/Llama repartidos en altura por toda la vuelta (≈150, 3,6–7 m, a 15–36 m del suelo; línea central + tangente) en la misma malla instanciada y el mismo halo (+0 llamadas); cada fotograma solo se copian al buffer los que caen en el frustum (≤ 48). El modelo 3 de árbol vuelve a celdas de 150 m (las capturas de pulido-02 eran anteriores a las celdas de 300 m; con ellas c-curva-valla pasaba de 95 000). Antes = pulido-02 HEAD (3ee86a7) capturado con FIJAR_TIEMPO=1 y VUELTA=1 en /tmp; después = docs/screenshots/release1. 'Banda 20–67 %' = farolillos grandes (escala ≥ 4) cuyo centro cae entre el 20 y el 67 % de la altura de la pantalla; 'tercio superior' = 0–33 %. Pendiente de prueba en dispositivo.",
+    "limites": {
+      "capturas": {
+        "calls": 60,
+        "triangles": 95000
+      }
+    },
+    "medir_4_karts": {
+      "antes": {
+        "calls": 49,
+        "triangles": 79975
+      },
+      "despues": {
+        "calls": 50,
+        "triangles": 80579
+      }
+    },
+    "medir_8_karts": {
+      "antes": {
+        "calls": 57,
+        "triangles": 81779
+      },
+      "despues": {
+        "calls": 58,
+        "triangles": 82383
+      }
+    },
+    "medir_nota": "medir-escena no renderiza: cuenta los 48 farolillos que caben en el buffer como si estuvieran todos en el frustum (antes 30). En las capturas reales entran 6–26.",
+    "capturas_lia": {
+      "a-salida": {
+        "antes": {
+          "calls": 59,
+          "triangles": 93476,
+          "c3_lagunaPct": 0.52,
+          "c7_regionPlanaMayorPctPantalla": 6.84,
+          "c2_moradoPct": 91.03,
+          "farolillosGrandesEnPantalla": 10,
+          "farolillosGrandesEnBanda20a67": 10,
+          "farolillosGrandesEnTercioSuperior": 4,
+          "farolillosDibujados": 30
+        },
+        "despues": {
+          "calls": 60,
+          "triangles": 91032,
+          "c3_lagunaPct": 0.52,
+          "c7_regionPlanaMayorPctPantalla": 6.84,
+          "c2_moradoPct": 89.39,
+          "farolillosGrandesEnPantalla": 17,
+          "farolillosGrandesEnBanda20a67": 16,
+          "farolillosGrandesEnTercioSuperior": 8,
+          "farolillosDibujados": 26
+        }
+      },
+      "b-recta-campanario": {
+        "antes": {
+          "calls": 52,
+          "triangles": 85400,
+          "c3_lagunaPct": 5.87,
+          "c7_regionPlanaMayorPctPantalla": 7.78,
+          "c2_moradoPct": 85.8,
+          "farolillosGrandesEnPantalla": 4,
+          "farolillosGrandesEnBanda20a67": 2,
+          "farolillosGrandesEnTercioSuperior": 4,
+          "farolillosDibujados": 30
+        },
+        "despues": {
+          "calls": 53,
+          "triangles": 80296,
+          "c3_lagunaPct": 5.89,
+          "c7_regionPlanaMayorPctPantalla": 7.78,
+          "c2_moradoPct": 85.46,
+          "farolillosGrandesEnPantalla": 5,
+          "farolillosGrandesEnBanda20a67": 3,
+          "farolillosGrandesEnTercioSuperior": 5,
+          "farolillosDibujados": 7
+        }
+      },
+      "c-curva-valla": {
+        "antes": {
+          "calls": 58,
+          "triangles": 99752,
+          "c3_lagunaPct": 0.94,
+          "c7_regionPlanaMayorPctPantalla": 6.84,
+          "c2_moradoPct": 92.96,
+          "farolillosGrandesEnPantalla": 0,
+          "farolillosGrandesEnBanda20a67": 0,
+          "farolillosGrandesEnTercioSuperior": 0,
+          "farolillosDibujados": 30
+        },
+        "despues": {
+          "calls": 57,
+          "triangles": 93184,
+          "c3_lagunaPct": 0.94,
+          "c7_regionPlanaMayorPctPantalla": 6.84,
+          "c2_moradoPct": 92.06,
+          "farolillosGrandesEnPantalla": 10,
+          "farolillosGrandesEnBanda20a67": 4,
+          "farolillosGrandesEnTercioSuperior": 9,
+          "farolillosDibujados": 18
+        }
+      },
+      "d-laguna": {
+        "antes": {
+          "calls": 49,
+          "triangles": 76872,
+          "c3_lagunaPct": 6.4,
+          "c7_regionPlanaMayorPctPantalla": 9.02,
+          "c2_moradoPct": 85.28,
+          "farolillosGrandesEnPantalla": 4,
+          "farolillosGrandesEnBanda20a67": 3,
+          "farolillosGrandesEnTercioSuperior": 4,
+          "farolillosDibujados": 30
+        },
+        "despues": {
+          "calls": 49,
+          "triangles": 68012,
+          "c3_lagunaPct": 6.44,
+          "c7_regionPlanaMayorPctPantalla": 9.02,
+          "c2_moradoPct": 85.08,
+          "farolillosGrandesEnPantalla": 5,
+          "farolillosGrandesEnBanda20a67": 4,
+          "farolillosGrandesEnTercioSuperior": 5,
+          "farolillosDibujados": 7
+        }
+      },
+      "e-frontal": {
+        "antes": {
+          "calls": 56,
+          "triangles": 93242,
+          "c3_lagunaPct": 0.69,
+          "c7_regionPlanaMayorPctPantalla": 18.35,
+          "c2_moradoPct": 92.26,
+          "farolillosGrandesEnPantalla": 0,
+          "farolillosGrandesEnBanda20a67": 0,
+          "farolillosGrandesEnTercioSuperior": 0,
+          "farolillosDibujados": 30
+        },
+        "despues": {
+          "calls": 56,
+          "triangles": 87718,
+          "c3_lagunaPct": 0.69,
+          "c7_regionPlanaMayorPctPantalla": 18.35,
+          "c2_moradoPct": 91.9,
+          "farolillosGrandesEnPantalla": 6,
+          "farolillosGrandesEnBanda20a67": 6,
+          "farolillosGrandesEnTercioSuperior": 4,
+          "farolillosDibujados": 8
+        }
+      },
+      "f-derrape": {
+        "antes": {
+          "calls": 59,
+          "triangles": 93484,
+          "c3_lagunaPct": 0.57,
+          "c7_regionPlanaMayorPctPantalla": 7.78,
+          "c2_moradoPct": 88.93,
+          "farolillosGrandesEnPantalla": 9,
+          "farolillosGrandesEnBanda20a67": 9,
+          "farolillosGrandesEnTercioSuperior": 4,
+          "farolillosDibujados": 30
+        },
+        "despues": {
+          "calls": 60,
+          "triangles": 90336,
+          "c3_lagunaPct": 0.57,
+          "c7_regionPlanaMayorPctPantalla": 7.78,
+          "c2_moradoPct": 87.97,
+          "farolillosGrandesEnPantalla": 14,
+          "farolillosGrandesEnBanda20a67": 13,
+          "farolillosGrandesEnTercioSuperior": 8,
+          "farolillosDibujados": 21
+        }
+      },
+      "g-derrape-cerca": {
+        "antes": {
+          "calls": 58,
+          "triangles": 93474,
+          "c3_lagunaPct": 1.02,
+          "c7_regionPlanaMayorPctPantalla": 19.29,
+          "c2_moradoPct": 84.89,
+          "farolillosGrandesEnPantalla": 7,
+          "farolillosGrandesEnBanda20a67": 7,
+          "farolillosGrandesEnTercioSuperior": 5,
+          "farolillosDibujados": 30
+        },
+        "despues": {
+          "calls": 59,
+          "triangles": 90338,
+          "c3_lagunaPct": 1.07,
+          "c7_regionPlanaMayorPctPantalla": 19.29,
+          "c2_moradoPct": 84.15,
+          "farolillosGrandesEnPantalla": 11,
+          "farolillosGrandesEnBanda20a67": 11,
+          "farolillosGrandesEnTercioSuperior": 8,
+          "farolillosDibujados": 21
+        }
+      },
+      "vuelta-25": {
+        "antes": {
+          "calls": 53,
+          "triangles": 80992,
+          "c3_lagunaPct": 0.49,
+          "c7_regionPlanaMayorPctPantalla": 7.16,
+          "c2_moradoPct": 94.76,
+          "farolillosGrandesEnPantalla": 0,
+          "farolillosGrandesEnBanda20a67": 0,
+          "farolillosGrandesEnTercioSuperior": 0,
+          "farolillosDibujados": 30
+        },
+        "despues": {
+          "calls": 54,
+          "triangles": 78556,
+          "c3_lagunaPct": 0.49,
+          "c7_regionPlanaMayorPctPantalla": 7.16,
+          "c2_moradoPct": 92.96,
+          "farolillosGrandesEnPantalla": 17,
+          "farolillosGrandesEnBanda20a67": 14,
+          "farolillosGrandesEnTercioSuperior": 14,
+          "farolillosDibujados": 22
+        },
+        "nota": "toma nueva de vuelta"
+      },
+      "vuelta-55": {
+        "antes": {
+          "calls": 56,
+          "triangles": 92956,
+          "c3_lagunaPct": 0.51,
+          "c7_regionPlanaMayorPctPantalla": 7.16,
+          "c2_moradoPct": 94.99,
+          "farolillosGrandesEnPantalla": 0,
+          "farolillosGrandesEnBanda20a67": 0,
+          "farolillosGrandesEnTercioSuperior": 0,
+          "farolillosDibujados": 30
+        },
+        "despues": {
+          "calls": 57,
+          "triangles": 90992,
+          "c3_lagunaPct": 0.5,
+          "c7_regionPlanaMayorPctPantalla": 7.16,
+          "c2_moradoPct": 94.15,
+          "farolillosGrandesEnPantalla": 16,
+          "farolillosGrandesEnBanda20a67": 16,
+          "farolillosGrandesEnTercioSuperior": 6,
+          "farolillosDibujados": 24
+        },
+        "nota": "toma nueva de vuelta"
+      },
+      "vuelta-82": {
+        "antes": {
+          "calls": 50,
+          "triangles": 79850,
+          "c3_lagunaPct": 0.55,
+          "c7_regionPlanaMayorPctPantalla": 11.82,
+          "c2_moradoPct": 93.8,
+          "farolillosGrandesEnPantalla": 0,
+          "farolillosGrandesEnBanda20a67": 0,
+          "farolillosGrandesEnTercioSuperior": 0,
+          "farolillosDibujados": 30
+        },
+        "despues": {
+          "calls": 56,
+          "triangles": 85670,
+          "c3_lagunaPct": 0.53,
+          "c7_regionPlanaMayorPctPantalla": 7.47,
+          "c2_moradoPct": 93.87,
+          "farolillosGrandesEnPantalla": 6,
+          "farolillosGrandesEnBanda20a67": 5,
+          "farolillosGrandesEnTercioSuperior": 5,
+          "farolillosDibujados": 14
+        },
+        "nota": "toma nueva de vuelta (antes: vuelta-75 a 1118 m del barrido previo, 0 farolillos grandes)"
+      }
+    },
+    "capturas_calavera": {
+      "a-salida": {
+        "calls": 57,
+        "triangles": 89182,
+        "c3_lagunaPct": 0.19,
+        "c7_regionPlanaMayorPctPantalla": 6.84,
+        "c2_moradoPct": 90.33,
+        "farolillosGrandesEnPantalla": 17,
+        "farolillosGrandesEnBanda20a67": 16,
+        "farolillosGrandesEnTercioSuperior": 8,
+        "farolillosDibujados": 26
+      },
+      "b-recta-campanario": {
+        "calls": 50,
+        "triangles": 78446,
+        "c3_lagunaPct": 5.57,
+        "c7_regionPlanaMayorPctPantalla": 7.78,
+        "c2_moradoPct": 86.46,
+        "farolillosGrandesEnPantalla": 5,
+        "farolillosGrandesEnBanda20a67": 3,
+        "farolillosGrandesEnTercioSuperior": 5,
+        "farolillosDibujados": 7
+      },
+      "c-curva-valla": {
+        "calls": 54,
+        "triangles": 91330,
+        "c3_lagunaPct": 0.62,
+        "c7_regionPlanaMayorPctPantalla": 6.84,
+        "c2_moradoPct": 93.01,
+        "farolillosGrandesEnPantalla": 10,
+        "farolillosGrandesEnBanda20a67": 4,
+        "farolillosGrandesEnTercioSuperior": 9,
+        "farolillosDibujados": 18
+      },
+      "d-laguna": {
+        "calls": 46,
+        "triangles": 66158,
+        "c3_lagunaPct": 6.12,
+        "c7_regionPlanaMayorPctPantalla": 9.02,
+        "c2_moradoPct": 86.13,
+        "farolillosGrandesEnPantalla": 5,
+        "farolillosGrandesEnBanda20a67": 4,
+        "farolillosGrandesEnTercioSuperior": 5,
+        "farolillosDibujados": 7
+      },
+      "e-frontal": {
+        "calls": 53,
+        "triangles": 85860,
+        "c3_lagunaPct": 0.13,
+        "c7_regionPlanaMayorPctPantalla": 18.35,
+        "c2_moradoPct": 93.85,
+        "farolillosGrandesEnPantalla": 6,
+        "farolillosGrandesEnBanda20a67": 6,
+        "farolillosGrandesEnTercioSuperior": 4,
+        "farolillosDibujados": 8
+      },
+      "f-derrape": {
+        "calls": 57,
+        "triangles": 88490,
+        "c3_lagunaPct": 0.27,
+        "c7_regionPlanaMayorPctPantalla": 7.16,
+        "c2_moradoPct": 89.1,
+        "farolillosGrandesEnPantalla": 14,
+        "farolillosGrandesEnBanda20a67": 13,
+        "farolillosGrandesEnTercioSuperior": 8,
+        "farolillosDibujados": 21
+      },
+      "g-derrape-cerca": {
+        "calls": 56,
+        "triangles": 88492,
+        "c3_lagunaPct": 0.16,
+        "c7_regionPlanaMayorPctPantalla": 16.49,
+        "c2_moradoPct": 87.2,
+        "farolillosGrandesEnPantalla": 11,
+        "farolillosGrandesEnBanda20a67": 11,
+        "farolillosGrandesEnTercioSuperior": 8,
+        "farolillosDibujados": 21
+      }
+    }
   }
 }
