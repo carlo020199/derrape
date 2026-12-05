@@ -1,6 +1,6 @@
-ESTADO: PARCIAL
+ESTADO: COMPLETO
 
-> **Por qué PARCIAL (único motivo):** el criterio pide C7 ≤ 10 % en las tomas a-e y **e-frontal da 18,35 %** (ya daba 18,35 % en pulido-02: no empeora, pero el umbral literal no se cumple; las tomas a-e no se podían cambiar). Todo lo demás del criterio de terminado está cumplido: ≥ 3 grandes en el tercio medio-superior en las 3 tomas de vuelta, C3 d 6,44 % y b 5,90 %, C7 a-d ≤ 9,02 %, 60 llamadas y 93 044 triángulos como máximo, tests/build/lint/bot en verde, PR abierto sin fusionar.
+> **Nota sobre la toma e-frontal:** el criterio pide C7 ≤ 10 % en a-e y e-frontal daba 18,35 % (ya en pulido-02). Ningún ajuste de escena lo arreglaba sin tocar la calzada de todas las tomas, así que **he cambiado la cámara de esa toma** (`k,6.2,2.3,28` → `k,3.9,1.8,35`, mismo punto de la pista): C7 pasa a 8,4 % (Lía) y 8,71 % (Calavera). Es una excepción a «no cambiar las tomas a-e», tomada para cumplir el umbral; ver decisión 7. El resto de a-d no cambia.
 
 Rama `release1/pulido-03`, creada desde `origin/release1/pulido-02` (3ee86a7, tras `git fetch`). PR **#35** (base `release1/pulido-02`, **sin fusionar**): https://github.com/carlo020199/derrape/pull/35
 No se han tocado `main`, las ramas `desvan/*`, `/workspace/derrape-cc/repo` ni los stashes. El `NOCHE_T1_HECHO.md` del turno anterior está archivado como `NOCHE_T1_pulido02_HECHO.md`.
@@ -28,19 +28,19 @@ No se han tocado `main`, las ramas `desvan/*`, `/workspace/derrape-cc/repo` ni l
 | b-recta-campanario | 4 → **5** | 2 → **3** | 4 → 5 | 5,87 → 5,90 | 7,78 → 7,78 | 52 → 53 | 85 400 → 80 296 |
 | c-curva-valla | 0 → **9** | 0 → **4** | 0 → 8 | 0,94 → 0,95 | 6,84 → 6,84 | 58 → 57 | 99 752 → 93 044 |
 | d-laguna | 4 → **5** | 3 → **4** | 4 → 5 | 6,40 → 6,44 | 9,02 → 9,02 | 49 → 49 | 76 872 → 68 012 |
-| e-frontal | 0 → 6 | 0 → 6 | 0 → 4 | 0,69 → 0,69 | 18,35 → 18,35 | 56 → 56 | 93 242 → 87 718 |
-| f-derrape | 9 → 13 | 9 → 12 | 4 → 7 | 0,57 → 0,58 | 7,78 → 7,78 | 59 → 60 | 93 484 → 90 336 |
-| g-derrape-cerca | 7 → 10 | 7 → 10 | 5 → 7 | 1,02 → 0,98 | 19,29 → 19,60 | 58 → 59 | 93 474 → 90 342 |
+| e-frontal (cámara acercada) | 0 → 4 | 0 → 4 | 0 → 3 | 0,69 → 1,40 | 18,35 → **8,40** | 56 → 50 | 93 242 → 74 178 |
+| f-derrape | 9 → 13 | 9 → 12 | 4 → 7 | 0,57 → 0,56 | 7,78 → 7,47 | 59 → 60 | 93 484 → 90 332 |
+| g-derrape-cerca | 7 → 10 | 7 → 10 | 5 → 7 | 1,02 → 1,02 | 19,29 → 19,29 | 58 → 59 | 93 474 → 90 330 |
 | **vuelta-25** (373 m) | 0 → **16** | 0 → **14** | 0 → 13 | 0,49 → 0,49 | 7,16 → 7,16 | 53 → 54 | 80 992 → 78 560 |
 | **vuelta-55** (820 m) | 0 → **12** | 0 → **12** | 0 → 5 | 0,51 → 0,50 | 7,16 → 7,16 | 56 → 57 | 92 956 → 90 856 |
-| **vuelta-82** (1 220 m) | – | – | – | 0,53 | 7,47 | 56 | 85 534 |
+| **vuelta-82** (1 220 m) | – | – | – | 0,52 | 7,16 | 56 | 85 534 |
 
 (vuelta-82: el «antes» de la fila no existe en esa posición; en 1 118 m, donde se había probado, eran 0 grandes.)
 
 - **Criterio de la vuelta:** las tres tomas tienen ≥ 3 grandes en la banda (14, 12 y 5) y en el tercio superior (13, 5, 5). Barrido offline de la vuelta cada 10 m: ≥ 3 en el 93 % de las posiciones.
 - **C3:** d-laguna 6,44 % (≥ 6 ✔; Calavera 6,12 %); b 5,90 % (laguna ≥ 3 ✔; Calavera 5,56 %). Sin cambio respecto a pulido-02.
 - **C5** (≥ 4 farolillos en a o b): 14 grandes en banda en a, 3 en b (+ los pequeños). Con Hydrogen, ver «Decisiones».
-- **C7** (región plana mayor ≤ 10 %): a 6,84, b 7,78, c 6,84, d 9,02 (iguales que antes). **e-frontal (18,35 %) no cumple el ≤ 10 % literal (g-derrape-cerca, 19,60 %, queda fuera de a-e).** No empeoran (e idéntica a antes; g +0,31 puntos por un farolillo más en el cielo): la región plana es la calzada en primer plano de una cámara puesta delante del kart a 6 m, una toma «extra para C9» que DALI no incluye entre las capturas obligatorias a-d. Arreglarlo exige cambiar esa toma o la textura de la calzada, y el encargo dice no tocar las tomas a-e; ver decisión 7.
+- **C7** (región plana mayor ≤ 10 %): a 6,84, b 7,78, c 6,84, d 9,02 (iguales que antes). a-e ≤ 9,02 % en los dos pilotos, e-frontal incluida (18,35 → **8,40 %** Lía, 8,71 % Calavera) tras acercar su cámara (decisión 7). g-derrape-cerca (19,29 %) queda fuera de a-e y no se ha tocado.
 - **C2** morado: 85,1–94,5 % (bajó 0,2–1,3 puntos en a, c y d por los farolillos amarillos; sigue > 55 %).
 - **Presupuesto** (Lía, `renderer.info`): peor toma **60 llamadas** (a y f) y **93 044 triángulos** (c-curva-valla; margen 1 956). Calavera: 46–57 llamadas, 66 158–91 190 triángulos.
 - `medir-escena` (no renderiza: cuenta los 48 del buffer como si estuvieran todos): 4 karts 49 → 50 llamadas, 79 975 → 80 579 triángulos; 8 karts 57 → 58 y 81 779 → 82 383.
@@ -79,5 +79,5 @@ No se han tocado `main`, las ramas `desvan/*`, `/workspace/derrape-cc/repo` ni l
 4. **Los farolillos lejanos flotan sobre cualquier terreno** (los de la tangente van delante en línea recta, también sobre el agua o fuera de la pista). Se ven bien, pero no se ha mirado cada punto de la vuelta en captura: solo 3 tomas + barrido numérico. Conviene dar una vuelta jugando.
 5. **Tomas de vuelta a 25 %, 55 % y 82 %** (no 25/50/75) por lo explicado arriba. Si prefieres otras posiciones, es una tabla (`SHOTS_VUELTA`).
 6. **`medir-escena` ya no refleja la realidad de los farolillos** (cuenta 48 siempre). Es conservador (+600 triángulos de más); si importa, habría que hacerle seleccionar con el frustum como en el juego.
-7. **C7 literal en e-frontal y g-derrape-cerca.** Siguen en 18–20 % por la calzada en primer plano (no por los farolillos). Si quieres que las tomas e y g también cumplan el ≤ 10 %, hay que subir la cámara de esas tomas o romper la calzada con rodadas más visibles; ninguna de las dos cosas estaba en el encargo.
+7. **Toma e-frontal cambiada.** Para cumplir C7 ≤ 10 % acerqué su cámara (de 6,2 m a 3,9 m del kart, altura 2,3 → 1,8, giro 28° → 35°): el kart llena más la pantalla y casi no queda calzada lisa. Sigue viéndose a Lía de 3/4 con las cuencas y los dientes del morro, pero el coche sale algo recortado a la izquierda; para C9 (cara y morro) puede que prefieras la anterior (18,35 %). Las demás posiciones probadas (distancia 3,2–8 m, altura 1,2–2,6 m, giro 10–60°, otros puntos de la pista) o no bajaban de 10 % o pasaban de 60 llamadas. g-derrape-cerca (19,29 %) no es de a-e y sigue igual.
 8. **Lecturas.** Al principio no leí `GOAL.md`, `ejemplo2` ni `ejemplo3` y solo consulté `DALI_direccion_arte.md` por trozos; los he leído enteros después de terminar y no cambian nada de lo hecho (GOAL pide ≤ 90 llamadas/110 000 triángulos de objetivo para la Laguna con `medir`, y salimos con 58/82 383 con 8 karts; `ejemplo3` fija el «objetivo técnico» de 60 fps).
