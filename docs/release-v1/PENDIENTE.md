@@ -108,3 +108,8 @@ Capturas oficiales a-e (y f, g, selecciones y tomas de vuelta de Lía) regenerad
 **Coste de los arreglos** (triángulos en las capturas, 4 karts, Lía, antes → después): `a-salida` 86 432 → 89 422 (solo las nubes, +2 990; los árboles nuevos empiezan en el metro 180), `b` 68 160 → 71 150, `c-curva-valla` 79 132 → 86 762, `d` 59 632 → 62 622, `vuelta-25` 71 280 → 77 662, `vuelta-55` 78 868 → 87 590, `vuelta-82` 74 218 → 79 808. Llamadas +0. Límite del encargo en el peor encuadre a-e: 89 422 de 95 000 (margen 5 578).
 
 **No verificado**: fps reales en iPhone/Android (pendiente de prueba en dispositivo; los pasos de arriba siguen valiendo, atención a las zonas de la vuelta con más árboles: metros 740 y 820–1 220).
+
+## Capturas oficiales en modo fijo y auditoría (noche 05/12, pulido04_t2)
+- `docs/release-v1/capturas/` (Lía, y `calavera-chispas/`) regeneradas con `&fijo=1`: **es la nueva referencia**. Dos ejecuciones seguidas de a–g con cada piloto: 0,0000 % de píxeles distintos. Las `seleccion-*` no usan el modo fijo (animación del garaje en tiempo real): 0,48 % (Lía) y 0,13 % (Calavera) de píxeles > 8/255 entre dos ejecuciones.
+- `docs/release-v1/capturas/ribera/`: a, b, c y d de la Ribera de las Ánimas con Lía (mismos metros que la Laguna, `TRACK=ribera-de-las-animas`).
+- `npx tsx scripts/auditar-escena.ts laguna-de-las-animas ribera-de-las-animas`: 0 mallas duplicadas, 0 pares planos coincidentes (z-fighting), 3 materiales de aspecto igual con geometría distinta (nubes/colinas, ojos de calavera, árboles/rocas; no cuestan llamadas). Se quitan `boneToonMaterial` e `isShared` (sin uso tras el merge de Desván).

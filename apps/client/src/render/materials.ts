@@ -30,10 +30,6 @@ export function markShared<T extends { userData: { shared?: boolean } }>(resourc
   return resource;
 }
 
-export function isShared(resource: { userData?: { shared?: boolean } } | null | undefined): boolean {
-  return resource?.userData?.shared === true;
-}
-
 let gradient: THREE.DataTexture | null = null;
 
 /**
@@ -84,11 +80,6 @@ function boneGradientMap(): THREE.DataTexture {
   tex.needsUpdate = true;
   boneGradient = markShared(tex);
   return tex;
-}
-
-/** Toon de piezas de hueso: la sombra se queda en #C8B597, no en gris. */
-export function boneToonMaterial(): THREE.MeshToonMaterial {
-  return new THREE.MeshToonMaterial({ color: PALETTE.hueso, gradientMap: boneGradientMap() });
 }
 
 let boneToon: THREE.MeshToonMaterial | null = null;

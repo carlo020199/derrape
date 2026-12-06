@@ -3100,5 +3100,32 @@
     },
     "dentroDePresupuesto": true,
     "nota": "fps en iPhone: pendiente de prueba en dispositivo."
+  },
+  "pulido04_t2": {
+    "cambio": "auditoría de escena Laguna/Ribera sin cambios visuales; capturas oficiales regeneradas en modo fijo; capturas de Ribera; se quitan boneToonMaterial e isShared (sin uso)",
+    "base": "release1/pulido-04 0f72c54",
+    "medir_escena_8karts": {
+      "laguna": {
+        "calls": 54,
+        "triangles": 79761
+      },
+      "ribera": {
+        "calls": 54,
+        "triangles": 81743
+      }
+    },
+    "capturas_repetidas_modo_fijo": {
+      "lia_a-g": "0,0000 %",
+      "calavera-chispas_a-g": "0,0000 %",
+      "seleccion (no usa modo fijo)": {
+        "lia": "0,48 % >8/255",
+        "calavera-chispas": "0,13 % >8/255"
+      }
+    },
+    "auditoria": {
+      "mallas_duplicadas": 0,
+      "pares_planos_coincidentes_zfighting": 0,
+      "materiales_toon_repetidos_con_geometria_distinta": 3
+    }
   }
 }
