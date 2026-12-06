@@ -18,6 +18,10 @@ ESTADO: COMPLETO
 - Números: `npm run medir` (8 karts) Laguna 54 llamadas · 79 761 triángulos, Ribera 54 · 81 743. `renderer.info` en las capturas (4 karts): Lía 46–56 llamadas · 62 622–89 422 triángulos; Calavera 43–53 · 60 776–87 576. C3 (laguna en `d`): 7,56 % Lía, 7,23 % Calavera; en `b` 6,43 % y 6,09 %. Morado 82–94 %, casi negro ≤ 4,6 %.
 - `npm test` 309 verdes, `npm run build` y `npm run lint` con código 0, bot «piloto automático» verde.
 
+## Revisión adicional (Ribera)
+- **C1–C10 sobre las capturas de Ribera (vistas a mano, `ribera/a-salida`, `b-recta`, `c-curva`, `d-ribera`):** C1 pasa (kart ≈ 32 % del ancho, centro ≈ 64 % de la altura, horizonte ≈ 38 %, cámara en picado con cabeza entera); C2 pasa (medido); C3 no aplica en estas tomas (0,5–0,6 %: el río solo asoma a la izquierda; es criterio de la Laguna); C4 pasa (luna circular ≈ 14 % del ancho en `b`, degradado sin bandas, nubes más claras arriba); C5 pasa (≥ 6 farolillos cálidos en `b`, faros emisivos); C6 pasa en `b` (≥ 8 postes-calavera con cuerda a la izquierda, bordillo bicolor y línea Espectro), en `c` solo ~4 y el botón de objeto tapa uno; C7 a ojo pasa (árboles, colinas y vallas en los dos laterales; proxy 6,8–12,8 %, ver propuesta de arriba); C8 (selección de pilotos) y C9 (dientes a 1×) no dependen del circuito y no se han tocado; C10 54 llamadas · 81 743 triángulos con 8 karts. Resultado orientativo: pasaría con los opcionales C4, C5, C6; Ribera no es el objetivo del release.
+- **Efecto visual del arreglo de la colina:** comparadas `a-salida` y `d-ribera` antes/después: la carretera ya no entra en la colina y la cuña de `d` desaparece; Laguna 0,0000 % de diferencia. Fuera de las tomas a–d no he recorrido la vuelta entera de Ribera.
+
 ## Archivos producidos (rutas absolutas)
 - /workspace/derrape-release/scripts/auditar-escena.ts
 - /workspace/derrape-release/apps/client/src/render/materials.ts (solo borra dos exports) y /workspace/derrape-release/apps/client/src/render/animas.ts (límite de la colina)
