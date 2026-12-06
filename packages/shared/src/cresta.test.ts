@@ -287,3 +287,49 @@ describe("turbos: el kart de nuevo en la pista", () => {
     expect(s.boostMult).toBe(1.75);
   });
 });
+
+describe("Cresta del Páramo: forma inspirada en un gran premio de bosque y colinas (Spa)", () => {
+  /** Giro neto (°, + izquierda) del rumbo entre dos distancias. */
+  async function giro(a: number, b: number) {
+    const { track } = await load();
+    let d = ((pointAt(track, b).heading - pointAt(track, a).heading) * 180) / Math.PI;
+    while (d > 180) d -= 360;
+    while (d < -180) d += 360;
+    return d;
+  }
+
+  it("bajada → compresión (izquierda en el valle) → subida peraltada a derechas → cima a izquierdas: la secuencia izquierda-derecha-izquierda con 14 m de bajada y 13 de subida", async () => {
+    const { track } = await load();
+    expect(await giro(100, 160)).toBeGreaterThan(20); // compresión, izquierda
+    expect(await giro(160, 256)).toBeLessThan(-40); // subida, derecha
+    expect(await giro(256, 372)).toBeGreaterThan(50); // cima, izquierda
+    const y = (d: number) => pointAt(track, d).y;
+    // El valle está en la compresión y la subida peraltada gana altura hasta la cima.
+    const valle = Math.min(...Array.from({ length: 40 }, (_, i) => y(150 + i * 3)));
+    expect(valle).toBeLessThan(y(0) - 14);
+    expect(y(335)).toBeGreaterThan(valle + 12);
+    expect(pointAt(track, 205).bank).toBeLessThan(-22);
+  });
+
+  it("recta larga (≥ 190 m sin girar), chicane derecha-izquierda y horquilla de más de 100° con radio < 40 m", async () => {
+    const { track } = await load();
+    expect(Math.abs(await giro(1540, 1730))).toBeLessThan(3);
+    expect(await giro(522, 580)).toBeGreaterThan(30); // chicane, primera curva
+    expect(await giro(605, 663)).toBeLessThan(-30); // chicane, segunda curva (sentido contrario)
+    expect(await giro(666, 742)).toBeGreaterThan(100); // horquilla
+    let minR = Infinity;
+    for (let d = 666; d < 742; d += 2) minR = Math.min(minR, radio(track, d));
+    expect(minR).toBeLessThan(40);
+  });
+
+  it("curvas rápidas enlazadas con peralte que cambia de signo: derecha, cuenco a izquierdas de ≥ 60°, derecha y curva ancha final a izquierdas", async () => {
+    const { track } = await load();
+    expect(await giro(899, 966)).toBeLessThan(-25);
+    expect(await giro(985, 1087)).toBeGreaterThan(60);
+    expect(await giro(1097, 1189)).toBeLessThan(-35);
+    expect(await giro(1379, 1537)).toBeGreaterThan(75);
+    expect(pointAt(track, 930).bank).toBeLessThan(-10);
+    expect(pointAt(track, 1035).bank).toBeGreaterThan(20);
+    expect(pointAt(track, 1140).bank).toBeLessThan(-10);
+  });
+});
