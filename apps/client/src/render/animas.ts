@@ -328,7 +328,7 @@ export interface LagoonShape {
   rivers: { x: number; z: number; half: number; lift: number }[][];
 }
 
-export function lagoonShape(mid: { x: number; z: number }, end: { x: number; z: number }, farPoints?: [number, number][]): LagoonShape {
+export function lagoonShape(mid: { x: number; z: number }, end: { x: number; z: number }, farPoints?: [number, number][], farOpts?: { halfs: number[]; liftSpan: [number, number] }): LagoonShape {
   const rx = 62;
   const rz = 72;
   const dx = end.x - mid.x;
@@ -366,7 +366,8 @@ export function lagoonShape(mid: { x: number; z: number }, end: { x: number; z: 
       ]
     ).map(([x, z]) => new THREE.Vector3(x, 0, z)),
   );
-  const halfs = [60, 76, 92, 88, 56, 30, 14];
+  const halfs = farOpts?.halfs ?? [60, 76, 92, 88, 56, 30, 14];
+  const liftSpan = farOpts?.liftSpan ?? [0.6, 1];
   const arm: LagoonShape["rivers"][number] = [];
   for (let i = 0; i <= 40; i++) {
     const t = i / 40;
@@ -374,7 +375,7 @@ export function lagoonShape(mid: { x: number; z: number }, end: { x: number; z: 
     const f = t * (halfs.length - 1);
     const k = Math.min(halfs.length - 2, Math.floor(f));
     // El río lejano queda más alto que la laguna para que asome por encima del final de la pista vista desde la salida.
-    arm.push({ x: p.x, z: p.z, half: halfs[k]! + (halfs[k + 1]! - halfs[k]!) * (f - k), lift: FAR_LIFT * (1 - THREE.MathUtils.smoothstep(t, 0.6, 1)) });
+    arm.push({ x: p.x, z: p.z, half: halfs[k]! + (halfs[k + 1]! - halfs[k]!) * (f - k), lift: FAR_LIFT * (1 - THREE.MathUtils.smoothstep(t, liftSpan[0], liftSpan[1])) });
   }
   return { mid, rx, rz, rivers: [river, arm] };
 }
@@ -791,7 +792,8 @@ export function lagoonPlan(track: Track) {
     [flightMid.x + out.x * 36, flightMid.z + out.z * 36],
     [mid.x - nx * rz * 0.2, mid.z - nz * rz * 0.2],
   ];
-  return { big, lip, spot, towerFoot, waterY, shape: lagoonShape(mid, towerFoot, far) };
+  // El río llega a nivel del agua antes de la calzada (punto 4 de 6) y se queda a 14 m del borde del arcén a cada lado del salto.
+  return { big, lip, spot, towerFoot, waterY, shape: lagoonShape(mid, towerFoot, far, { halfs: [60, 76, 92, 70, 40, 22, 14], liftSpan: [0.25, 0.6] }) };
 }
 
 export function decorateAnimas(scene: THREE.Object3D, track: Track, def: TrackDef) {
