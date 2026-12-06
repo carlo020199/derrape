@@ -1,7 +1,7 @@
 ESTADO: COMPLETO
 
 ## Qué se ha hecho
-Rama `release1/pulido-04`, PR #37 actualizado **sin fusionar**. No se ha tocado `main`, ni las ramas `desvan/*`, ni los stashes. (El `NOCHE_T4_HECHO.md` anterior está ahora en `docs/release-v1/NOCHE_T4_HECHO_laguna.md`.) Gemini dejó una propuesta (`Cresta del Titán`, tema cañón); la he usado como inspiración de la secuencia de sectores (bajada → compresión → subida peraltada → recta larga → carrusel → chicane/horquilla), pero su plano no cerraba ni respetaba el radio mínimo del kart (el último punto «encara meta» apuntaba hacia atrás), así que el trazado es propio y el tema, el de Ánimas en vez del cañón (ver «Decisiones»).
+Rama `release1/pulido-04`, PR #37 actualizado **sin fusionar**. No se ha tocado `main`, ni las ramas `desvan/*`, ni los stashes. (El `NOCHE_T4_HECHO.md` anterior está ahora en `docs/release-v1/NOCHE_T4_HECHO_laguna.md`.) Gemini dejó una propuesta (`Cresta del Titán`, tema cañón, 2 055 m); la he usado como inspiración de la secuencia de sectores (bajada → compresión → subida peraltada → recta larga → carrusel → chicane/horquilla), pero medida con el motor real (`scripts/evaluar-propuesta-spa.ts`) su poligonal cierra (hueco de 1 m) y es de 2 055 m, pero tiene un **radio mínimo de 7,7 m** y el bot a fondo baja a **7,3 m/s** en curva (punta 26): justo el frenazo que se arregló en la Laguna en T4. Con el criterio de «curva fluida sin frenazos» la descarté como trazado y el mío usa clotoides con radio ≥ 30 m y el tema, el de Ánimas en vez del cañón (ver «Decisiones»).
 
 **Circuito 14 «Cresta del Páramo»** (original, sin nombres oficiales; id `cresta-del-paramo`, sin copa, 3 vueltas), 1 921 m, antihorario, desnivel 18 m. Trazado por poligonal con redondeos de clotoide (`tracks/clotoide.ts`) como la Laguna: sin saltos de radio, cierre exacto, radio mínimo ≥ 30 m. Peralte sacado de la curvatura (máx. 28°, progresivo).
 - **Recta de meta y bajada** (0–107 m) a **La Compresión** (valle, izquierda) y la **Subida del Sepulcro** (derecha, peraltada −28° en plena subida de 13 m), cima en S a la izquierda.
@@ -25,7 +25,7 @@ Rama `release1/pulido-04`, PR #37 actualizado **sin fusionar**. No se ha tocado 
 | Pouhon / Fagnes / Stavelot: curvas rápidas enlazadas | Entrada al Vórtice (der.), el Vórtice (izq. 70°, peralte +28°), salida (der.), la Lanzadera (899–1 295) |
 | Blanchimont: curva rápida final | Gran curva ancha del oeste (1 379–1 537, 85°) con abanico de turbos y salto XL a continuación |
 
-Del plano de Gemini se ha conservado el orden de sectores (bajada → compresión → subida peraltada → recta con salto → carrusel → chicane/horquilla) y la idea de salto grande + raíl; se han cambiado el trazado (no cerraba) y el tema.
+Del plano de Gemini se ha conservado el orden de sectores (bajada → compresión → subida peraltada → recta con salto → carrusel → chicane/horquilla) y la idea de salto grande + raíl; se han cambiado el trazado (radio mínimo 7,7 m, bot a 7,3 m/s) y el tema. Una primera redacción de este informe decía que «no cerraba»: era incorrecto, cierra; el problema es el radio.
 
 **Números medidos**
 
@@ -50,7 +50,7 @@ Para entrar en 95 000 en `a-salida` hubo que bajar a 50 los árboles de relleno 
 - /workspace/derrape-release/packages/shared/src/cresta.test.ts (18 tests: trazado, fluidez, forma tipo Spa (compresión izquierda-derecha-izquierda, recta larga, chicane, horquilla, curvas enlazadas), bot con/sin turbos, 3 tipos de turbo, raíl, cajas, rampas y salto XL)
 - /workspace/derrape-release/apps/client/src/render/animas.ts (`crestaPlan`), themes.ts, props.ts, ../game/raceSession.ts (far 300)
 - /workspace/derrape-release/apps/client/src/render/cresta.test.ts (3 tests: tema, laguna/cauce, terreno bajo la calzada)
-- /workspace/derrape-release/scripts/foto-aerea.ts (vista cenital), foto-rapida.ts y smoke-laguna-bot.ts (variable `TRACK`), medir-escena.ts (`BARRIDO`, `DESDE`, `HASTA`)
+- /workspace/derrape-release/scripts/evaluar-propuesta-spa.ts (mide la propuesta de Gemini con el motor real), foto-aerea.ts (vista cenital), foto-rapida.ts y smoke-laguna-bot.ts (variable `TRACK`), medir-escena.ts (`BARRIDO`, `DESDE`, `HASTA`)
 - /workspace/derrape-release/docs/release-v1/capturas/cresta/plano.png (plano real con sectores, turbos, rampas, altura y peralte), y las fotos a −16, 200, 380, 700, 1 000 y 1 480 m, y `aerea.png`)
 - /workspace/derrape-release/medidas.json (`t5_cresta`), docs/PLAN.md, NOCHE_T5_HECHO.md
 
