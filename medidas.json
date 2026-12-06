@@ -3700,5 +3700,35 @@
       "triangulos95000": true
     },
     "nota": "Para entrar en 95 000 en a-salida con 8 karts hubo que bajar a 50 los árboles de relleno y a 130 postes/3,8 m las vallas en la Cresta (sin ellos: 56 llamadas / 96 697). Pendiente de prueba en iPhone."
+  },
+  "t6_tobogan": {
+    "fecha": "2026-12-06",
+    "metodo": "DESDE=-16 HASTA=0 KARTS=8 BARRIDO=tobogan-de-las-animas npm run medir (sin WebGL, 8 karts, cámara vertical 390×844); renderInfo de scripts/foto-rapida.ts (TRACK=tobogan-de-las-animas).",
+    "circuito": "tobogan-de-las-animas",
+    "tema": "tobogan (variante de la Cresta: mismo mundo; laguna interior TOBOGAN_LAGUNA y cauce bajo el salto XL en crestaPlan)",
+    "aSalida8karts": {
+      "llamadas": 56,
+      "triangulos": 91363
+    },
+    "peorBarrido8karts": {
+      "d": 24,
+      "llamadas": 74,
+      "triangulos": 110171,
+      "nota": "igual que la Cresta (72 / 106 267 en el mismo barrido); dentro de los límites duros 120 / 150 000, fuera del objetivo 60 / 95 000, que se mide en a-salida"
+    },
+    "renderInfoFotos": {
+      "-16": {
+        "llamadas": 54,
+        "triangulos": 93372
+      },
+      "1090": {
+        "llamadas": 52,
+        "triangulos": 85676
+      }
+    },
+    "limite_objetivo": {
+      "llamadas": 60,
+      "triangulos": 95000
+    }
   }
 }
