@@ -127,12 +127,12 @@ const karts = [
 // Mismas posiciones que SHOTS_BASE y SHOTS_VUELTA de capturas-release.ts (metros, lateral, giro en grados).
 const TOMAS: [string, [number, number, number]][] = [
   ["a-salida", [-16, 0, 0]],
-  ["b-recta-campanario", [104, 1.5, 0]],
-  ["c-curva-valla", [740, 0, 0]],
-  ["d-laguna", [108, -3, 0]],
-  ["vuelta-25", [373, 0, 0]],
-  ["vuelta-55", [820, 0, 0]],
-  ["vuelta-82", [1220, 0, 0]],
+  ["b-recta-campanario", [60, 0, 0]],
+  ["c-curva-valla", [330, 0, 0]],
+  ["d-laguna", [230, 0, 0]],
+  ["vuelta-25", [471, 0, 0]],
+  ["vuelta-55", [1037, 0, 0]],
+  ["vuelta-82", [1546, 0, 0]],
 ];
 
 async function one(id: string, toma?: [number, number, number]) {

@@ -163,9 +163,12 @@ describe("agua de la Laguna", () => {
     expect(sorted[Math.floor(sorted.length * 0.1)]!).toBeGreaterThan(0.2);
     expect(sorted[sorted.length - 1]! - sorted[0]!).toBeGreaterThan(0.4);
     // Los karts no tocan el agua: el nivel queda al menos 1,5 m por debajo del asfalto de la zona del salto.
-    for (let d = big.from - 6; d <= big.to + 50; d += 2) {
+    // El nivel del agua es el del óvalo más el desnivel (`lift`) del cauce más cercano: bajo el salto XL el cauce baja para dejar el vuelo libre.
+    for (let d = big.from - 6; d <= big.to + (big.size === "XL" ? 100 : 50); d += 2) {
       const p = pointAt(track, d);
-      expect(p.y - waterY).toBeGreaterThan(1.5);
+      const near = lagoonDistance(shape, p.x, p.z);
+      if (near.d > 40) continue;
+      expect(p.y - (waterY + near.lift), `d=${d}`).toBeGreaterThan(1.5);
     }
   });
 
