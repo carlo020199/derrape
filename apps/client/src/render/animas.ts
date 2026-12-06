@@ -328,7 +328,7 @@ export interface LagoonShape {
   rivers: { x: number; z: number; half: number; lift: number }[][];
 }
 
-export function lagoonShape(mid: { x: number; z: number }, end: { x: number; z: number }): LagoonShape {
+export function lagoonShape(mid: { x: number; z: number }, end: { x: number; z: number }, farPoints?: [number, number][]): LagoonShape {
   const rx = 62;
   const rz = 72;
   const dx = end.x - mid.x;
@@ -354,15 +354,17 @@ export function lagoonShape(mid: { x: number; z: number }, end: { x: number; z: 
   // Río lejano: cruza el valle por detrás del gancho de la pista, justo en la línea de mirada desde la
   // salida, y entra en el óvalo por debajo de la calzada (el talud lo tapa).
   const far = new THREE.CatmullRomCurve3(
-    [
-      [-300, 440, 45],
-      [-170, 400, 50],
-      [-60, 382, 56],
-      [40, 376, 52],
-      [60, 300, 36],
-      [mid.x + 6, 250, 24],
-      [mid.x, mid.z + rz * 0.6, 14],
-    ].map(([x, z]) => new THREE.Vector3(x, 0, z)),
+    (
+      farPoints ?? [
+        [-300, 440],
+        [-170, 400],
+        [-60, 382],
+        [40, 376],
+        [60, 300],
+        [mid.x + 6, 250],
+        [mid.x, mid.z + rz * 0.6],
+      ]
+    ).map(([x, z]) => new THREE.Vector3(x, 0, z)),
   );
   const halfs = [60, 76, 92, 88, 56, 30, 14];
   const arm: LagoonShape["rivers"][number] = [];
@@ -731,6 +733,67 @@ export function riverGlow(shape: LagoonShape, waterY: number, height = 26): THRE
   return mesh;
 }
 
+/**
+ * Dónde van la laguna, el río lejano y el salto grande de un circuito del tema Ánimas.
+ * Con un salto L (Ribera) es lo de siempre: el óvalo en el hueco de la salida al salto. Con un salto XL (la Laguna rediseñada)
+ * el óvalo va pegado a la calzada, a la izquierda del tramo de vuelo (el interior de la curva), y el río lejano cruza el valle
+ * por detrás del circuito y baja bajo la calzada del salto hasta el óvalo.
+ */
+export function lagoonPlan(track: Track) {
+  const big =
+    track.zones.find((z) => z.type === "ramp" && z.size === "L") ?? track.zones.find((z) => z.type === "ramp" && z.size === "XL");
+  if (!big) return null;
+  let low = Infinity;
+  for (let d = big.from - 6; d <= big.to + (big.size === "XL" ? 100 : 50); d += 2) {
+    const p = pointAt(track, d);
+    low = Math.min(low, p.y);
+    low = Math.min(low, surfaceY({ y: p.y, lateral: p.width / 2, bank: p.bank }));
+    low = Math.min(low, surfaceY({ y: p.y, lateral: -p.width / 2, bank: p.bank }));
+  }
+  const waterY = low - 1.8;
+  const spot = pointAt(track, 92, 16);
+  const towerFoot = { x: spot.x, z: spot.z };
+  const lip = pointAt(track, big.to);
+  if (big.size === "L") {
+    const mid = { x: (towerFoot.x + lip.x) / 2 + 6, z: Math.max(towerFoot.z, lip.z) - 56 };
+    return { big, lip, spot, towerFoot, waterY, shape: lagoonShape(mid, towerFoot) };
+  }
+  // XL: óvalo en el interior (izquierda del vuelo), lo más cerca de la calzada que deja 16 m libres hasta el borde del arcén.
+  const rx = 62;
+  const rz = 72;
+  const flightMid = pointAt(track, big.to + 40);
+  const nx = Math.cos(flightMid.heading);
+  const nz = -Math.sin(flightMid.heading);
+  const roads = track.points.filter((_, i) => i % 3 === 0);
+  let mid = { x: flightMid.x + nx * 130, z: flightMid.z + nz * 130 };
+  for (let k = 50; k <= 200; k += 4) {
+    const c = { x: flightMid.x + nx * k, z: flightMid.z + nz * k };
+    let free = Infinity;
+    for (const p of roads) {
+      const d = (Math.hypot((p.x - c.x) / rx, (p.z - c.z) / rz) - 1) * Math.min(rx, rz);
+      free = Math.min(free, d - (p.w / 2 + track.verge));
+    }
+    if (free >= 16) {
+      mid = c;
+      break;
+    }
+  }
+  // Río lejano: cruza el valle por detrás de la parte alta del circuito y entra bajo la calzada del salto, por el lado exterior.
+  let top = -Infinity;
+  for (const p of roads) top = Math.max(top, p.z);
+  const out = { x: -nx, z: -nz };
+  const far: [number, number][] = [
+    [-430, top + 200],
+    [-270, top + 165],
+    [-110, top + 150],
+    [40, top + 140],
+    [flightMid.x + out.x * 120, flightMid.z + out.z * 120],
+    [flightMid.x + out.x * 36, flightMid.z + out.z * 36],
+    [mid.x - nx * rz * 0.2, mid.z - nz * rz * 0.2],
+  ];
+  return { big, lip, spot, towerFoot, waterY, shape: lagoonShape(mid, towerFoot, far) };
+}
+
 export function decorateAnimas(scene: THREE.Object3D, track: Track, def: TrackDef) {
   // Cielo de Ánimas: luna grande sobre la recta de salida, nubes en capas y colinas lejanas.
   // Todo cuelga de la cúpula, así que sigue a la cámara y no cuenta como geometría de pista.
@@ -779,15 +842,19 @@ export function decorateAnimas(scene: THREE.Object3D, track: Track, def: TrackDe
   };
   let towerPlaced = false;
 
-  // Salto L: mandíbula. Los ojos van aparte (un lit sin luz, color ánima).
-  const big = track.zones.find((z) => z.type === "ramp" && z.size === "L");
+  // Salto grande (L en Ribera, XL en la Laguna): mandíbula. Los ojos van aparte (un lit sin luz, color ánima).
+  const plan = def.theme === "desvan" ? null : lagoonPlan(track);
+  const big = plan?.big;
   if (big) {
     const lip = pointAt(track, big.to);
+    // La mandíbula es la del salto L (12 m de largo, labio de 3 m); la XL (16 m, labio de 4 m) tiene la misma pendiente: escala 4/3.
+    const k = big.size === "XL" ? RAMP.XL.len / RAMP.L.len : 1;
     const jaw = new THREE.Mesh(jawLocalGeometry(), bone);
     placeOnTrack(jaw, lip.x, lip.y, lip.z, lip.heading);
+    jaw.scale.setScalar(k);
     jaw.name = "mandibula";
     // Bandas Brasa y ojos Ánima: emisivos (sin luz), en una sola malla con color por vértice y en coordenadas de mundo.
-    const base = new THREE.Matrix4().makeRotationY(lip.heading);
+    const base = new THREE.Matrix4().makeRotationY(lip.heading).scale(new THREE.Vector3(k, k, k));
     base.setPosition(lip.x, lip.y, lip.z);
     const bandBox = new THREE.BoxGeometry(7.4, 0.22, 0.42);
     const eyeGeo = new THREE.SphereGeometry(0.78, 12, 10);
@@ -807,7 +874,8 @@ export function decorateAnimas(scene: THREE.Object3D, track: Track, def: TrackDe
   const humps: THREE.BufferGeometry[] = [];
   const stripes: THREE.BufferGeometry[] = [];
   for (const z of track.zones) {
-    if (z.type !== "ramp" || !z.size || z.size === "L" || z.landBoost) continue;
+    // Los saltos grandes llevan la mandíbula; en el Desván las rampas con turbo de aterrizaje son muebles (furniture.ts).
+    if (z.type !== "ramp" || !z.size || z === big || z.size === "L" || (z.landBoost && def.theme === "desvan")) continue;
     const spec = RAMP[z.size];
     const lip = pointAt(track, z.to);
     const g = humpGeometry(spec.len, spec.lip, Math.min(2.15, lip.width * 0.16), 1.45);
@@ -832,19 +900,8 @@ export function decorateAnimas(scene: THREE.Object3D, track: Track, def: TrackDe
   // Laguna bajo el salto, siempre por debajo del asfalto más bajo de la zona (1,8 m).
   // Es un río de luz: óvalo bajo el salto y un cauce que serpentea hasta el pie del campanario.
   // Una sola malla con ShaderMaterial barato (ruido en UV + tiempo), sin texturas.
-  if (big) {
-    let low = Infinity;
-    for (let d = big.from - 6; d <= big.to + 50; d += 2) {
-      const p = pointAt(track, d);
-      low = Math.min(low, p.y);
-      low = Math.min(low, surfaceY({ y: p.y, lateral: p.width / 2, bank: p.bank }));
-      low = Math.min(low, surfaceY({ y: p.y, lateral: -p.width / 2, bank: p.bank }));
-    }
-    const waterY = low - 1.8;
-    // El óvalo queda en el interior del gancho que forma la pista, entre la recta de salida y el salto.
-    const lip2 = pointAt(track, big.to);
-    const mid = { x: (towerFoot.x + lip2.x) / 2 + 6, z: Math.max(towerFoot.z, lip2.z) - 56 };
-    const shape = lagoonShape(mid, towerFoot);
+  if (plan) {
+    const { waterY, shape } = plan;
     const height = terrainHeightField(track, shape, waterY, GROUND_Y, { x: spot.x, z: spot.z, top: waterY + 14 });
     const grid = terrainGrid(height);
     const lagoon = new THREE.Mesh(lagoonWaterGeometry(shape, grid, waterY), lagoonMaterial());
@@ -905,7 +962,7 @@ export function decorateAnimas(scene: THREE.Object3D, track: Track, def: TrackDe
   const groundPads = groundBoostMesh(track);
   if (groundPads) scene.add(groundPads);
   // Rampas-mueble (Desván): cuñas de tablones o somier con muebles viejos al borde.
-  const furniture = furnitureMesh(track);
+  const furniture = furnitureMesh(track, def.theme);
   if (furniture) scene.add(furniture);
   // Asfalto pintado decorativo (Desván): escapatorias rosa y morada fuera del muro, sin efecto de juego.
   const painted = paintedAsphaltMesh(track, def);

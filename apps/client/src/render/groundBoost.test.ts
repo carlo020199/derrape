@@ -8,8 +8,13 @@ async function desvan(): Promise<Track> {
 
 describe("turbos de suelo: celdas", () => {
   it("los circuitos sin turbos nuevos no generan celdas", async () => {
-    const t = buildTrackFromDef(await findTrack("laguna-de-las-animas")!.load());
+    const t = buildTrackFromDef(await findTrack("ribera-de-las-animas")!.load());
     expect(groundBoostCells(t)).toHaveLength(0);
+  });
+
+  it("la Laguna rediseñada lleva azules, naranjas y el raíl triturbo", async () => {
+    const cells = groundBoostCells(buildTrackFromDef(await findTrack("laguna-de-las-animas")!.load()));
+    for (const color of ["blue", "orange", "tri"] as const) expect(cells.some((c) => c.color === color), color).toBe(true);
   });
 
   it("el Desván genera celdas azules y naranjas, de un tamaño razonable (1 malla)", async () => {
