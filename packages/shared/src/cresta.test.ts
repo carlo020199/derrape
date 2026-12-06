@@ -333,3 +333,23 @@ describe("Cresta del Páramo: forma inspirada en un gran premio de bosque y coli
     expect(pointAt(track, 1140).bank).toBeLessThan(-10);
   });
 });
+
+describe("Cresta del Páramo: la compresión (curva vertical del valle) y la subida peraltada", () => {
+  it("el valle es una curva vertical cóncava (compresión) de radio < 200 m justo antes de la subida, y la subida peraltada pasa del 8 % de pendiente media", async () => {
+    const { track } = await load();
+    const m = measureSmoothness(track);
+    // El punto de mayor compresión (curva vertical cóncava más cerrada) está en el valle, entre la Compresión y el inicio de la subida.
+    expect(m.at.sag).toBeGreaterThan(120);
+    expect(m.at.sag).toBeLessThan(260);
+    expect(m.minSagRadius).toBeLessThan(200);
+    // Pendiente media de la subida peraltada (a derechas con peralte < −10°): ≥ 8 % y sostenida.
+    let up = 0;
+    let n = 0;
+    for (let d = 190; d < 260; d += 2) {
+      up += (pointAt(track, d + 2).y - pointAt(track, d).y) / 2;
+      n++;
+    }
+    expect(up / n).toBeGreaterThan(0.08);
+    for (let d = 175; d < 245; d += 5) expect(pointAt(track, d).bank, `peralte en ${d}`).toBeLessThan(-8);
+  });
+});

@@ -42,12 +42,12 @@ Del plano de Gemini se ha conservado el orden de sectores (bajada → compresió
 
 Para entrar en 95 000 en `a-salida` hubo que bajar a 50 los árboles de relleno y a 130 postes (cada 3,8 m) las vallas, **solo en la Cresta** (sin eso: 56 / 96 697). La Laguna y el Desván no han cambiado (Laguna: mismas 55 / 90 349).
 
-`npm test` 342 en verde (34 archivos), `npm run build` y `npm run lint` limpios, test del bot (`race.test.ts -t "piloto automático"`) en verde, smoke del bot en el navegador sin errores de consola.
+`npm test` 343 en verde (34 archivos), `npm run build` y `npm run lint` limpios, test del bot (`race.test.ts -t "piloto automático"`) en verde, smoke del bot en el navegador sin errores de consola.
 
 ## Archivos producidos (rutas absolutas)
 - /workspace/derrape-release/packages/shared/src/tracks/14-cresta-del-paramo.ts
 - /workspace/derrape-release/packages/shared/src/tracks/index.ts, types.ts (registro y `ThemeId` `cresta`)
-- /workspace/derrape-release/packages/shared/src/cresta.test.ts (18 tests: trazado, fluidez, forma tipo Spa (compresión izquierda-derecha-izquierda, recta larga, chicane, horquilla, curvas enlazadas), bot con/sin turbos, 3 tipos de turbo, raíl, cajas, rampas y salto XL)
+- /workspace/derrape-release/packages/shared/src/cresta.test.ts (19 tests: trazado, fluidez, forma tipo Spa (compresión izquierda-derecha-izquierda, recta larga, chicane, horquilla, curvas enlazadas), bot con/sin turbos, 3 tipos de turbo, raíl, cajas, rampas y salto XL)
 - /workspace/derrape-release/apps/client/src/render/animas.ts (`crestaPlan`), themes.ts, props.ts, ../game/raceSession.ts (far 300)
 - /workspace/derrape-release/apps/client/src/render/cresta.test.ts (3 tests: tema, laguna/cauce, terreno bajo la calzada)
 - /workspace/derrape-release/scripts/evaluar-propuesta-spa.ts (mide la propuesta de Gemini con el motor real), foto-aerea.ts (vista cenital), foto-rapida.ts y smoke-laguna-bot.ts (variable `TRACK`), medir-escena.ts (`BARRIDO`, `DESDE`, `HASTA`)
