@@ -3138,5 +3138,249 @@
       },
       "laguna_capturas_a-e_antes_vs_despues": "0,0000 %"
     }
+  },
+  "noche05_t3": {
+    "cambio": "modo de depuración ?multidraw=0 (cliente) y SIN_MULTIDRAW=1 (npm run medir) que desactivan WEBGL_multi_draw; sin la extensión los árboles pasan de InstancedMesh por celdas de 150–300 m a una InstancedMesh por modelo con descarte por instancia en onBeforeRender (cullInstances): mismos árboles que la BatchedMesh, 3 llamadas en vez de 1. Sin LOD ni impostores: no hacían falta y cambiarían el aspecto cercano.",
+    "criterio": "sin WEBGL_multi_draw, Laguna con 8 karts (npm run medir, fila de la parrilla) ≤ 60 llamadas y ≤ 95 000 triángulos",
+    "medir_escena_laguna_parrilla": {
+      "con_extension_BatchedMesh": {
+        "4karts": {
+          "calls": 46,
+          "triangles": 77957
+        },
+        "8karts": {
+          "calls": 54,
+          "triangles": 79761
+        }
+      },
+      "sin_extension_celdas_antes": {
+        "4karts": {
+          "calls": 49,
+          "triangles": 86777
+        },
+        "8karts": {
+          "calls": 57,
+          "triangles": 88581
+        }
+      },
+      "sin_extension_recortados_despues": {
+        "4karts": {
+          "calls": 48,
+          "triangles": 77957
+        },
+        "8karts": {
+          "calls": 56,
+          "triangles": 79761
+        }
+      },
+      "nota": "Lía y Calavera Chispas en cabeza dan lo mismo (los dos están a menos de 15 m de la cámara en la parrilla)"
+    },
+    "medir_escena_tomas_laguna_8karts": {
+      "nota": "TOMAS=1 KARTS=8 npm run medir; cámara de carrera en cada toma, los 8 karts en la parrilla (e-frontal usa otra cámara y no entra). medir cuenta ~3 000 triángulos más que renderer.info con 4 karts",
+      "con_extension": {
+        "a-salida": [
+          66,
+          94339
+        ],
+        "b-recta-campanario": [
+          46,
+          75455
+        ],
+        "c-curva-valla": [
+          49,
+          89667
+        ],
+        "d-laguna": [
+          43,
+          66927
+        ],
+        "vuelta-25": [
+          46,
+          79867
+        ],
+        "vuelta-55": [
+          49,
+          93655
+        ],
+        "vuelta-82": [
+          47,
+          81095
+        ]
+      },
+      "sin_extension": {
+        "a-salida": [
+          68,
+          94339
+        ],
+        "b-recta-campanario": [
+          48,
+          75455
+        ],
+        "c-curva-valla": [
+          51,
+          89667
+        ],
+        "d-laguna": [
+          45,
+          66927
+        ],
+        "vuelta-25": [
+          48,
+          79867
+        ],
+        "vuelta-55": [
+          51,
+          93655
+        ],
+        "vuelta-82": [
+          49,
+          81095
+        ]
+      },
+      "aviso": "a-salida con 8 karts pasa de 60 llamadas también con la extensión (66): los 8 karts de la parrilla están en cuadro; no depende de los árboles"
+    },
+    "renderer.info_capturas_modo_fijo_4karts": {
+      "lia": {
+        "a-salida": {
+          "con_extension_BatchedMesh": {
+            "calls": 56,
+            "triangles": 89422
+          },
+          "sin_extension_celdas_antes": {
+            "calls": 59,
+            "triangles": 97226
+          },
+          "sin_extension_recortados_despues": {
+            "calls": 58,
+            "triangles": 89422
+          },
+          "pct_pixeles_distintos_mayor8_256": 0.0
+        },
+        "b-recta-campanario": {
+          "con_extension_BatchedMesh": {
+            "calls": 49,
+            "triangles": 71150
+          },
+          "sin_extension_celdas_antes": {
+            "calls": 52,
+            "triangles": 86490
+          },
+          "sin_extension_recortados_despues": {
+            "calls": 51,
+            "triangles": 71150
+          },
+          "pct_pixeles_distintos_mayor8_256": 0.0
+        },
+        "c-curva-valla": {
+          "con_extension_BatchedMesh": {
+            "calls": 52,
+            "triangles": 86762
+          },
+          "sin_extension_celdas_antes": {
+            "calls": 57,
+            "triangles": 108778
+          },
+          "sin_extension_recortados_despues": {
+            "calls": 54,
+            "triangles": 86762
+          },
+          "pct_pixeles_distintos_mayor8_256": 0.0
+        },
+        "d-laguna": {
+          "con_extension_BatchedMesh": {
+            "calls": 46,
+            "triangles": 62622
+          },
+          "sin_extension_celdas_antes": {
+            "calls": 48,
+            "triangles": 73450
+          },
+          "sin_extension_recortados_despues": {
+            "calls": 48,
+            "triangles": 62622
+          },
+          "pct_pixeles_distintos_mayor8_256": 0.0
+        },
+        "e-frontal": {
+          "con_extension_BatchedMesh": {
+            "calls": 48,
+            "triangles": 68084
+          },
+          "sin_extension_celdas_antes": {
+            "calls": 52,
+            "triangles": 91268
+          },
+          "sin_extension_recortados_despues": {
+            "calls": 50,
+            "triangles": 68084
+          },
+          "pct_pixeles_distintos_mayor8_256": 0.0
+        },
+        "vuelta-55": {
+          "con_extension_BatchedMesh": {
+            "calls": 51,
+            "triangles": 87590
+          },
+          "sin_extension_celdas_antes": {
+            "calls": 58,
+            "triangles": 113906
+          },
+          "sin_extension_recortados_despues": {
+            "calls": 53,
+            "triangles": 87590
+          },
+          "pct_pixeles_distintos_mayor8_256": 0.0
+        }
+      },
+      "calavera-chispas": {
+        "a-salida": {
+          "con_extension_BatchedMesh": {
+            "calls": 53,
+            "triangles": 87576
+          },
+          "sin_extension_celdas_antes": {
+            "calls": 56,
+            "triangles": 95380
+          },
+          "sin_extension_recortados_despues": {
+            "calls": 55,
+            "triangles": 87576
+          },
+          "pct_pixeles_distintos_mayor8_256": 0.0
+        },
+        "c-curva-valla": {
+          "con_extension_BatchedMesh": {
+            "calls": 49,
+            "triangles": 84916
+          },
+          "sin_extension_celdas_antes": {
+            "calls": 54,
+            "triangles": 106932
+          },
+          "sin_extension_recortados_despues": {
+            "calls": 51,
+            "triangles": 84916
+          },
+          "pct_pixeles_distintos_mayor8_256": 0.0
+        },
+        "vuelta-55": {
+          "con_extension_BatchedMesh": {
+            "calls": 48,
+            "triangles": 85744
+          },
+          "sin_extension_celdas_antes": {
+            "calls": 55,
+            "triangles": 112060
+          },
+          "sin_extension_recortados_despues": {
+            "calls": 50,
+            "triangles": 85744
+          },
+          "pct_pixeles_distintos_mayor8_256": 0.0
+        }
+      },
+      "nota": "[llamadas, triángulos]; sin extensión con celdas superaba 95 000 triángulos en c-curva-valla (108 778), vuelta-55 (113 906), vuelta-82 (102 592), e-frontal (91 268 ok) y a-salida (97 226)"
+    },
+    "pixeles": "a-g y vuelta, Lía y Calavera: normal frente a ?multidraw=0 (recortados), 0,0000 % de píxeles > 8/255 (vuelta-25: 0,0002 %, el mismo ruido que ya había entre normal y celdas)"
   }
 }

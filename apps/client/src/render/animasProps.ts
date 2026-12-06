@@ -371,15 +371,26 @@ let treeBatching: boolean | null = null;
 export function setTreeBatching(value: boolean | null) {
   treeBatching = value;
 }
+/** Qué se usa cuando no hay BatchedMesh: "recortados" (una InstancedMesh por modelo con descarte por instancia) o las celdas de antes. */
+export type TreeFallback = "recortados" | "celdas";
+let treeFallback: TreeFallback | null = null;
+export function setTreeFallback(value: TreeFallback | null) {
+  treeFallback = value;
+}
+function treeFallbackMode(): TreeFallback {
+  if (treeFallback !== null) return treeFallback;
+  return /[?&]arboles=celdas\b/.test(globalThis.location?.search ?? "") ? "celdas" : "recortados";
+}
 let multiDrawDetected: boolean | null = null;
 /**
  * BatchedMesh descarta cada instancia por su esfera, pero solo cuesta una llamada si el navegador tiene WEBGL_multi_draw:
  * sin la extensión three.js dibuja instancia a instancia (una llamada de GL por árbol visible), peor que las celdas.
- * `?arboles=celdas` fuerza las celdas instanciadas (para comparar).
+ * Depuración: `?multidraw=0` finge que el navegador no tiene la extensión (el camino de los móviles que no la traen);
+ * `?arboles=celdas` lo fuerza además con las celdas de antes. Sin parámetros se detecta la extensión.
  */
 function useTreeBatching(): boolean {
   if (treeBatching !== null) return treeBatching;
-  if (/[?&]arboles=celdas\b/.test(globalThis.location?.search ?? "")) return false;
+  if (/[?&](arboles=celdas|multidraw=0)\b/.test(globalThis.location?.search ?? "")) return false;
   if (multiDrawDetected === null) {
     multiDrawDetected = false;
     try {
@@ -391,6 +402,70 @@ function useTreeBatching(): boolean {
     }
   }
   return multiDrawDetected;
+}
+
+const _frustum = new THREE.Frustum();
+const _vp = new THREE.Matrix4();
+const _sphere = new THREE.Sphere();
+/**
+ * Descarte por instancia de una InstancedMesh creada con `croppedInstances`: copia a la cabeza del buffer las matrices de las
+ * instancias cuya esfera toca el frustum y ajusta `count`. Misma prueba que BatchedMesh (esfera de la geometría con la matriz
+ * de la instancia), así que se dibujan los mismos árboles que con la extensión, en una llamada por modelo.
+ * Devuelve cuántas quedan.
+ */
+export function cullInstances(mesh: THREE.InstancedMesh, camera: THREE.Camera): number {
+  const data = mesh.userData.recortados as { all: Float32Array; centers: Float32Array; radii: Float32Array; vp: number[] } | undefined;
+  if (!data) return mesh.count;
+  _vp.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+  if (_vp.elements.every((e, i) => e === data.vp[i])) return mesh.count; // la cámara no se ha movido: el buffer ya vale
+  data.vp = _vp.elements.slice();
+  _frustum.setFromProjectionMatrix(_vp);
+  const out = mesh.instanceMatrix.array as Float32Array;
+  let k = 0;
+  const n = data.radii.length;
+  for (let i = 0; i < n; i++) {
+    _sphere.center.set(data.centers[i * 3]!, data.centers[i * 3 + 1]!, data.centers[i * 3 + 2]!);
+    _sphere.radius = data.radii[i]!;
+    if (!_frustum.intersectsSphere(_sphere)) continue;
+    out.set(data.all.subarray(i * 16, i * 16 + 16), k * 16);
+    k++;
+  }
+  mesh.count = k;
+  mesh.instanceMatrix.clearUpdateRanges();
+  if (k > 0) mesh.instanceMatrix.addUpdateRange(0, k * 16);
+  mesh.instanceMatrix.needsUpdate = k > 0;
+  return k;
+}
+
+/**
+ * Una InstancedMesh por modelo sin celdas: cada fotograma solo se suben y dibujan las instancias que tocan el frustum.
+ * Sin WEBGL_multi_draw cuesta 3 llamadas (una por modelo) y los mismos triángulos que la BatchedMesh; las celdas dibujaban
+ * todos los árboles de una celda de 150–300 m en cuanto uno asomaba. No cambia ni un píxel: es el mismo descarte.
+ */
+function croppedInstances(geo: THREE.BufferGeometry, mat: THREE.Material, matrices: THREE.Matrix4[], name: string): THREE.InstancedMesh[] {
+  if (!matrices.length) return [];
+  if (!geo.boundingSphere) geo.computeBoundingSphere();
+  const base = geo.boundingSphere!;
+  const mesh = new THREE.InstancedMesh(geo, mat, matrices.length);
+  const all = new Float32Array(matrices.length * 16);
+  const centers = new Float32Array(matrices.length * 3);
+  const radii = new Float32Array(matrices.length);
+  const sphere = new THREE.Sphere();
+  matrices.forEach((mx, i) => {
+    mesh.setMatrixAt(i, mx);
+    all.set(mx.elements, i * 16);
+    sphere.copy(base).applyMatrix4(mx);
+    centers.set([sphere.center.x, sphere.center.y, sphere.center.z], i * 3);
+    radii[i] = sphere.radius;
+  });
+  mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  mesh.userData.recortados = { all, centers, radii, vp: [] as number[] };
+  mesh.frustumCulled = false; // el descarte lo hace onBeforeRender, instancia a instancia
+  mesh.onBeforeRender = (_r, _s, camera) => {
+    cullInstances(mesh, camera);
+  };
+  mesh.name = name;
+  return [mesh];
 }
 
 /** Los tres modelos en una sola BatchedMesh (una llamada) con descarte por instancia: sustituye a las celdas de 300/150 m. */
@@ -408,7 +483,7 @@ function batchedTrees(geos: THREE.BufferGeometry[], matrices: THREE.Matrix4[][],
   return mesh;
 }
 
-/** Grupo de árboles: una BatchedMesh con los tres modelos (o, sin multi-draw, una InstancedMesh por modelo y celda). `height` da el suelo en cada punto. */
+/** Grupo de árboles: una BatchedMesh con los tres modelos (o, sin multi-draw, una InstancedMesh recortada por modelo; antes, por modelo y celda). `height` da el suelo en cada punto. */
 export function createTrees(track: Track, height: (x: number, z: number) => number, lagoonClear: (x: number, z: number) => boolean, target = 66, frameClear: (x: number, z: number) => boolean = lagoonClear): (THREE.InstancedMesh | THREE.BatchedMesh)[] {
   const geos = treeGeometries();
   const mat = toonMaterial({ vertexColors: true });
@@ -479,6 +554,7 @@ export function createTrees(track: Track, height: (x: number, z: number) => numb
     slots.filter((s) => s.model === model).map((s) => m.clone().compose(new THREE.Vector3(s.x, s.y, s.z), new THREE.Quaternion().setFromAxisAngle(up, s.rot), new THREE.Vector3(s.s, s.s, s.s))),
   );
   if (useTreeBatching()) return [batchedTrees(geos, byModel, mat)];
+  if (treeFallbackMode() === "recortados") return geos.flatMap((geo, model) => croppedInstances(geo, mat, byModel[model]!, `arboles-${model + 1}`));
   return geos.flatMap((geo, model) => instancedByCell(geo, mat, byModel[model]!, `arboles-${model + 1}`, TREE_CELLS[model] ?? CELL));
 }
 

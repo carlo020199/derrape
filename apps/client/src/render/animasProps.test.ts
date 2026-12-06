@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import * as THREE from "three";
 import { TRACKS, buildTrackFromDef, closestPoint, pointAt } from "@derrape/shared";
 import { CAMERA, placeChase } from "./chaseCamera";
-import { LAP, createTrees, lapLanterns, setTreeBatching } from "./animasProps";
+import { LAP, createTrees, cullInstances, lapLanterns, setTreeBatching, setTreeFallback, type TreeFallback } from "./animasProps";
 
 /** Cuántos farolillos grandes caen en la banda 20–67 % de la altura (tercio medio-superior) con la cámara de carrera vertical en `d` m. */
 function enBanda(spots: { x: number; y: number; z: number }[], track: ReturnType<typeof buildTrackFromDef>, d: number, cam: THREE.PerspectiveCamera) {
@@ -50,36 +50,90 @@ describe("farolillos grandes de la vuelta", () => {
   });
 });
 
-describe("árboles de la Laguna: BatchedMesh frente a celdas instanciadas", () => {
-  it("colocan los mismos árboles (posición, escala, giro y modelo) en una sola malla con descarte por instancia", async () => {
+describe("árboles de la Laguna: BatchedMesh, instancias recortadas y celdas", () => {
+  const claves = (ms: THREE.Matrix4[]) => ms.map((m) => m.elements.map((e) => e.toFixed(4)).join(",")).sort();
+  const build = async (batch: boolean, fallback: TreeFallback = "recortados") => {
     const track = buildTrackFromDef(await TRACKS.find((t) => t.id === "laguna-de-las-animas")!.load());
-    const build = (batch: boolean) => {
-      setTreeBatching(batch);
-      try {
-        return createTrees(track, () => 0, () => true);
-      } finally {
-        setTreeBatching(null);
-      }
-    };
-    const batched = build(true);
-    expect(batched).toHaveLength(1);
-    const mesh = batched[0] as THREE.BatchedMesh;
-    expect(mesh.isBatchedMesh).toBe(true);
-    expect(mesh.perObjectFrustumCulled).toBe(true);
-    const claves = (ms: THREE.Matrix4[]) => ms.map((m) => m.elements.map((e) => e.toFixed(4)).join(",")).sort();
-    const delLote: THREE.Matrix4[][] = [[], [], []];
-    for (let i = 0; i < mesh.instanceCount; i++) delLote[mesh.getGeometryIdAt(i)]!.push(mesh.getMatrixAt(i, new THREE.Matrix4()));
-    const delasCeldas: THREE.Matrix4[][] = [[], [], []];
-    for (const cell of build(false) as THREE.InstancedMesh[]) {
-      const modelo = Number(cell.name.split("-")[1]) - 1;
-      for (let i = 0; i < cell.count; i++) {
-        const m = new THREE.Matrix4();
-        cell.getMatrixAt(i, m);
-        delasCeldas[modelo]!.push(m);
+    setTreeBatching(batch);
+    setTreeFallback(fallback);
+    try {
+      return { track, meshes: createTrees(track, () => 0, () => true) };
+    } finally {
+      setTreeBatching(null);
+      setTreeFallback(null);
+    }
+  };
+  /** Matrices por modelo (0–2) de cualquiera de los tres montajes. */
+  const porModelo = (meshes: (THREE.InstancedMesh | THREE.BatchedMesh)[]) => {
+    const out: THREE.Matrix4[][] = [[], [], []];
+    for (const mesh of meshes) {
+      if ((mesh as THREE.BatchedMesh).isBatchedMesh) {
+        const b = mesh as THREE.BatchedMesh;
+        for (let i = 0; i < b.instanceCount; i++) out[b.getGeometryIdAt(i)]!.push(b.getMatrixAt(i, new THREE.Matrix4()));
+      } else {
+        const inst = mesh as THREE.InstancedMesh;
+        const all = inst.userData.recortados?.all as Float32Array | undefined;
+        const modelo = Number(inst.name.split("-")[1]) - 1;
+        const n = all ? all.length / 16 : inst.count;
+        for (let i = 0; i < n; i++) {
+          const m = new THREE.Matrix4();
+          if (all) m.fromArray(all, i * 16);
+          else inst.getMatrixAt(i, m);
+          out[modelo]!.push(m);
+        }
       }
     }
+    return out;
+  };
+
+  it("colocan los mismos árboles (posición, escala, giro y modelo) en una sola malla con descarte por instancia", async () => {
+    const { meshes: lote } = await build(true);
+    expect(lote).toHaveLength(1);
+    const mesh = lote[0] as THREE.BatchedMesh;
+    expect(mesh.isBatchedMesh).toBe(true);
+    expect(mesh.perObjectFrustumCulled).toBe(true);
+    const delLote = porModelo(lote);
     expect(delLote.reduce((n, l) => n + l.length, 0)).toBeGreaterThanOrEqual(40);
-    for (let model = 0; model < 3; model++) expect(claves(delLote[model]!)).toEqual(claves(delasCeldas[model]!));
+    const celdas = porModelo((await build(false, "celdas")).meshes);
+    for (let model = 0; model < 3; model++) expect(claves(delLote[model]!)).toEqual(claves(celdas[model]!));
+  });
+
+  it("sin multi-draw: una malla por modelo (3 llamadas) con los mismos árboles que el lote", async () => {
+    const { meshes: recortados } = await build(false);
+    expect(recortados).toHaveLength(3);
+    const delLote = porModelo((await build(true)).meshes);
+    const dePorModelo = porModelo(recortados);
+    for (let model = 0; model < 3; model++) expect(claves(dePorModelo[model]!)).toEqual(claves(delLote[model]!));
+  });
+
+  it("el descarte por instancia deja exactamente los árboles cuya esfera toca el frustum (los mismos que BatchedMesh)", async () => {
+    const { track, meshes } = await build(false);
+    const lote = (await build(true)).meshes[0] as THREE.BatchedMesh;
+    const cam = new THREE.PerspectiveCamera(CAMERA.baseFov + CAMERA.reliefPortraitExtraFov, 390 / 844, 0.1, 260);
+    for (const d of [-16, 104, 740, 820, 1220]) {
+      const p = pointAt(track, d);
+      placeChase(cam, p.x, p.y, p.z, p.heading, true);
+      cam.updateProjectionMatrix();
+      cam.updateMatrixWorld(true);
+      const frustum = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
+      const sphere = new THREE.Sphere();
+      const m = new THREE.Matrix4();
+      let esperados = 0;
+      for (let i = 0; i < lote.instanceCount; i++) {
+        lote.getMatrixAt(i, m);
+        lote.getBoundingSphereAt(lote.getGeometryIdAt(i), sphere)!.applyMatrix4(m);
+        if (frustum.intersectsSphere(sphere)) esperados++;
+      }
+      const visibles = (meshes as THREE.InstancedMesh[]).reduce((n, mesh) => n + cullInstances(mesh, cam), 0);
+      expect(visibles).toBe(esperados);
+      // Las matrices que quedan en el buffer son las de los árboles visibles (no basta con el recuento).
+      for (const mesh of meshes as THREE.InstancedMesh[]) {
+        const data = mesh.userData.recortados as { all: Float32Array };
+        const buffer = claves(Array.from({ length: mesh.count }, (_, i) => new THREE.Matrix4().fromArray(mesh.instanceMatrix.array, i * 16)));
+        const todas = claves(Array.from({ length: data.all.length / 16 }, (_, i) => new THREE.Matrix4().fromArray(data.all, i * 16)));
+        expect(buffer.every((k) => todas.includes(k))).toBe(true);
+      }
+    }
   });
 });
 

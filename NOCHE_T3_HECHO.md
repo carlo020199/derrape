@@ -1,59 +1,50 @@
 ESTADO: COMPLETO
 
 ## Qué se ha hecho
-- Rama `release1/pulido-03` ya existía (local y en origin); no se ha creado. No se ha tocado `main`, `desvan/*`, `/workspace/derrape-cc/repo` ni los stashes. El `NOCHE_T3_HECHO.md` anterior está renombrado a `NOCHE_T3_pulido02_HECHO.md`.
-- **Árboles en `BatchedMesh`** (`animasProps.ts`, `createTrees`): los tres modelos van en una sola malla (una llamada) con descarte por instancia (`perObjectFrustumCulled`, `sortObjects = false`). Mismas posiciones, escalas, giros, colores por vértice y `toonMaterial`. Las celdas de 300/150 m siguen en el código como alternativa.
-- **Alternativa sin `WEBGL_multi_draw`:** en r170 `BatchedMesh` sin esa extensión dibuja una llamada de GL por árbol visible (peor que antes). El cliente la detecta con un contexto WebGL2 desechable y, si falta, usa las celdas de antes. `?arboles=celdas` fuerza las celdas (se usó para generar las capturas «antes»).
-- `scripts/medir-escena.ts`: cuenta las instancias visibles de una `BatchedMesh` con la misma prueba que el renderer; `ARBOLES=celdas` mide el camino anterior.
-- Test nuevo en `animasProps.test.ts`: el lote y las celdas colocan exactamente los mismos árboles por modelo.
-- LOD de árboles lejanos: **no hecho** (paso 3 condicional): el margen ya se cumple sin cambiar nada visible.
-- `medidas.json` (clave `noche04_t3`) y `PENDIENTE.md` actualizados. 306 tests, `npm run build`, `npm run lint` y el test del bot en verde.
+- Rama `release1/pulido-04` (ya existía, local y en origin; PR #37 abierto contra `main`, sin fusionar). `git fetch` hecho. No se ha tocado `main`, `desvan/*`, `/workspace/derrape-cc/repo` ni los stashes. El `NOCHE_T3_HECHO.md` anterior (BatchedMesh) está renombrado a `NOCHE_T3_noche04_HECHO.md`.
+- **Modo de depuración sin `WEBGL_multi_draw`:** `?multidraw=0` en el cliente; `SIN_MULTIDRAW=1` en `npm run medir` (y `PILOTO=…`, `TOMAS=1` para medir las tomas a-d y de vuelta con la cámara de carrera).
+- **Medido el modo sin extensión (camino de antes: celdas):** la parrilla de `npm run medir` con 8 karts daba 57 llamadas / 88 581 triángulos (dentro de 60 / 95 000), pero las tomas reales superaban los 95 000 triángulos (`renderer.info`, 4 karts): `c-curva-valla` 108 778, `vuelta-55` 113 906, `vuelta-82` 102 592, `a-salida` 97 226.
+- **Arreglo, sin LOD ni impostores:** sin la extensión los árboles van ahora en una `InstancedMesh` por modelo con descarte por instancia en `onBeforeRender` (`cullInstances` en `animasProps.ts`), la misma prueba de esfera que `BatchedMesh`. Mismos árboles visibles → mismos triángulos que con la extensión; cuesta 3 llamadas en vez de 1. Las celdas siguen disponibles con `?arboles=celdas` / `ARBOLES=celdas`.
+- Tests nuevos en `animasProps.test.ts` (lote = recortados = celdas en posición/escala/giro/modelo; el descarte deja exactamente los árboles que `BatchedMesh` dibujaría en 5 posiciones de la vuelta). 311 tests, `npm run build`, `npm run lint` y el test del bot en verde.
 
-## Números antes → después
-`npm run medir`, Laguna (cámara vertical, parrilla):
-| | Llamadas | Triángulos |
-|---|---|---|
-| 4 karts | 50 → **46** | 80 579 → **74 967** |
-| 8 karts | 58 → **54** | 82 383 → **76 771** |
+## Números medidos (Laguna, `npm run medir`, llamadas / triángulos)
+| | con extensión (BatchedMesh) | sin extensión, antes (celdas) | sin extensión, después (recortados) |
+|---|---|---|---|
+| parrilla, 8 karts | 54 / 79 761 | 57 / 88 581 | **56 / 79 761** |
+| parrilla, 4 karts | 46 / 77 957 | 49 / 86 777 | 48 / 77 957 |
 
-Ribera de las Ánimas (mismo tema, también cambia): 4 karts 54 → 46 / 79 437 → 74 537; 8 karts 62 → 54 / 81 241 → 76 341. El peor circuito en triángulos (Viñedos, 98 492 / 100 296) no cambia.
-
-`renderer.info` en las capturas (modo fijo, Lía, 4 karts):
-| Toma | Llamadas | Triángulos |
-|---|---|---|
-| a-salida | 60 → 56 | 91 028 → **86 432** (el peor) |
-| b | 53 → 49 | 80 292 → 68 160 |
-| c-curva-valla | 57 → 52 | 93 036 → 79 132 |
-| d-laguna | 49 → 46 | 68 004 → 59 632 |
-| e-frontal | 50 → 48 | 74 178 → 64 566 |
-
-Peor encuadre con Lía y 4 karts: 86 432 → **margen 8 568 bajo 95 000** (objetivo ≥ 5 000) y 56 llamadas (≤ 60). Antes el peor era c-curva-valla, con 93 036 por `renderer.info` (margen 1 964). Con Calavera Chispas el máximo es 84 586 (a-salida) y 53 llamadas.
-
-Píxeles a-g, Lía y Calavera, modo fijo, «antes» (`?arboles=celdas`, mismo código que T2) frente a «después»: **0,000 % > 8/255** en todas (14 pares); solo `a-salida` tiene 2 píxeles distintos, con diferencia ≤ 8/255. Las capturas se generaron en esta misma ejecución con el mismo cliente, así que es una comparación par a par.
+Lía y Calavera en cabeza dan lo mismo en la parrilla (los dos quedan a < 15 m de la cámara).
+Capturas modo fijo, `renderer.info`, 4 karts (sin extensión, celdas → recortados; con extensión):
+| toma (Lía) | con extensión | celdas | recortados |
+|---|---|---|---|
+| a-salida | 56 / 89 422 | 59 / 97 226 | 58 / 89 422 |
+| c-curva-valla | 52 / 86 762 | 57 / 108 778 | 54 / 86 762 |
+| vuelta-55 | 51 / 87 590 | 58 / 113 906 | 53 / 87 590 |
+| vuelta-82 | 51 / 79 808 | 56 / 102 592 | 53 / 79 808 |
+Calavera: a-salida 53 / 87 576 → 55; peor sin extensión 55 llamadas (≤ 60). Diferencia de píxeles a-g y vuelta entre modo normal y `?multidraw=0`: 0,0000 % > 8/255 (≤ 1 % pedido). Todo en `medidas.json` (clave `noche05_t3`).
 
 ## Archivos producidos (rutas absolutas)
 - /workspace/derrape-release/apps/client/src/render/animasProps.ts
 - /workspace/derrape-release/apps/client/src/render/animasProps.test.ts
 - /workspace/derrape-release/scripts/medir-escena.ts
-- /workspace/derrape-release/medidas.json
-- /workspace/derrape-release/docs/release-v1/PENDIENTE.md
-- /workspace/derrape-release/NOCHE_T3_HECHO.md
-- /workspace/derrape-release/NOCHE_T3_pulido02_HECHO.md (el anterior, renombrado)
-- Temporales (no versionados): /tmp/t3/ (capturas antes/después, `cmp.py`, `cmp.json`, salidas de `medir`)
+- /workspace/derrape-release/medidas.json (`noche05_t3`)
+- /workspace/derrape-release/docs/release-v1/PENDIENTE.md (sección «Árboles sin WEBGL_multi_draw»)
+- /workspace/derrape-release/NOCHE_T3_HECHO.md y NOCHE_T3_noche04_HECHO.md (el anterior, renombrado)
+- Capturas de comparación (temporales, no en el repo): /tmp/cap-normal, /tmp/cap-sin (celdas), /tmp/cap-sin2 (recortados)
 
 ## Qué falta
-- Confirmar en un iPhone y un Android que (a) el navegador tiene `WEBGL_multi_draw` (si no, usa las celdas, sin ganancia) y (b) los 60 fps se sostienen. Está en `PENDIENTE.md`.
+- Probar en Safari iOS y Android: qué camino toma (`renderer.extensions.has("WEBGL_multi_draw")`) y fps con y sin `?multidraw=0`. Sin móvil en el box.
 
 ## Cómo comprobarlo
-- `KARTS=4 npx tsx scripts/medir-escena.ts` y `KARTS=8 …` (Laguna: 46 y 54 llamadas); `ARBOLES=celdas` da las cifras de antes.
-- Con `npm run dev -w @derrape/client`: `npx tsx scripts/capturas-release.ts http://localhost:5173 /tmp/x lia` y lo mismo con `EXTRA="&arboles=celdas"`; comparar las PNG.
-- `npm test && npm run build && npm run lint`.
+- `SIN_MULTIDRAW=1 KARTS=8 npm run medir` (fila `laguna-de-las-animas`: 56 / 79 761) y `SIN_MULTIDRAW=1 TOMAS=1 npm run medir` (`peorToma`).
+- `npm run dev -w @derrape/client` y abrir `/?track=laguna-de-las-animas&multidraw=0`; capturas: `EXTRA="&multidraw=0" npm run capturas -- http://localhost:5173 /tmp/x lia`.
+- `npm test`, `npm run build`, `npm run lint`, `npx vitest run packages/shared/src/race.test.ts -t "piloto automático"`.
 
 ## Bloqueos
-- Ninguno. Las capturas de `docs/release-v1/capturas/` siguen siendo anteriores al modo fijo y no se han regenerado ni commiteado (las nuevas están en /tmp/t3).
+Ninguno.
 
 ## Decisiones para Carlo
-1. **`WEBGL_multi_draw` en Safari iOS.** No he podido comprobarlo en el box (Chrome con SwiftShader sí la tiene). Si el iPhone no la ofrece, el juego usa las celdas y se queda como antes, sin pérdida; pero la ganancia de este turno solo existe donde la extensión esté. Conviene mirarlo en el móvil.
-2. **LOD de árboles lejanos:** no lo he hecho porque no hacía falta; si quieres más margen en móvil, es el siguiente paso, aunque cambia el aspecto lejano.
-3. **Las capturas de `docs/release-v1/capturas/` están desfasadas** (anteriores al modo fijo). ¿Las regenero con el modo fijo y las commiteo?
-4. **Ribera de las Ánimas** también se beneficia (comparte tema), pero no la he capturado; solo `medir`.
+- **No he añadido LOD ni impostores:** el descarte por instancia deja los triángulos idénticos a los del modo con extensión y no toca el aspecto. Si en el móvil el cuello son los píxeles y no la geometría, el LOD no ayudaría de todos modos.
+- **Interpretación del criterio «peor encuadre con 8 karts ≤ 60 llamadas»:** con la fila de la parrilla de `npm run medir` se cumple (56 / 79 761). Con la cámara de `a-salida` y los 8 karts en cuadro salen 66 llamadas **también con la extensión** (68 sin ella): son los karts, no los árboles. Las capturas (4 karts) quedan en 58–59. ¿Quieres un modelo más barato para los karts de la parrilla de salida?
+- Con la extensión presente sigo usando `BatchedMesh` (1 llamada). Los recortados (3 llamadas, sin depender de la extensión) quizá sean más seguros en iOS; decide tras probarlo en el móvil si conviene usarlos siempre y quitar la detección.
+- `medir` cuenta ~3 000 triángulos más que `renderer.info` con 4 karts (otra colocación de los karts); sirve como cota conservadora.

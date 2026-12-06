@@ -1,7 +1,12 @@
 // Cuenta llamadas de dibujo y triángulos de una carrera en la parrilla.
 // Misma regla que el renderer: un objeto entra entero si su esfera toca el frustum
 // (un InstancedMesh no descarta instancias sueltas; un BatchedMesh sí, instancia a instancia, y cuenta una llamada).
-// Sin WebGL: el canvas se simula. ARBOLES=celdas mide los árboles como InstancedMesh por celdas (sin BatchedMesh).
+// Sin WebGL: el canvas se simula. SIN_MULTIDRAW=1 (o ARBOLES=celdas) mide el camino de un navegador sin WEBGL_multi_draw:
+// los árboles como una InstancedMesh recortada por modelo, sin BatchedMesh (es lo que hace el cliente con ?multidraw=0).
+// ARBOLES=celdas mide el camino anterior de ese caso: InstancedMesh por celdas de 150–300 m.
+// TOMAS=1 mide además las tomas a-d y de vuelta (e-frontal usa otra cámara y no entra) de la Laguna con la cámara de carrera (como ?foto=metros,lateral,giro) y
+// escribe la fila `peorToma`: es el peor encuadre real, la parrilla no lo es.
+// PILOTO=calavera-chispas pone a ese piloto (con su coche) en cabeza de la parrilla; por defecto, Lía.
 // KARTS=4 npm run medir mide con 4 karts en la parrilla (por defecto 8).
 
 import * as THREE from "three";
@@ -15,10 +20,12 @@ import { Fire } from "../apps/client/src/render/flames";
 import { ItemsView } from "../apps/client/src/render/itemsView";
 import { createItemBoxes } from "@derrape/shared";
 import { CAMERA, placeChase } from "../apps/client/src/render/chaseCamera";
-import { setTreeBatching } from "../apps/client/src/render/animasProps";
+import { cullInstances, setTreeBatching, setTreeFallback } from "../apps/client/src/render/animasProps";
 
 // Sin WebGL no se puede detectar WEBGL_multi_draw: se fuerza el camino que usará un navegador que la tenga.
-setTreeBatching(process.env.ARBOLES !== "celdas");
+const sinMultiDraw = process.env.SIN_MULTIDRAW === "1" || process.env.ARBOLES === "celdas";
+setTreeBatching(!sinMultiDraw);
+setTreeFallback(process.env.ARBOLES === "celdas" ? "celdas" : "recortados");
 
 const g = globalThis as { document?: unknown };
 if (!g.document) {
@@ -82,6 +89,8 @@ function count(scene: THREE.Scene, camera: THREE.Camera) {
       return;
     }
     if (!(mesh as THREE.InstancedMesh).isInstancedMesh && !mesh.isMesh && !(mesh as unknown as THREE.Points).isPoints) return;
+    // Árboles recortados: el cliente descarta instancias en onBeforeRender; aquí se aplica la misma función con la cámara de la medida.
+    if ((mesh as THREE.InstancedMesh).isInstancedMesh && mesh.userData.recortados && cullInstances(mesh as THREE.InstancedMesh, camera) === 0) return;
     if (mesh.frustumCulled !== false) {
       const inst = mesh as THREE.InstancedMesh;
       if (inst.isInstancedMesh) inst.computeBoundingSphere();
@@ -100,9 +109,10 @@ function count(scene: THREE.Scene, camera: THREE.Camera) {
   return { calls, triangles: Math.round(triangles), kinds };
 }
 
+const lead = process.env.PILOTO === "calavera-chispas";
 const karts = [
-  ["lia", "hueso", 0xff6a1f],
-  ["calavera-chispas", "medianoche", 0x2e86de],
+  lead ? ["calavera-chispas", "medianoche", 0x2e86de] : ["lia", "hueso", 0xff6a1f],
+  lead ? ["lia", "hueso", 0xff6a1f] : ["calavera-chispas", "medianoche", 0x2e86de],
   ["lia", "hueso", 0xffd23f],
   ["tocho", "tanque", 0x2ecc71],
   ["nonna-pina", "furgo", 0x9b5de5],
@@ -111,7 +121,18 @@ const karts = [
   ["toni", "grillo", 0xf472b6],
 ] as const;
 
-async function one(id: string) {
+// Mismas posiciones que SHOTS_BASE y SHOTS_VUELTA de capturas-release.ts (metros, lateral, giro en grados).
+const TOMAS: [string, [number, number, number]][] = [
+  ["a-salida", [-16, 0, 0]],
+  ["b-recta-campanario", [104, 1.5, 0]],
+  ["c-curva-valla", [740, 0, 0]],
+  ["d-laguna", [108, -3, 0]],
+  ["vuelta-25", [373, 0, 0]],
+  ["vuelta-55", [820, 0, 0]],
+  ["vuelta-82", [1220, 0, 0]],
+];
+
+async function one(id: string, toma?: [number, number, number]) {
   const entry = TRACKS.find((t) => t.id === id)!;
   const def = await entry.load();
   const track = buildTrackFromDef(def);
@@ -124,7 +145,7 @@ async function one(id: string) {
   scene.add(createTrackMesh(track, theme.track));
   theme.decorate(scene, track, def);
   new BlobShadows(scene);
-  const pose = gridPose(track, 0);
+  const pose = toma ? { ...pointAt(track, toma[0], toma[1]), heading: pointAt(track, toma[0], toma[1]).heading + (toma[2] * Math.PI) / 180 } : gridPose(track, 0);
   const cam = new THREE.PerspectiveCamera(CAMERA.baseFov + (track.relief ? CAMERA.reliefPortraitExtraFov : CAMERA.portraitExtraFov), 390 / 844, 0.1, 260);
   // Misma cámara que la carrera (ChaseCamera): centrada detrás del kart, en el plano de su rumbo.
   placeChase(cam, pose.x, pose.y, pose.z, pose.heading, track.relief);
@@ -133,7 +154,7 @@ async function one(id: string) {
     const [c, k, color] = karts[i] ?? karts[0]!;
     const model = createKartModel(color, c, k);
     // Delante de la cámara, como en una carrera: si no, la parrilla queda a la espalda y no cuenta.
-    const ahead = pointAt(track, 8 + i * 6, (i % 2 === 0 ? 1 : -1) * 1.6);
+    const ahead = toma && i === 0 ? pose : pointAt(track, 8 + i * 6, (i % 2 === 0 ? 1 : -1) * 1.6);
     model.root.position.set(ahead.x, ahead.y, ahead.z);
     model.root.rotation.y = ahead.heading;
     model.setDetail(cam.position.distanceTo(model.root.position) < 15);
@@ -153,6 +174,16 @@ const ids = TRACKS.map((t) => t.id);
 const rows = [];
 for (const id of ids) rows.push(await one(id));
 console.log(JSON.stringify(rows, null, 2));
+
+if (process.env.TOMAS === "1") {
+  const tomas = [];
+  for (const [name, t] of TOMAS) {
+    const { calls, triangles } = await one("laguna-de-las-animas", t);
+    tomas.push({ toma: name, calls, triangles });
+  }
+  const peor = tomas.reduce((a, b) => (b.triangles > a.triangles ? b : a));
+  console.log(JSON.stringify({ tomasLaguna: tomas, peorToma: peor }, null, 2));
+}
 
 // Piloto + coche: triángulos de cerca (sin contorno) y lejos (modelo barato), peor pareja del catálogo.
 {
