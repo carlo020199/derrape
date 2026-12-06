@@ -105,13 +105,13 @@ describe("Cresta del Páramo: trazado", () => {
     expect(Math.abs(pointAt(track, 1540).heading - pointAt(track, 1730).heading)).toBeLessThan(0.05);
   });
 
-  it("un bot completa la vuelta sin reaparecer, sin turbos (≈ 60–75 s) y con ellos es más rápido (≈ 45–60 s)", async () => {
+  it("un bot completa la vuelta sin reaparecer, sin turbos (≈ 65–78 s) y con ellos es más rápido (≈ 45–60 s)", async () => {
     const { track } = await load();
     const plain = botLap({ ...track, zones: [] });
     expect(plain.respawns).toBe(0);
     expect(plain.time).not.toBeNull();
-    expect(plain.time!).toBeGreaterThan(60);
-    expect(plain.time!).toBeLessThan(75);
+    expect(plain.time!).toBeGreaterThan(65);
+    expect(plain.time!).toBeLessThan(78);
     const boosted = botLap(track);
     expect(boosted.respawns).toBe(0);
     expect(boosted.time).not.toBeNull();

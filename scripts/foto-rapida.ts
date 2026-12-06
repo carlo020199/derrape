@@ -22,7 +22,7 @@ await ctx.addInitScript(
 );
 const page = await ctx.newPage();
 page.on("pageerror", (e) => console.error("pageerror:", e.message));
-await page.goto(`${base}/?track=laguna-de-las-animas&foto=${foto}${process.env.VISTA ? `&vista=${process.env.VISTA}` : ""}`);
+await page.goto(`${base}/?track=${process.env.TRACK ?? "laguna-de-las-animas"}&foto=${foto}${process.env.VISTA ? `&vista=${process.env.VISTA}` : ""}`);
 await page.waitForFunction(() => (window as unknown as { __escena?: unknown }).__escena, null, { timeout: 60000 });
 await page.waitForTimeout(Number(espera));
 if (process.env.OCULTAR) {

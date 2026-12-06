@@ -829,6 +829,49 @@ export function lagoonPlan(track: Track) {
   return { big, lip, spot, towerFoot, waterY: lake, shape };
 }
 
+/**
+ * Laguna, barranco y salto grande de la Cresta del Páramo. El óvalo va en el hueco interior del circuito (junto al Vórtice) y un cauce ancho cruza
+ * por debajo del vuelo del salto XL de la recta del oeste, sube de nivel hasta quedar 1,8 m bajo el asfalto del salto y sale por el exterior.
+ */
+export function crestaPlan(track: Track) {
+  const big = track.zones.find((z) => z.type === "ramp" && z.size === "XL");
+  if (!big) return null;
+  let low = Infinity;
+  for (let d = big.from - 6; d <= big.to + 100; d += 2) {
+    const p = pointAt(track, d);
+    low = Math.min(low, p.y, surfaceY({ y: p.y, lateral: p.width / 2, bank: p.bank }), surfaceY({ y: p.y, lateral: -p.width / 2, bank: p.bank }));
+  }
+  const jumpWater = low - 1.8;
+  const spot = pointAt(track, 92, 16);
+  const towerFoot = { x: spot.x, z: spot.z };
+  const lip = pointAt(track, big.to);
+  // Interior del circuito: la mitad del camino entre el Vórtice y la recta de cresta (punto medio de dos tramos lejanos).
+  const a = pointAt(track, 1035);
+  const b = pointAt(track, 420);
+  const mid = { x: (a.x + b.x) / 2 + 40, z: (a.z + b.z) / 2 - 20 };
+  const flightMid = pointAt(track, big.to + 40);
+  const nx = Math.cos(flightMid.heading);
+  const nz = -Math.sin(flightMid.heading);
+  const waterY = Math.max(0, Math.min(jumpWater - 9, a.y + 1));
+  // Cauce del óvalo a la recta del oeste (hacia el interior y luego bajo el vuelo) y salida por el exterior.
+  const near: [number, number][] = [
+    [mid.x, mid.z],
+    [(mid.x + flightMid.x) / 2 + nx * 30, (mid.z + flightMid.z) / 2 + nz * 30],
+    [flightMid.x + nx * 90, flightMid.z + nz * 90],
+    [flightMid.x + nx * 40, flightMid.z + nz * 40],
+    [flightMid.x, flightMid.z],
+    [flightMid.x - nx * 45, flightMid.z - nz * 45],
+    [flightMid.x - nx * 85, flightMid.z - nz * 85],
+  ];
+  const shape = lagoonShape(mid, towerFoot, [[900, 900], [910, 905], [920, 910]], { halfs: [10, 10, 10], liftSpan: [0, 0.01] }, near);
+  const river = shape.rivers[0]!;
+  river.forEach((q, i, all) => {
+    const u = i / (all.length - 1);
+    q.lift = THREE.MathUtils.clamp(jumpWater - waterY, 0, 12) * THREE.MathUtils.smoothstep(u, 0.2, 0.55);
+  });
+  return { big, lip, spot, towerFoot, waterY, shape };
+}
+
 export function decorateAnimas(scene: THREE.Object3D, track: Track, def: TrackDef) {
   // Cielo de Ánimas: luna grande sobre la recta de salida, nubes en capas y colinas lejanas.
   // Todo cuelga de la cúpula, así que sigue a la cámara y no cuenta como geometría de pista.
@@ -878,7 +921,7 @@ export function decorateAnimas(scene: THREE.Object3D, track: Track, def: TrackDe
   let towerPlaced = false;
 
   // Salto grande (L en Ribera, XL en la Laguna): mandíbula. Los ojos van aparte (un lit sin luz, color ánima).
-  const plan = def.theme === "desvan" ? null : lagoonPlan(track);
+  const plan = def.theme === "desvan" ? null : def.theme === "cresta" ? crestaPlan(track) : lagoonPlan(track);
   const big = plan?.big;
   if (big) {
     const lip = pointAt(track, big.to);
@@ -954,12 +997,12 @@ export function decorateAnimas(scene: THREE.Object3D, track: Track, def: TrackDe
     scene.add(riverGlow(shape, waterY));
 
     // Árboles, farolillos y vallas de hueso. `height` es el mismo terreno que se dibuja.
-    for (const mesh of createTrees(track, height, (x, z) => lagoonDistance(shape, x, z).d > 8, 66, (x, z) => lagoonDistance(shape, x, z).d > 3)) scene.add(mesh);
+    for (const mesh of createTrees(track, height, (x, z) => lagoonDistance(shape, x, z).d > 8, def.theme === "cresta" ? 50 : 66, (x, z) => lagoonDistance(shape, x, z).d > 3)) scene.add(mesh);
     for (const mesh of createRocks(track, height, (x, z) => lagoonDistance(shape, x, z).d > 8)) scene.add(mesh);
     const lanterns = createLanterns(track, height, { x: shape.mid.x, z: shape.mid.z, y: waterY, rx: shape.rx, rz: shape.rz });
     scene.add(lanterns.bodies, lanterns.halos);
     scene.add(createFireflies({ x: shape.mid.x, z: shape.mid.z, y: waterY, rx: shape.rx, rz: shape.rz }, shape.rivers));
-    const fences = createFences(track, 3.4, 150, [[94, 150]]); // + postes a los dos bordes del encuadre de d-laguna
+    const fences = createFences(track, def.theme === "cresta" ? 3.8 : 3.4, def.theme === "cresta" ? 130 : 150, [[94, 150]]); // + postes a los dos bordes del encuadre de d-laguna
     // Los postes de farolillo (Sombra, 480 triángulos) van dentro de la malla de la cuerda de las vallas: una llamada menos.
     if (lanterns.poles) {
       const rope = fences.rope.geometry;

@@ -22,6 +22,7 @@ const MIX: Record<ThemeId, { kinds: Kind[]; spectral: boolean; leaf: number }> =
   neon: { kinds: ["lantern", "skull", "fence", "crystal"], spectral: true, leaf: 0x241430 },
   animas: { kinds: ["lantern", "skull", "tomb", "pumpkin"], spectral: true, leaf: 0x9b6bff },
   desvan: { kinds: ["lantern", "skull", "tomb", "pumpkin"], spectral: true, leaf: 0x9b6bff },
+  cresta: { kinds: ["lantern", "skull", "tomb", "pumpkin"], spectral: true, leaf: 0x9b6bff },
 };
 
 function sharedGeo(g: THREE.BufferGeometry) {

@@ -188,6 +188,20 @@ if (process.env.TOMAS === "1") {
   console.log(JSON.stringify({ tomasLaguna: tomas, peorToma: peor }, null, 2));
 }
 
+// BARRIDO=<id circuito>: mide cada 40 m de la vuelta (8 karts delante de la cámara) y escribe la peor toma en llamadas y en triángulos.
+if (process.env.BARRIDO) {
+  const id = process.env.BARRIDO;
+  const largo = buildTrackFromDef(await TRACKS.find((t) => t.id === id)!.load()).length;
+  const tomas: { d: number; calls: number; triangles: number; kinds?: Record<string, number> }[] = [];
+  for (let d = Number(process.env.DESDE ?? -16); d < Math.min(largo, Number(process.env.HASTA ?? Infinity)); d += 40) {
+    const { calls, triangles, kinds } = await one(id, [d, 0, 0]);
+    tomas.push({ d, calls, triangles, kinds });
+  }
+  const peorTri = tomas.reduce((a, b) => (b.triangles > a.triangles ? b : a));
+  const peorCalls = tomas.reduce((a, b) => (b.calls > a.calls ? b : a));
+  console.log(JSON.stringify({ barrido: id, tomas: tomas.length, peorTri, peorCalls }, null, 2));
+}
+
 // Piloto + coche: triángulos de cerca (sin contorno) y lejos (modelo barato), peor pareja del catálogo.
 {
   const { CHARACTERS, KARTS } = await import("@derrape/shared");

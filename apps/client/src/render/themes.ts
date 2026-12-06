@@ -1084,6 +1084,15 @@ const desvan: ThemeKit = {
   },
 };
 
+// Cresta del Páramo: mismo mundo y calzada que Ánimas (cielo, terreno, árboles, farolillos, vallas y rampas de hueso), con su propia laguna y su
+// barranco bajo el salto XL (`crestaPlan` en animas.ts).
+const cresta: ThemeKit = {
+  ...animas,
+  decorate(scene, track, def) {
+    decorateAnimas(scene, track, def);
+  },
+};
+
 export const THEMES: Record<ThemeId, ThemeKit> = {
   pruebas: withDress("pruebas", pruebas),
   puerto: withDress("puerto", puerto),
@@ -1098,4 +1107,5 @@ export const THEMES: Record<ThemeId, ThemeKit> = {
   neon: withDress("neon", neon),
   animas,
   desvan,
+  cresta,
 };

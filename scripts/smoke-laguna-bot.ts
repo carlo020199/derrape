@@ -21,7 +21,7 @@ page.on("console", (m) => {
   // Sin el servidor de salas en marcha, el cliente intenta conectar y falla: ruido conocido, no es de la pista.
   if (m.type() === "error" && !m.text().includes("ERR_CONNECTION_REFUSED")) errors.push(`console.error: ${m.text()}`);
 });
-await page.goto(`${base}/?track=laguna-de-las-animas&foto=-6,0,0&correr=bot`);
+await page.goto(`${base}/?track=${process.env.TRACK ?? "laguna-de-las-animas"}&foto=-6,0,0&correr=bot`);
 await page.waitForFunction(() => (window as unknown as { __escena?: unknown }).__escena, null, { timeout: 90000 });
 
 type Escena = { kart: { speed: number; airborne: boolean; boostMult: number }; progress: { lap: number; lapTimes: number[]; next: number }; respawns: number };

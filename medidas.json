@@ -3630,5 +3630,75 @@
       "triangulos95000": true
     },
     "nota": "Parrilla de medir: 44 llamadas; peor encuadre (a-salida con 8 karts): 55. Con far 420 (como antes) a-salida daba ≈98 500 triángulos en el navegador: la Laguna usa far 300 (la niebla cierra a 190 m)."
+  },
+  "t5_cresta": {
+    "fecha": "2026-12-06",
+    "metodo": "npm run medir y DESDE=-16 HASTA=0 KARTS=8 BARRIDO=<id> npm run medir (sin WebGL, 8 karts, cámara vertical 390×844, far 260); renderInfo = renderer.info de las fotos con scripts/foto-rapida.ts (TRACK=cresta-del-paramo, 1 kart + 7 detrás de la cámara).",
+    "circuito": "cresta-del-paramo",
+    "tema": "cresta (variante de Ánimas: mismo cielo, terreno, árboles, farolillos y vallas; laguna interior y cauce bajo el salto XL en crestaPlan)",
+    "despues": {
+      "parrilla8karts": {
+        "llamadas": 43,
+        "triangulos": 83371
+      },
+      "aSalida8karts": {
+        "llamadas": 56,
+        "triangulos": 91693
+      },
+      "peorBarrido1kart": {
+        "d": 64,
+        "llamadas": 50,
+        "triangulos": 90315
+      },
+      "renderInfoFotos": {
+        "-16": [
+          51,
+          88998
+        ],
+        "200": [
+          49,
+          76608
+        ],
+        "380": [
+          50,
+          82290
+        ],
+        "700": [
+          48,
+          61060
+        ],
+        "1000": [
+          48,
+          65610
+        ],
+        "1480": [
+          47,
+          66418
+        ]
+      },
+      "largo": 1921,
+      "radioMinimo": ">= 30",
+      "peralteMax": 28.0,
+      "desnivel": 18.2,
+      "vminEnCurvaBotSinTurbos": ">= 90 % de la punta (test)",
+      "vueltaBotSinTurbos_s": 73.1,
+      "vueltaBotConTurbos_s": 52.9,
+      "vueltaBotNavegador_s": 52.4,
+      "turbos": {
+        "azules": 21,
+        "naranjas": 8,
+        "railTriturbo": 1
+      },
+      "rampas": {
+        "XL": 1,
+        "M": 1,
+        "S": 3
+      }
+    },
+    "dentroDePresupuesto": {
+      "llamadas60": true,
+      "triangulos95000": true
+    },
+    "nota": "Para entrar en 95 000 en a-salida con 8 karts hubo que bajar a 50 los árboles de relleno y a 130 postes/3,8 m las vallas en la Cresta (sin ellos: 56 llamadas / 96 697). Pendiente de prueba en iPhone."
   }
 }
