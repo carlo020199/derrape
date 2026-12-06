@@ -3381,6 +3381,170 @@
       },
       "nota": "[llamadas, triángulos]; sin extensión con celdas superaba 95 000 triángulos en c-curva-valla (108 778), vuelta-55 (113 906), vuelta-82 (102 592), e-frontal (91 268 ok) y a-salida (97 226)"
     },
-    "pixeles": "a-g y vuelta, Lía y Calavera: normal frente a ?multidraw=0 (recortados), 0,0000 % de píxeles > 8/255 (vuelta-25: 0,0002 %, el mismo ruido que ya había entre normal y celdas)"
+    "pixeles": "a-g y vuelta, Lía y Calavera: normal frente a ?multidraw=0 (recortados), 0,0000 % de píxeles > 8/255 (vuelta-25: 0,0002 %, el mismo ruido que ya había entre normal y celdas)",
+    "ajuste_a_salida_8karts": {
+      "motivo": "el criterio pide el peor encuadre con 8 karts, no la parrilla: a-salida con los 8 karts en cuadro daba 66 llamadas con la extensión y 68 sin ella (94 339 triángulos)",
+      "cambios": [
+        "kart lejano (> 15 m): coche y piloto fusionados en una sola malla (de 2 llamadas a 1 por kart; piloto fijo en su asiento, sombreado del coche); piloto + coche lejos sigue en 586 triángulos",
+        "vallas de hueso: todos los postes en una sola InstancedMesh con descarte por instancia (antes una por tramo de ≤ 25 postes; 1–3 llamadas visibles y los postes de todo el tramo aunque asomara uno); mismo giro por poste"
+      ],
+      "tomas_8karts_medir": {
+        "antes": {
+          "con_extension": {
+            "a-salida": [
+              66,
+              94339
+            ],
+            "vuelta-55": [
+              49,
+              93655
+            ],
+            "c-curva-valla": [
+              49,
+              89667
+            ]
+          },
+          "sin_extension": {
+            "a-salida": [
+              68,
+              94339
+            ],
+            "vuelta-55": [
+              51,
+              93655
+            ],
+            "c-curva-valla": [
+              51,
+              89667
+            ]
+          }
+        },
+        "despues": {
+          "con_extension": {
+            "a-salida": [
+              57,
+              91619
+            ],
+            "b-recta-campanario": [
+              45,
+              69695
+            ],
+            "c-curva-valla": [
+              47,
+              80067
+            ],
+            "d-laguna": [
+              42,
+              61007
+            ],
+            "vuelta-25": [
+              45,
+              75867
+            ],
+            "vuelta-55": [
+              46,
+              84375
+            ],
+            "vuelta-82": [
+              46,
+              74215
+            ]
+          },
+          "sin_extension": {
+            "a-salida": [
+              59,
+              91619
+            ],
+            "b-recta-campanario": [
+              47,
+              69695
+            ],
+            "c-curva-valla": [
+              49,
+              80067
+            ],
+            "d-laguna": [
+              44,
+              61007
+            ],
+            "vuelta-25": [
+              47,
+              75867
+            ],
+            "vuelta-55": [
+              48,
+              84375
+            ],
+            "vuelta-82": [
+              48,
+              74215
+            ]
+          }
+        },
+        "peor_toma_sin_extension": {
+          "toma": "a-salida",
+          "calls": 59,
+          "triangles": 91619
+        }
+      },
+      "parrilla_8karts_despues": {
+        "con_extension": {
+          "calls": 44,
+          "triangles": 76721
+        },
+        "sin_extension": {
+          "calls": 46,
+          "triangles": 76721
+        }
+      },
+      "parrilla_4karts_despues": {
+        "con_extension": {
+          "calls": 40,
+          "triangles": 74917
+        },
+        "sin_extension": {
+          "calls": 42,
+          "triangles": 74917
+        }
+      },
+      "renderer.info_capturas_4karts_despues_Lia": {
+        "a-salida": {
+          "con_extension": [
+            54,
+            86702
+          ],
+          "sin_extension": [
+            56,
+            86702
+          ]
+        },
+        "c-curva-valla": {
+          "con_extension": [
+            50,
+            77162
+          ],
+          "sin_extension": [
+            52,
+            77162
+          ]
+        },
+        "vuelta-55": {
+          "con_extension": [
+            49,
+            82310
+          ],
+          "sin_extension": [
+            51,
+            82310
+          ]
+        },
+        "peor_sin_extension": [
+          56,
+          86702
+        ]
+      },
+      "pixeles_antes_despues": "a-g y vuelta, Lía y Calavera, antes del ajuste frente a después: ≤ 0,0002 % de píxeles > 8/255 (los karts lejanos no salen en esas tomas); normal frente a ?multidraw=0: ≤ 0,0002 %",
+      "peor_circuito_medir": "Viñedos 98 492 (4 karts) / 100 296 (8 karts) triángulos, sin cambios"
+    }
   }
 }

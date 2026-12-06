@@ -252,26 +252,13 @@ export function createFences(track: Track, spacing = 3.4, maxPosts = 150, both: 
   posts.name = "vallas-hueso";
   const postGeo = skullPostGeometry();
   const postMat = sharedBoneToon();
-  const m = new THREE.Matrix4();
-  const CHUNK = 25;
-  // Grupos de ≤ 25 postes seguidos; los tramos de los dos bordes (run ≥ 1000) van cada uno en su grupo, para que el descarte por esfera siga acotado.
-  const groups: Post[][] = [];
-  for (const q of placed) {
-    const last = groups[groups.length - 1];
-    const forced = q.run >= 1000;
-    if (last && last.length < CHUNK && (last[0]!.run >= 1000) === forced && (!forced || last[0]!.run === q.run)) last.push(q);
-    else groups.push([q]);
-  }
-  let idx = 0;
-  groups.forEach((part, g) => {
-    const mesh = new THREE.InstancedMesh(postGeo, postMat, part.length);
-    part.forEach((q, i) => mesh.setMatrixAt(i, m.compose(new THREE.Vector3(q.x, q.y, q.z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), (idx + i) * 1.7), new THREE.Vector3(POST_SCALE, POST_SCALE, POST_SCALE))));
-    idx += part.length;
-    mesh.count = part.length;
-    mesh.computeBoundingSphere();
-    mesh.name = `vallas-hueso-${g + 1}`;
-    posts.add(mesh);
-  });
+  // Todos los postes en una sola InstancedMesh con descarte por instancia (`croppedInstances`): una llamada en vez de una por tramo de ≤ 25
+  // postes, y solo se dibujan los postes que tocan el frustum. Mismo giro por poste que antes (índice global).
+  const up = new THREE.Vector3(0, 1, 0);
+  const matrices = placed.map((q, i) =>
+    new THREE.Matrix4().compose(new THREE.Vector3(q.x, q.y, q.z), new THREE.Quaternion().setFromAxisAngle(up, i * 1.7), new THREE.Vector3(POST_SCALE, POST_SCALE, POST_SCALE)),
+  );
+  for (const mesh of croppedInstances(postGeo, postMat, matrices, "vallas-hueso")) posts.add(mesh);
 
   // Cuerda: prisma fino entre postes consecutivos del mismo tramo, un poco caída en el centro.
   const pos: number[] = [];

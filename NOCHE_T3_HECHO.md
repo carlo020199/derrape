@@ -2,35 +2,35 @@ ESTADO: COMPLETO
 
 ## Qué se ha hecho
 - Rama `release1/pulido-04` (ya existía, local y en origin; PR #37 abierto contra `main`, sin fusionar). `git fetch` hecho. No se ha tocado `main`, `desvan/*`, `/workspace/derrape-cc/repo` ni los stashes. El `NOCHE_T3_HECHO.md` anterior (BatchedMesh) está renombrado a `NOCHE_T3_noche04_HECHO.md`.
-- **Modo de depuración sin `WEBGL_multi_draw`:** `?multidraw=0` en el cliente; `SIN_MULTIDRAW=1` en `npm run medir` (y `PILOTO=…`, `TOMAS=1` para medir las tomas a-d y de vuelta con la cámara de carrera).
-- **Medido el modo sin extensión (camino de antes: celdas):** la parrilla de `npm run medir` con 8 karts daba 57 llamadas / 88 581 triángulos (dentro de 60 / 95 000), pero las tomas reales superaban los 95 000 triángulos (`renderer.info`, 4 karts): `c-curva-valla` 108 778, `vuelta-55` 113 906, `vuelta-82` 102 592, `a-salida` 97 226.
-- **Arreglo, sin LOD ni impostores:** sin la extensión los árboles van ahora en una `InstancedMesh` por modelo con descarte por instancia en `onBeforeRender` (`cullInstances` en `animasProps.ts`), la misma prueba de esfera que `BatchedMesh`. Mismos árboles visibles → mismos triángulos que con la extensión; cuesta 3 llamadas en vez de 1. Las celdas siguen disponibles con `?arboles=celdas` / `ARBOLES=celdas`.
-- Tests nuevos en `animasProps.test.ts` (lote = recortados = celdas en posición/escala/giro/modelo; el descarte deja exactamente los árboles que `BatchedMesh` dibujaría en 5 posiciones de la vuelta). 311 tests, `npm run build`, `npm run lint` y el test del bot en verde.
+- **Modo de depuración sin `WEBGL_multi_draw`:** `?multidraw=0` en el cliente; `SIN_MULTIDRAW=1` en `npm run medir` (y `PILOTO=…`; `TOMAS=1` mide las tomas a-d y de vuelta con la cámara de carrera y desglosa las llamadas por malla).
+- **Árboles sin extensión:** las celdas de antes superaban 95 000 triángulos en las tomas reales (`c-curva-valla` 108 778, `vuelta-55` 113 906). Ahora van en una `InstancedMesh` por modelo con descarte por instancia en `onBeforeRender` (`cullInstances`): mismos árboles que `BatchedMesh`, 3 llamadas en vez de 1. Las celdas siguen con `?arboles=celdas`.
+- **Peor encuadre con 8 karts (`a-salida`)**: aún daba 66 llamadas con la extensión y 68 sin ella. Dos cambios sin efecto en los píxeles: (1) kart lejano (> 15 m) con coche y piloto en una sola malla (2 → 1 llamada por kart; piloto fijo en su asiento, sombreado del coche; 586 triángulos como antes) y (2) todos los postes de las vallas en una `InstancedMesh` con descarte por instancia (también baja triángulos).
+- No hizo falta LOD ni impostores de árboles.
+- Tests nuevos/ajustados en `animasProps.test.ts` y `animas.test.ts`. 311 tests, `npm run build`, `npm run lint` y el test del bot en verde.
 
 ## Números medidos (Laguna, `npm run medir`, llamadas / triángulos)
-| | con extensión (BatchedMesh) | sin extensión, antes (celdas) | sin extensión, después (recortados) |
-|---|---|---|---|
-| parrilla, 8 karts | 54 / 79 761 | 57 / 88 581 | **56 / 79 761** |
-| parrilla, 4 karts | 46 / 77 957 | 49 / 86 777 | 48 / 77 957 |
-
-Lía y Calavera en cabeza dan lo mismo en la parrilla (los dos quedan a < 15 m de la cámara).
-Capturas modo fijo, `renderer.info`, 4 karts (sin extensión, celdas → recortados; con extensión):
-| toma (Lía) | con extensión | celdas | recortados |
-|---|---|---|---|
-| a-salida | 56 / 89 422 | 59 / 97 226 | 58 / 89 422 |
-| c-curva-valla | 52 / 86 762 | 57 / 108 778 | 54 / 86 762 |
-| vuelta-55 | 51 / 87 590 | 58 / 113 906 | 53 / 87 590 |
-| vuelta-82 | 51 / 79 808 | 56 / 102 592 | 53 / 79 808 |
-Calavera: a-salida 53 / 87 576 → 55; peor sin extensión 55 llamadas (≤ 60). Diferencia de píxeles a-g y vuelta entre modo normal y `?multidraw=0`: 0,0000 % > 8/255 (≤ 1 % pedido). Todo en `medidas.json` (clave `noche05_t3`).
+Peor encuadre con 8 karts (`TOMAS=1 KARTS=8`), **sin extensión: `a-salida` 59 / 91 619** (≤ 60 y ≤ 95 000 ✓); con extensión 57 / 91 619. Antes del ajuste: 68 / 94 339 sin extensión y 66 / 94 339 con ella.
+| 8 karts | con extensión antes → después | sin extensión antes → después |
+|---|---|---|
+| `a-salida` | 66 / 94 339 → **57 / 91 619** | 68 / 94 339 → **59 / 91 619** |
+| `c-curva-valla` | 49 / 89 667 → 47 / 80 067 | 51 / 89 667 (celdas: más) → 49 / 80 067 |
+| `vuelta-55` | 49 / 93 655 → 46 / 84 375 | 51 / 93 655 → 48 / 84 375 |
+| resto (b, d, vuelta-25, vuelta-82) | | 44–48 llamadas, ≤ 75 867 |
+| parrilla de `medir` | 54 / 79 761 → 44 / 76 721 | 57 / 88 581 (celdas) → **46 / 76 721** |
+Con 4 karts, parrilla: 46 / 77 957 → 40 / 74 917 (con) y 49 / 86 777 → 42 / 74 917 (sin). Lía y Calavera en cabeza dan lo mismo en la parrilla.
+Capturas modo fijo, `renderer.info`, 4 karts, sin extensión (celdas → ahora): Lía `a-salida` 59 / 97 226 → **56 / 86 702**, `c-curva-valla` 57 / 108 778 → 52 / 77 162, `vuelta-55` 58 / 113 906 → 51 / 82 310; Calavera peor 53 / 84 856.
+Píxeles (> 8/255) en a-g y las tres de vuelta, Lía y Calavera: antes del ajuste frente a después ≤ 0,0002 %; modo normal frente a `?multidraw=0` ≤ 0,0002 % (el umbral pedido era 1 %). Peor circuito del juego (Viñedos, 100 296 triángulos): sin cambios. Todo en `medidas.json` (`noche05_t3`).
 
 ## Archivos producidos (rutas absolutas)
 - /workspace/derrape-release/apps/client/src/render/animasProps.ts
 - /workspace/derrape-release/apps/client/src/render/animasProps.test.ts
+- /workspace/derrape-release/apps/client/src/render/animas.test.ts
+- /workspace/derrape-release/apps/client/src/render/kartModel.ts (modelo lejano fundido)
 - /workspace/derrape-release/scripts/medir-escena.ts
 - /workspace/derrape-release/medidas.json (`noche05_t3`)
 - /workspace/derrape-release/docs/release-v1/PENDIENTE.md (sección «Árboles sin WEBGL_multi_draw»)
 - /workspace/derrape-release/NOCHE_T3_HECHO.md y NOCHE_T3_noche04_HECHO.md (el anterior, renombrado)
-- Capturas de comparación (temporales, no en el repo): /tmp/cap-normal, /tmp/cap-sin (celdas), /tmp/cap-sin2 (recortados)
+- Capturas de comparación (temporales, no en el repo): /tmp/cap-normal, /tmp/cap-sin (celdas), /tmp/cap-sin2 (recortados), /tmp/cap3-normal y /tmp/cap3-sin (estado final)
 
 ## Qué falta
 - Probar en Safari iOS y Android: qué camino toma (`renderer.extensions.has("WEBGL_multi_draw")`) y fps con y sin `?multidraw=0`. Sin móvil en el box.
@@ -44,7 +44,8 @@ Calavera: a-salida 53 / 87 576 → 55; peor sin extensión 55 llamadas (≤ 60).
 Ninguno.
 
 ## Decisiones para Carlo
-- **No he añadido LOD ni impostores:** el descarte por instancia deja los triángulos idénticos a los del modo con extensión y no toca el aspecto. Si en el móvil el cuello son los píxeles y no la geometría, el LOD no ayudaría de todos modos.
-- **Interpretación del criterio «peor encuadre con 8 karts ≤ 60 llamadas»:** con la fila de la parrilla de `npm run medir` se cumple (56 / 79 761). Con la cámara de `a-salida` y los 8 karts en cuadro salen 66 llamadas **también con la extensión** (68 sin ella): son los karts, no los árboles. Las capturas (4 karts) quedan en 58–59. ¿Quieres un modelo más barato para los karts de la parrilla de salida?
-- Con la extensión presente sigo usando `BatchedMesh` (1 llamada). Los recortados (3 llamadas, sin depender de la extensión) quizá sean más seguros en iOS; decide tras probarlo en el móvil si conviene usarlos siempre y quitar la detección.
+- **No he añadido LOD ni impostores de árboles:** el descarte por instancia deja los triángulos idénticos a los del modo con extensión y no toca el aspecto.
+- **Kart lejano:** el piloto va fijo y con el sombreado del coche (antes con el degradado del hueso). No sale en las capturas a-g (0,0002 % de diferencia), pero míralo en carrera real a > 15 m; si no te gusta, se puede devolver la segunda malla a cambio de 1 llamada por kart lejano (`a-salida` con 8 karts volvería a ~66–68).
+- Con la extensión presente sigo usando `BatchedMesh` (1 llamada). Los árboles recortados (3 llamadas, sin depender de la extensión) quizá sean más seguros en iOS; decide tras probarlo en el móvil si conviene usarlos siempre.
 - `medir` cuenta ~3 000 triángulos más que `renderer.info` con 4 karts (otra colocación de los karts); sirve como cota conservadora.
+- Los fps de Safari iOS/Android siguen pendientes de prueba en dispositivo.

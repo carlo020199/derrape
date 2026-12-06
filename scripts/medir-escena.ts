@@ -62,6 +62,7 @@ function count(scene: THREE.Scene, camera: THREE.Camera) {
   let calls = 0;
   let triangles = 0;
   const kinds: Record<string, number> = {};
+  const callKinds: Record<string, number> = {};
   scene.traverse((obj) => {
     const mesh = obj as THREE.Mesh;
     if (!mesh.geometry) return;
@@ -84,6 +85,7 @@ function count(scene: THREE.Scene, camera: THREE.Camera) {
       }
       if (tris === 0) return; // multi-draw sin instancias visibles: no hay llamada
       calls++;
+      callKinds[mesh.name || "batched"] = (callKinds[mesh.name || "batched"] ?? 0) + 1;
       triangles += tris;
       kinds[mesh.name || "batched"] = (kinds[mesh.name || "batched"] ?? 0) + tris;
       return;
@@ -100,13 +102,14 @@ function count(scene: THREE.Scene, camera: THREE.Camera) {
       if (!frustum.intersectsSphere(sphere)) return;
     }
     calls++;
+    callKinds[mesh.name || mesh.geometry.type || mesh.type] = (callKinds[mesh.name || mesh.geometry.type || mesh.type] ?? 0) + 1;
     const n = (mesh as THREE.InstancedMesh).isInstancedMesh ? (mesh as THREE.InstancedMesh).count : 1;
     const t = trisOf(mesh.geometry) * n;
     triangles += t;
     const key = mesh.name || mesh.geometry.type || mesh.type;
     kinds[key] = (kinds[key] ?? 0) + t;
   });
-  return { calls, triangles: Math.round(triangles), kinds };
+  return { calls, triangles: Math.round(triangles), kinds, callKinds };
 }
 
 const lead = process.env.PILOTO === "calavera-chispas";
@@ -178,8 +181,8 @@ console.log(JSON.stringify(rows, null, 2));
 if (process.env.TOMAS === "1") {
   const tomas = [];
   for (const [name, t] of TOMAS) {
-    const { calls, triangles } = await one("laguna-de-las-animas", t);
-    tomas.push({ toma: name, calls, triangles });
+    const { calls, triangles, callKinds } = await one("laguna-de-las-animas", t);
+    tomas.push({ toma: name, calls, triangles, callKinds });
   }
   const peor = tomas.reduce((a, b) => (b.triangles > a.triangles ? b : a));
   console.log(JSON.stringify({ tomasLaguna: tomas, peorToma: peor }, null, 2));

@@ -133,8 +133,11 @@ describe("apoyo del kart", () => {
     const sin = createFences(track);
     const con = createFences(track, 3.4, 150, [[94, 150]]);
     expect(con.count).toBeGreaterThan(sin.count);
-    // Cada grupo de postes sigue siendo ≤ 25 instancias (el descarte por esfera es por grupo).
-    for (const g of con.posts.children) expect((g as THREE.InstancedMesh).count).toBeLessThanOrEqual(25);
+    // Todos los postes van en una sola malla (una llamada) con descarte por instancia.
+    expect(con.posts.children).toHaveLength(1);
+    const unica = con.posts.children[0] as THREE.InstancedMesh;
+    expect(unica.count).toBe(con.count);
+    expect(unica.userData.recortados).toBeDefined();
     const sides = new Set<number>();
     for (const g of con.posts.children) {
       const mesh = g as THREE.InstancedMesh;
