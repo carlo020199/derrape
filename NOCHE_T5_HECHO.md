@@ -51,7 +51,7 @@ Para entrar en 95 000 en `a-salida` hubo que bajar a 50 los árboles de relleno 
 - /workspace/derrape-release/apps/client/src/render/animas.ts (`crestaPlan`), themes.ts, props.ts, ../game/raceSession.ts (far 300)
 - /workspace/derrape-release/apps/client/src/render/cresta.test.ts (3 tests: tema, laguna/cauce, terreno bajo la calzada)
 - /workspace/derrape-release/scripts/foto-aerea.ts (vista cenital), foto-rapida.ts y smoke-laguna-bot.ts (variable `TRACK`), medir-escena.ts (`BARRIDO`, `DESDE`, `HASTA`)
-- /workspace/derrape-release/docs/release-v1/capturas/cresta/ (fotos a −16, 200, 380, 700, 1 000 y 1 480 m, y `aerea.png`)
+- /workspace/derrape-release/docs/release-v1/capturas/cresta/plano.png (plano real con sectores, turbos, rampas, altura y peralte), y las fotos a −16, 200, 380, 700, 1 000 y 1 480 m, y `aerea.png`)
 - /workspace/derrape-release/medidas.json (`t5_cresta`), docs/PLAN.md, NOCHE_T5_HECHO.md
 
 ## Qué falta
