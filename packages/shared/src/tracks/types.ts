@@ -17,7 +17,8 @@ export type ThemeId =
   | "volcan"
   | "neon"
   | "animas"
-  | "desvan";
+  | "desvan"
+  | "cresta";
 
 export interface ZoneDef {
   type: ZoneType;
