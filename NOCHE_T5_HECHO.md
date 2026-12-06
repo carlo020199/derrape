@@ -12,6 +12,21 @@ Rama `release1/pulido-04`, PR #37 actualizado **sin fusionar**. No se ha tocado 
 - **Tema `cresta`** (nuevo `ThemeId`): variante de Ánimas (cielo, terreno, árboles, farolillos, vallas de hueso, rampas-lomo, campanario, arco de calavera). `crestaPlan()` en `animas.ts` coloca una laguna en el hueco interior y un cauce ancho que cruza por debajo del vuelo del salto XL.
 - Registrado en `tracks/index.ts` (número 14): aparece solo en los dos selectores (`main.ts`, `ui/screens.ts` recorren `TRACKS`); el servidor lo acepta porque usa el mismo índice.
 
+**Correspondencia con la forma de Spa (solo la forma; nombres y diseño propios)**
+
+| Gran premio de referencia | Cresta del Páramo (m desde meta) |
+|---|---|
+| Recta de meta y bajada hacia el valle | Recta de meta y bajada, 0–107 m (−14 m de altura) |
+| Eau Rouge: compresión en el valle, izquierda-derecha-izquierda | La Compresión (izq., 107–156) → Subida del Sepulcro (der., 164–252, peralte −28°) → Cima (izq., 261–370) |
+| Raidillon: gran subida peraltada | La Subida del Sepulcro: +13 m en ~100 m con peralte máximo |
+| Recta de Kemmel | Recta de cresta (370–522) con rampas M y S, y recta larga del oeste (1 537–1 736, 199 m) con raíl ×3 antes de meta |
+| Les Combes: chicane | Chicane derecha-izquierda (522–663) |
+| Rivage: horquilla | La Horquilla (666–842): 107° + 33°, R 34–40 |
+| Pouhon / Fagnes / Stavelot: curvas rápidas enlazadas | Entrada al Vórtice (der.), el Vórtice (izq. 70°, peralte +28°), salida (der.), la Lanzadera (899–1 295) |
+| Blanchimont: curva rápida final | Gran curva ancha del oeste (1 379–1 537, 85°) con abanico de turbos y salto XL a continuación |
+
+Del plano de Gemini se ha conservado el orden de sectores (bajada → compresión → subida peraltada → recta con salto → carrusel → chicane/horquilla) y la idea de salto grande + raíl; se han cambiado el trazado (no cerraba) y el tema.
+
 **Números medidos**
 
 | | valor |
