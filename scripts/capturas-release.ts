@@ -20,17 +20,13 @@ const TRACK = process.env.TRACK ?? "laguna-de-las-animas";
 // ?foto=<metros>,<lateral>,<giro°>. Ajustar al trazado si cambia la Laguna.
 const SHOTS_BASE = [
   { name: "a-salida", foto: "-16,0,0" }, // detrás del arco de salida
-  // Antes iba a 14 m (recta de salida con el campanario a la izquierda; la laguna ocupaba el 0,6 % de los píxeles). Ahora a 104 m,
-  // a 1,5 m del eje a la izquierda, antes de la Ese del Sepulturero: la laguna queda delante, como en ejemplo1. Barrido de 92 a 112 m y
-  // de −3 a 3 m: en 100,0 la región plana pasa de 10 % (C7); aquí 5,9 % de laguna y 8,1 % de región plana. El nombre del archivo se mantiene.
-  { name: "b-recta-campanario", foto: "104,1.5,0" },
-  { name: "c-curva-valla", foto: "740,0,0" }, // curva peraltada con vallas de calaveras
-  // Laguna a un lado de la calzada con el kart alineado con la pista (giro 0), sobre el asfalto. Antes iba a 197 m con giro 64°
-  // (el kart girado hacia la laguna y fuera de la calzada): era una captura, no la cámara de juego.
-  // Entrada de la Ese del Sepulturero, a 3 m del eje en el carril derecho: con la cámara centrada es el tramo que más río ve
-  // (barrido de la vuelta cada 20 m y fino entre 80 y 130 m; en el eje no pasa del 3,5 %, aquí 6,3–6,5 %). Dentro de esa meseta
-  // (104–112 m, −2 a −6 m), −3 m es el único punto con C7 ≤ 10 %: las rodadas caen a los dos lados del kart.
-  { name: "d-laguna", foto: "108,-3,0" },
+  // Laguna rediseñada (T4, 1 885 m): en la recta de meta, a 60 m del arco, con el campanario recortado a la izquierda y el cauce de la laguna
+  // tras la valla. (A 40 m, 1,5 m a la izquierda, con 8 karts eran 62 llamadas y 98 561 triángulos; a 60 m, 49 y 86 005.) El nombre del archivo se mantiene.
+  { name: "b-recta-campanario", foto: "60,0,0" },
+  { name: "c-curva-valla", foto: "330,0,0" }, // gran curva peraltada del Sol Negro (R 70–75 m, ~28°) con vallas de calaveras
+  // El cauce de la laguna pega al interior de las esses y de la curva del Sol Negro: a 230 m, entrando en ella, se ve a la izquierda tras la valla
+  // (a 245 m con −4 m la métrica C3 da 12,6 %, pero es un falso positivo: es el turbo azul bajo el kart, del mismo teal que el agua).
+  { name: "d-laguna", foto: "230,0,0" },
   // Extra para C9: cámara delante del kart (?vista=k,distancia,altura,giro°) para ver la cara del piloto y el morro del coche.
   // Antes k,6.2,2.3,28: la calzada en primer plano daba una región plana del 18,35 % (C7 pide ≤ 10 %). Barrido de distancia (3,2–8 m),
   // altura (1,2–2,6 m) y giro (10–60°): lo único que lo baja es acercar la cámara; k,3.9,1.8,35 da 8,4 % y deja ver la cara de Lía, las
@@ -44,10 +40,11 @@ const SHOTS_BASE = [
 // Tomas de vuelta (solo un piloto, en <salida>/vuelta/): la cámara de carrera a mitad de recorrido, para ver que los farolillos grandes
 // acompañan en cualquier punto de la vuelta. 25 % de 1 491 m; el 50 % (746 m) coincidiría con c-curva-valla (740), así que va a 820 m (55 %); el 75 % (1 118 m) es una subida peraltada con la loma tapando el cielo (3 farolillos visibles, C7 11,8 %), así que va a 1 220 m (82 %).
 // VUELTA=1 las hace con cualquier piloto; por defecto solo con lia. Las tomas a-g no cambian.
+// Laguna rediseñada (1 885 m): 25 % = 471 m (a 15 m de la rampa gigante y su mandíbula), 55 % = 1 037 m (bajada, tras las esses del Osario) y 82 % = 1 546 m.
 const SHOTS_VUELTA = [
-  { name: "vuelta-25", foto: "373,0,0" },
-  { name: "vuelta-55", foto: "820,0,0" },
-  { name: "vuelta-82", foto: "1220,0,0" },
+  { name: "vuelta-25", foto: "471,0,0" },
+  { name: "vuelta-55", foto: "1037,0,0" },
+  { name: "vuelta-82", foto: "1546,0,0" },
 ];
 const conVuelta = process.env.VUELTA ? process.env.VUELTA === "1" : character === "lia";
 // FOTOS="nombre:metros,lateral,giro;otra:…" sustituye las posiciones (para probar encuadres).

@@ -72,7 +72,8 @@ describe("pista", () => {
   });
 
   // El 13 (Desván de las Maravillas) es más largo a propósito (≈74 s por vuelta): su test está en desvan.test.ts.
-  for (const entry of TRACKS.filter((t) => t.number >= 2 && t.number <= 12)) {
+  // El 11 (Laguna, rediseñada con 1 885 m y turbos) tampoco entra en este rango: su vuelta de bot se mide en lagunaFluida.test.ts.
+  for (const entry of TRACKS.filter((t) => t.number >= 2 && t.number <= 12 && t.number !== 11)) {
     it(`${entry.name}: vuelta de 50–75 s a un ritmo realista`, async () => {
       const track = buildTrackFromDef(await entry.load());
       const lap = track.length / (KART.maxSpeed * 0.85);
@@ -140,7 +141,7 @@ describe("pista", () => {
     expect(limits.minCrest, `cresta ${limits.minCrest} m`).toBeGreaterThanOrEqual(48);
 
     const ramps = track.zones.filter((z) => z.type === "ramp" && z.size);
-    expect(ramps.map((z) => z.size).sort()).toEqual(["L", "M", "M", "S", "S", "S"]);
+    expect(ramps.map((z) => z.size).sort()).toEqual(["M", "S", "S", "S", "XL"]);
     for (const z of ramps) {
       const landing = rampLanding(track, z);
       expect(landing.landed, `${z.size} no aterriza`).toBe(true);
@@ -225,12 +226,11 @@ describe("pista", () => {
       }
     }
     expect(p.finishTime).not.toBeNull();
-    // La simulación de diseño (sin paneles de turbo) daba 58,7–67 s.
-    // Con los dos paneles y el agarre μ = 1,1 una vuelta a fondo sale un poco por debajo.
-    expect(p.finishTime!).toBeGreaterThan(52);
-    expect(p.finishTime!).toBeLessThan(68);
+    // Trazado rediseñado (1 885 m): el bot da la vuelta en ≈53 s con los turbos de suelo, el raíl triturbo y los saltos.
+    expect(p.finishTime!).toBeGreaterThan(45);
+    expect(p.finishTime!).toBeLessThan(65);
     expect(respawns).toBe(0);
-    expect(jumps).toBe(6);
+    expect(jumps).toBe(5);
     expect(badLandings).toBe(0);
   }, 20_000);
 

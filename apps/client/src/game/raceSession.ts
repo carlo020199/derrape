@@ -205,7 +205,9 @@ export function createRaceSession(view: GameView, opts: SessionOptions): RaceSes
 
   // El cielo (radio 230) tiene que caber en el plano lejano. La niebla corta a 190.
   // En Ánimas el río lejano brilla por encima del final de la pista (a ~250 m), así que ve más lejos.
-  camera.far = track.relief ? 420 : 260;
+  // La Laguna rediseñada no tiene el río lejano de antes a ~250 m de la salida: con la niebla cerrada a 190 m basta un plano lejano de 300 m
+  // (a 420 m se dibujaba, sin verse, ≈8 000 triángulos de paisaje lejano en la salida).
+  camera.far = track.relief ? ((def.theme === "animas" || def.theme === "cresta" || def.theme === "tobogan") && def.zones?.some((z) => z.size === "XL") ? 300 : 420) : 260;
   camera.updateProjectionMatrix();
 
   // --- Escena ---

@@ -10,6 +10,11 @@
       "lagunaLlamadas": 90,
       "lagunaTriangulos": 110000,
       "nota": "Objetivo del release 1 para dejar margen en un iPhone de hace 3–4 años; el límite duro sigue siendo 120 / 150 000. Los límites de piloto + coche sustituyen a los de 1 800 / 600 de la primera medida."
+    },
+    "release1_t4": {
+      "lagunaLlamadas": 60,
+      "lagunaTriangulos": 95000,
+      "nota": "Presupuesto del turno T4 (Laguna rediseñada): npm run medir con 8 karts, parrilla y peor toma. El límite duro sigue siendo 120 / 150 000."
     }
   },
   "peor": {
@@ -2847,5 +2852,883 @@
     },
     "dentroDePresupuesto": true,
     "nota": "Charco de luna extra delante de las eses (d=720) y radio 40 m; 26 farolillos instanciados con halo aditivo (3 llamadas); calzada de tablones sin gravilla (sin coste). fps en iPhone: pendiente de prueba en dispositivo."
+  },
+  "pulido04_t1": {
+    "cambio": "nubes de 12 lados (antes hexágonos, 36→30 nubes); árboles de relleno de vuelta cada 21 m con escala según la caída del terreno; río lejano de la Laguna más ancho (halfs 60,68,76,70,44,26,14 → 60,76,92,88,56,30,14)",
+    "base": "main 8419c99 (PR #36)",
+    "medir_escena_laguna_8karts": {
+      "antes": {
+        "calls": 54,
+        "triangles": 76771
+      },
+      "despues": {
+        "calls": 54,
+        "triangles": 79761
+      }
+    },
+    "peor_circuito_medir_8karts": {
+      "circuito": "viñedos",
+      "calls": 37,
+      "triangles": 100296,
+      "nota": "sin cambios; máximo de llamadas por circuito: 54 (Ribera y Laguna)"
+    },
+    "renderer.info_capturas_modo_fijo_4karts": {
+      "antes_lia": {
+        "a-salida": {
+          "llamadas": 56,
+          "triangulos": 86432,
+          "c3_laguna_pct": 0.54,
+          "c7_region_plana_pct": 6.84
+        },
+        "b-recta-campanario": {
+          "llamadas": 49,
+          "triangulos": 68160,
+          "c3_laguna_pct": 5.95,
+          "c7_region_plana_pct": 8.09
+        },
+        "c-curva-valla": {
+          "llamadas": 52,
+          "triangulos": 79132,
+          "c3_laguna_pct": 0.86,
+          "c7_region_plana_pct": 6.84
+        },
+        "d-laguna": {
+          "llamadas": 46,
+          "triangulos": 59632,
+          "c3_laguna_pct": 6.49,
+          "c7_region_plana_pct": 9.33
+        },
+        "e-frontal": {
+          "llamadas": 48,
+          "triangulos": 64566,
+          "c3_laguna_pct": 1.41,
+          "c7_region_plana_pct": 8.4
+        },
+        "f-derrape": {
+          "llamadas": 56,
+          "triangulos": 83112,
+          "c3_laguna_pct": 0.58,
+          "c7_region_plana_pct": 9.02
+        },
+        "g-derrape-cerca": {
+          "llamadas": 55,
+          "triangulos": 82846,
+          "c3_laguna_pct": 0.98,
+          "c7_region_plana_pct": 19.29
+        },
+        "vuelta-25": {
+          "llamadas": 49,
+          "triangulos": 71280,
+          "c3_laguna_pct": 0.51,
+          "c7_region_plana_pct": 7.16
+        },
+        "vuelta-55": {
+          "llamadas": 51,
+          "triangulos": 78868,
+          "c3_laguna_pct": 0.51,
+          "c7_region_plana_pct": 7.16
+        },
+        "vuelta-82": {
+          "llamadas": 51,
+          "triangulos": 74218,
+          "c3_laguna_pct": 0.54,
+          "c7_region_plana_pct": 7.16
+        }
+      },
+      "despues_lia": {
+        "a-salida": {
+          "llamadas": 56,
+          "triangulos": 89422,
+          "c3_laguna_pct": 0.55,
+          "c7_region_plana_pct": 6.84
+        },
+        "b-recta-campanario": {
+          "llamadas": 49,
+          "triangulos": 71150,
+          "c3_laguna_pct": 6.43,
+          "c7_region_plana_pct": 8.09
+        },
+        "c-curva-valla": {
+          "llamadas": 52,
+          "triangulos": 86762,
+          "c3_laguna_pct": 0.64,
+          "c7_region_plana_pct": 6.84
+        },
+        "d-laguna": {
+          "llamadas": 46,
+          "triangulos": 62622,
+          "c3_laguna_pct": 7.56,
+          "c7_region_plana_pct": 9.33
+        },
+        "e-frontal": {
+          "llamadas": 48,
+          "triangulos": 68084,
+          "c3_laguna_pct": 1.41,
+          "c7_region_plana_pct": 8.4
+        },
+        "f-derrape": {
+          "llamadas": 56,
+          "triangulos": 86290,
+          "c3_laguna_pct": 0.58,
+          "c7_region_plana_pct": 9.02
+        },
+        "g-derrape-cerca": {
+          "llamadas": 55,
+          "triangulos": 86024,
+          "c3_laguna_pct": 0.97,
+          "c7_region_plana_pct": 19.29
+        },
+        "vuelta-25": {
+          "llamadas": 49,
+          "triangulos": 77662,
+          "c3_laguna_pct": 0.51,
+          "c7_region_plana_pct": 7.16
+        },
+        "vuelta-55": {
+          "llamadas": 51,
+          "triangulos": 87590,
+          "c3_laguna_pct": 0.51,
+          "c7_region_plana_pct": 7.16
+        },
+        "vuelta-82": {
+          "llamadas": 51,
+          "triangulos": 79808,
+          "c3_laguna_pct": 0.54,
+          "c7_region_plana_pct": 7.16
+        }
+      },
+      "antes_calavera_chispas": {
+        "a-salida": {
+          "llamadas": 53,
+          "triangulos": 84586,
+          "c3_laguna_pct": 0.19,
+          "c7_region_plana_pct": 6.84
+        },
+        "b-recta-campanario": {
+          "llamadas": 46,
+          "triangulos": 66314,
+          "c3_laguna_pct": 5.6,
+          "c7_region_plana_pct": 8.09
+        },
+        "c-curva-valla": {
+          "llamadas": 49,
+          "triangulos": 77286,
+          "c3_laguna_pct": 0.52,
+          "c7_region_plana_pct": 6.84
+        },
+        "d-laguna": {
+          "llamadas": 43,
+          "triangulos": 57786,
+          "c3_laguna_pct": 6.16,
+          "c7_region_plana_pct": 9.33
+        },
+        "e-frontal": {
+          "llamadas": 45,
+          "triangulos": 62708,
+          "c3_laguna_pct": 0.11,
+          "c7_region_plana_pct": 8.4
+        },
+        "f-derrape": {
+          "llamadas": 53,
+          "triangulos": 81266,
+          "c3_laguna_pct": 0.29,
+          "c7_region_plana_pct": 8.4
+        },
+        "g-derrape-cerca": {
+          "llamadas": 52,
+          "triangulos": 81000,
+          "c3_laguna_pct": 0.17,
+          "c7_region_plana_pct": 16.49
+        }
+      },
+      "despues_calavera_chispas": {
+        "a-salida": {
+          "llamadas": 53,
+          "triangulos": 87576,
+          "c3_laguna_pct": 0.21,
+          "c7_region_plana_pct": 6.84
+        },
+        "b-recta-campanario": {
+          "llamadas": 46,
+          "triangulos": 69304,
+          "c3_laguna_pct": 6.09,
+          "c7_region_plana_pct": 8.09
+        },
+        "c-curva-valla": {
+          "llamadas": 49,
+          "triangulos": 84916,
+          "c3_laguna_pct": 0.3,
+          "c7_region_plana_pct": 6.84
+        },
+        "d-laguna": {
+          "llamadas": 43,
+          "triangulos": 60776,
+          "c3_laguna_pct": 7.23,
+          "c7_region_plana_pct": 9.33
+        },
+        "e-frontal": {
+          "llamadas": 45,
+          "triangulos": 66226,
+          "c3_laguna_pct": 0.11,
+          "c7_region_plana_pct": 8.4
+        },
+        "f-derrape": {
+          "llamadas": 53,
+          "triangulos": 84444,
+          "c3_laguna_pct": 0.29,
+          "c7_region_plana_pct": 8.4
+        },
+        "g-derrape-cerca": {
+          "llamadas": 52,
+          "triangulos": 84178,
+          "c3_laguna_pct": 0.16,
+          "c7_region_plana_pct": 16.49
+        }
+      }
+    },
+    "peor_encuadre_a_e": {
+      "calls": 56,
+      "triangles": 89422,
+      "captura": "a-salida (Lía, 4 karts)",
+      "limites": "≤ 60 llamadas y ≤ 95 000 triángulos"
+    },
+    "piloto_y_coche_cerca_lejos": {
+      "lia+hueso": {
+        "cerca": 9516,
+        "lejos": 478
+      },
+      "calavera-chispas+medianoche": {
+        "cerca": 8452,
+        "lejos": 550
+      },
+      "nota": "sin cambios (salida de npm run medir)"
+    },
+    "dentroDePresupuesto": true,
+    "nota": "fps en iPhone: pendiente de prueba en dispositivo."
+  },
+  "pulido04_t2": {
+    "cambio": "auditoría de escena Laguna/Ribera sin cambios visuales; capturas oficiales regeneradas en modo fijo; capturas de Ribera; se quitan boneToonMaterial e isShared (sin uso)",
+    "base": "release1/pulido-04 0f72c54",
+    "medir_escena_8karts": {
+      "laguna": {
+        "calls": 54,
+        "triangles": 79761
+      },
+      "ribera": {
+        "calls": 54,
+        "triangles": 81743
+      }
+    },
+    "capturas_repetidas_modo_fijo": {
+      "lia_a-g": "0,0000 %",
+      "calavera-chispas_a-g": "0,0000 %",
+      "seleccion (no usa modo fijo)": {
+        "lia": "0,48 % >8/255",
+        "calavera-chispas": "0,13 % >8/255"
+      }
+    },
+    "auditoria": {
+      "mallas_duplicadas": 0,
+      "pares_planos_coincidentes_zfighting": 0,
+      "materiales_toon_repetidos_con_geometria_distinta": 3,
+      "terreno_sobre_calzada": "0 en Laguna y Ribera tras el arreglo"
+    },
+    "hallazgo_ribera": {
+      "causa": "la isla-colina del campanario (a 16 m del eje, radio 30 m, cima waterY+14) tapaba 63–90 m de calzada y su flanco asomaba como cuña por el asfalto en 90–120 m",
+      "arreglo": "terrainHeightField: la isla sube como mucho 0,6 m por metro desde el borde de la calzada",
+      "auditoria_terreno_sobre_calzada": {
+        "laguna": "0 de 3486 muestras (margen mín. 0,546 m, igual que antes)",
+        "ribera_antes": "120 de 3418 (hasta −10,6 m)",
+        "ribera_despues": "0 de 3418 (margen mín. 0,893 m)"
+      },
+      "laguna_capturas_a-e_antes_vs_despues": "0,0000 %"
+    }
+  },
+  "noche05_t3": {
+    "cambio": "modo de depuración ?multidraw=0 (cliente) y SIN_MULTIDRAW=1 (npm run medir) que desactivan WEBGL_multi_draw; sin la extensión los árboles pasan de InstancedMesh por celdas de 150–300 m a una InstancedMesh por modelo con descarte por instancia en onBeforeRender (cullInstances): mismos árboles que la BatchedMesh, 3 llamadas en vez de 1. Sin LOD ni impostores: no hacían falta y cambiarían el aspecto cercano.",
+    "criterio": "sin WEBGL_multi_draw, Laguna con 8 karts (npm run medir, fila de la parrilla) ≤ 60 llamadas y ≤ 95 000 triángulos",
+    "medir_escena_laguna_parrilla": {
+      "con_extension_BatchedMesh": {
+        "4karts": {
+          "calls": 46,
+          "triangles": 77957
+        },
+        "8karts": {
+          "calls": 54,
+          "triangles": 79761
+        }
+      },
+      "sin_extension_celdas_antes": {
+        "4karts": {
+          "calls": 49,
+          "triangles": 86777
+        },
+        "8karts": {
+          "calls": 57,
+          "triangles": 88581
+        }
+      },
+      "sin_extension_recortados_despues": {
+        "4karts": {
+          "calls": 48,
+          "triangles": 77957
+        },
+        "8karts": {
+          "calls": 56,
+          "triangles": 79761
+        }
+      },
+      "nota": "Lía y Calavera Chispas en cabeza dan lo mismo (los dos están a menos de 15 m de la cámara en la parrilla)"
+    },
+    "medir_escena_tomas_laguna_8karts": {
+      "nota": "TOMAS=1 KARTS=8 npm run medir; cámara de carrera en cada toma, los 8 karts en la parrilla (e-frontal usa otra cámara y no entra). medir cuenta ~3 000 triángulos más que renderer.info con 4 karts",
+      "con_extension": {
+        "a-salida": [
+          66,
+          94339
+        ],
+        "b-recta-campanario": [
+          46,
+          75455
+        ],
+        "c-curva-valla": [
+          49,
+          89667
+        ],
+        "d-laguna": [
+          43,
+          66927
+        ],
+        "vuelta-25": [
+          46,
+          79867
+        ],
+        "vuelta-55": [
+          49,
+          93655
+        ],
+        "vuelta-82": [
+          47,
+          81095
+        ]
+      },
+      "sin_extension": {
+        "a-salida": [
+          68,
+          94339
+        ],
+        "b-recta-campanario": [
+          48,
+          75455
+        ],
+        "c-curva-valla": [
+          51,
+          89667
+        ],
+        "d-laguna": [
+          45,
+          66927
+        ],
+        "vuelta-25": [
+          48,
+          79867
+        ],
+        "vuelta-55": [
+          51,
+          93655
+        ],
+        "vuelta-82": [
+          49,
+          81095
+        ]
+      },
+      "aviso": "a-salida con 8 karts pasa de 60 llamadas también con la extensión (66): los 8 karts de la parrilla están en cuadro; no depende de los árboles"
+    },
+    "renderer.info_capturas_modo_fijo_4karts": {
+      "lia": {
+        "a-salida": {
+          "con_extension_BatchedMesh": {
+            "calls": 56,
+            "triangles": 89422
+          },
+          "sin_extension_celdas_antes": {
+            "calls": 59,
+            "triangles": 97226
+          },
+          "sin_extension_recortados_despues": {
+            "calls": 58,
+            "triangles": 89422
+          },
+          "pct_pixeles_distintos_mayor8_256": 0.0
+        },
+        "b-recta-campanario": {
+          "con_extension_BatchedMesh": {
+            "calls": 49,
+            "triangles": 71150
+          },
+          "sin_extension_celdas_antes": {
+            "calls": 52,
+            "triangles": 86490
+          },
+          "sin_extension_recortados_despues": {
+            "calls": 51,
+            "triangles": 71150
+          },
+          "pct_pixeles_distintos_mayor8_256": 0.0
+        },
+        "c-curva-valla": {
+          "con_extension_BatchedMesh": {
+            "calls": 52,
+            "triangles": 86762
+          },
+          "sin_extension_celdas_antes": {
+            "calls": 57,
+            "triangles": 108778
+          },
+          "sin_extension_recortados_despues": {
+            "calls": 54,
+            "triangles": 86762
+          },
+          "pct_pixeles_distintos_mayor8_256": 0.0
+        },
+        "d-laguna": {
+          "con_extension_BatchedMesh": {
+            "calls": 46,
+            "triangles": 62622
+          },
+          "sin_extension_celdas_antes": {
+            "calls": 48,
+            "triangles": 73450
+          },
+          "sin_extension_recortados_despues": {
+            "calls": 48,
+            "triangles": 62622
+          },
+          "pct_pixeles_distintos_mayor8_256": 0.0
+        },
+        "e-frontal": {
+          "con_extension_BatchedMesh": {
+            "calls": 48,
+            "triangles": 68084
+          },
+          "sin_extension_celdas_antes": {
+            "calls": 52,
+            "triangles": 91268
+          },
+          "sin_extension_recortados_despues": {
+            "calls": 50,
+            "triangles": 68084
+          },
+          "pct_pixeles_distintos_mayor8_256": 0.0
+        },
+        "vuelta-55": {
+          "con_extension_BatchedMesh": {
+            "calls": 51,
+            "triangles": 87590
+          },
+          "sin_extension_celdas_antes": {
+            "calls": 58,
+            "triangles": 113906
+          },
+          "sin_extension_recortados_despues": {
+            "calls": 53,
+            "triangles": 87590
+          },
+          "pct_pixeles_distintos_mayor8_256": 0.0
+        }
+      },
+      "calavera-chispas": {
+        "a-salida": {
+          "con_extension_BatchedMesh": {
+            "calls": 53,
+            "triangles": 87576
+          },
+          "sin_extension_celdas_antes": {
+            "calls": 56,
+            "triangles": 95380
+          },
+          "sin_extension_recortados_despues": {
+            "calls": 55,
+            "triangles": 87576
+          },
+          "pct_pixeles_distintos_mayor8_256": 0.0
+        },
+        "c-curva-valla": {
+          "con_extension_BatchedMesh": {
+            "calls": 49,
+            "triangles": 84916
+          },
+          "sin_extension_celdas_antes": {
+            "calls": 54,
+            "triangles": 106932
+          },
+          "sin_extension_recortados_despues": {
+            "calls": 51,
+            "triangles": 84916
+          },
+          "pct_pixeles_distintos_mayor8_256": 0.0
+        },
+        "vuelta-55": {
+          "con_extension_BatchedMesh": {
+            "calls": 48,
+            "triangles": 85744
+          },
+          "sin_extension_celdas_antes": {
+            "calls": 55,
+            "triangles": 112060
+          },
+          "sin_extension_recortados_despues": {
+            "calls": 50,
+            "triangles": 85744
+          },
+          "pct_pixeles_distintos_mayor8_256": 0.0
+        }
+      },
+      "nota": "[llamadas, triángulos]; sin extensión con celdas superaba 95 000 triángulos en c-curva-valla (108 778), vuelta-55 (113 906), vuelta-82 (102 592), e-frontal (91 268 ok) y a-salida (97 226)"
+    },
+    "pixeles": "a-g y vuelta, Lía y Calavera: normal frente a ?multidraw=0 (recortados), 0,0000 % de píxeles > 8/255 (vuelta-25: 0,0002 %, el mismo ruido que ya había entre normal y celdas)",
+    "ajuste_a_salida_8karts": {
+      "motivo": "el criterio pide el peor encuadre con 8 karts, no la parrilla: a-salida con los 8 karts en cuadro daba 66 llamadas con la extensión y 68 sin ella (94 339 triángulos)",
+      "cambios": [
+        "kart lejano (> 15 m): coche y piloto fusionados en una sola malla (de 2 llamadas a 1 por kart; piloto fijo en su asiento, sombreado del coche); piloto + coche lejos sigue en 586 triángulos",
+        "vallas de hueso: todos los postes en una sola InstancedMesh con descarte por instancia (antes una por tramo de ≤ 25 postes; 1–3 llamadas visibles y los postes de todo el tramo aunque asomara uno); mismo giro por poste"
+      ],
+      "tomas_8karts_medir": {
+        "antes": {
+          "con_extension": {
+            "a-salida": [
+              66,
+              94339
+            ],
+            "vuelta-55": [
+              49,
+              93655
+            ],
+            "c-curva-valla": [
+              49,
+              89667
+            ]
+          },
+          "sin_extension": {
+            "a-salida": [
+              68,
+              94339
+            ],
+            "vuelta-55": [
+              51,
+              93655
+            ],
+            "c-curva-valla": [
+              51,
+              89667
+            ]
+          }
+        },
+        "despues": {
+          "con_extension": {
+            "a-salida": [
+              57,
+              91619
+            ],
+            "b-recta-campanario": [
+              45,
+              69695
+            ],
+            "c-curva-valla": [
+              47,
+              80067
+            ],
+            "d-laguna": [
+              42,
+              61007
+            ],
+            "vuelta-25": [
+              45,
+              75867
+            ],
+            "vuelta-55": [
+              46,
+              84375
+            ],
+            "vuelta-82": [
+              46,
+              74215
+            ]
+          },
+          "sin_extension": {
+            "a-salida": [
+              59,
+              91619
+            ],
+            "b-recta-campanario": [
+              47,
+              69695
+            ],
+            "c-curva-valla": [
+              49,
+              80067
+            ],
+            "d-laguna": [
+              44,
+              61007
+            ],
+            "vuelta-25": [
+              47,
+              75867
+            ],
+            "vuelta-55": [
+              48,
+              84375
+            ],
+            "vuelta-82": [
+              48,
+              74215
+            ]
+          }
+        },
+        "peor_toma_sin_extension": {
+          "toma": "a-salida",
+          "calls": 59,
+          "triangles": 91619
+        }
+      },
+      "parrilla_8karts_despues": {
+        "con_extension": {
+          "calls": 44,
+          "triangles": 76721
+        },
+        "sin_extension": {
+          "calls": 46,
+          "triangles": 76721
+        }
+      },
+      "parrilla_4karts_despues": {
+        "con_extension": {
+          "calls": 40,
+          "triangles": 74917
+        },
+        "sin_extension": {
+          "calls": 42,
+          "triangles": 74917
+        }
+      },
+      "renderer.info_capturas_4karts_despues_Lia": {
+        "a-salida": {
+          "con_extension": [
+            54,
+            86702
+          ],
+          "sin_extension": [
+            56,
+            86702
+          ]
+        },
+        "c-curva-valla": {
+          "con_extension": [
+            50,
+            77162
+          ],
+          "sin_extension": [
+            52,
+            77162
+          ]
+        },
+        "vuelta-55": {
+          "con_extension": [
+            49,
+            82310
+          ],
+          "sin_extension": [
+            51,
+            82310
+          ]
+        },
+        "peor_sin_extension": [
+          56,
+          86702
+        ]
+      },
+      "pixeles_antes_despues": "a-g y vuelta, Lía y Calavera, antes del ajuste frente a después: ≤ 0,0002 % de píxeles > 8/255 (los karts lejanos no salen en esas tomas); normal frente a ?multidraw=0: ≤ 0,0002 %",
+      "peor_circuito_medir": "Viñedos 98 492 (4 karts) / 100 296 (8 karts) triángulos, sin cambios"
+    }
+  },
+  "t4_laguna": {
+    "fecha": "2026-12-06",
+    "metodo": "npm run medir y TOMAS=1 KARTS=8 npm run medir (sin WebGL, 8 karts, cámara vertical 390×844, far 260); renderInfo = renderer.info de las capturas oficiales (4 karts, Lía, far 300 en la Laguna).",
+    "antes": {
+      "lagunaParrilla8karts": {
+        "llamadas": 56,
+        "triangulos": 79761
+      },
+      "peorTomaA_salida8karts": {
+        "llamadas": 59,
+        "triangulos": 91619
+      },
+      "largo": 1491,
+      "radioMinimo": 11.5,
+      "metrosConRadioMenorQue25": 150,
+      "vminEnCurvaBotSinTurbos": 13.19,
+      "vueltaBotSinTurbos_s": 61.9,
+      "vueltaBotConTurbos_s": 57.1
+    },
+    "despues": {
+      "lagunaParrilla8karts": {
+        "llamadas": 44,
+        "triangulos": 80569
+      },
+      "peorToma8karts": {
+        "toma": "a-salida",
+        "llamadas": 55,
+        "triangulos": 90349
+      },
+      "tomas8karts": {
+        "a-salida": [
+          55,
+          90349
+        ],
+        "b-recta-campanario": [
+          49,
+          86031
+        ],
+        "c-curva-valla": [
+          44,
+          70717
+        ],
+        "d-laguna": [
+          44,
+          67889
+        ],
+        "vuelta-25": [
+          46,
+          80091
+        ],
+        "vuelta-55": [
+          42,
+          67235
+        ],
+        "vuelta-82": [
+          44,
+          75475
+        ]
+      },
+      "renderInfoCapturas4karts": {
+        "peor": "a-salida",
+        "llamadas": 53,
+        "triangulos": 90750
+      },
+      "largo": 1885,
+      "radioMinimo": 29.4,
+      "metrosConRadioMenorQue25": 0,
+      "peralteMax": 28.0,
+      "vminEnCurvaBotSinTurbos": 25.45,
+      "vueltaBotSinTurbos_s": 71.3,
+      "vueltaBotConTurbos_s": 53.2,
+      "vueltaBotNavegador_s": 52.3
+    },
+    "dentroDePresupuesto": {
+      "llamadas60": true,
+      "triangulos95000": true
+    },
+    "nota": "Parrilla de medir: 44 llamadas; peor encuadre (a-salida con 8 karts): 55. Con far 420 (como antes) a-salida daba ≈98 500 triángulos en el navegador: la Laguna usa far 300 (la niebla cierra a 190 m)."
+  },
+  "t5_cresta": {
+    "fecha": "2026-12-06",
+    "metodo": "npm run medir y DESDE=-16 HASTA=0 KARTS=8 BARRIDO=<id> npm run medir (sin WebGL, 8 karts, cámara vertical 390×844, far 260); renderInfo = renderer.info de las fotos con scripts/foto-rapida.ts (TRACK=cresta-del-paramo, 1 kart + 7 detrás de la cámara).",
+    "circuito": "cresta-del-paramo",
+    "tema": "cresta (variante de Ánimas: mismo cielo, terreno, árboles, farolillos y vallas; laguna interior y cauce bajo el salto XL en crestaPlan)",
+    "despues": {
+      "parrilla8karts": {
+        "llamadas": 43,
+        "triangulos": 83371
+      },
+      "aSalida8karts": {
+        "llamadas": 56,
+        "triangulos": 91693
+      },
+      "peorBarrido1kart": {
+        "d": 64,
+        "llamadas": 50,
+        "triangulos": 90315
+      },
+      "renderInfoFotos": {
+        "-16": [
+          51,
+          88998
+        ],
+        "200": [
+          49,
+          76608
+        ],
+        "380": [
+          50,
+          82290
+        ],
+        "700": [
+          48,
+          61060
+        ],
+        "1000": [
+          48,
+          65610
+        ],
+        "1480": [
+          47,
+          66418
+        ]
+      },
+      "largo": 1921,
+      "radioMinimo": ">= 30",
+      "peralteMax": 28.0,
+      "desnivel": 18.2,
+      "vminEnCurvaBotSinTurbos": ">= 90 % de la punta (test)",
+      "vueltaBotSinTurbos_s": 73.1,
+      "vueltaBotConTurbos_s": 52.9,
+      "vueltaBotNavegador_s": 52.4,
+      "turbos": {
+        "azules": 21,
+        "naranjas": 8,
+        "railTriturbo": 1
+      },
+      "rampas": {
+        "XL": 1,
+        "M": 1,
+        "S": 3
+      }
+    },
+    "dentroDePresupuesto": {
+      "llamadas60": true,
+      "triangulos95000": true
+    },
+    "nota": "Para entrar en 95 000 en a-salida con 8 karts hubo que bajar a 50 los árboles de relleno y a 130 postes/3,8 m las vallas en la Cresta (sin ellos: 56 llamadas / 96 697). Pendiente de prueba en iPhone."
+  },
+  "t6_tobogan": {
+    "fecha": "2026-12-06",
+    "metodo": "DESDE=-16 HASTA=0 KARTS=8 BARRIDO=tobogan-de-las-animas npm run medir (sin WebGL, 8 karts, cámara vertical 390×844); renderInfo de scripts/foto-rapida.ts (TRACK=tobogan-de-las-animas).",
+    "circuito": "tobogan-de-las-animas",
+    "tema": "tobogan (variante de la Cresta: mismo mundo; laguna interior TOBOGAN_LAGUNA y cauce bajo el salto XL en crestaPlan)",
+    "aSalida8karts": {
+      "llamadas": 56,
+      "triangulos": 91363
+    },
+    "peorBarrido8karts": {
+      "d": 24,
+      "llamadas": 74,
+      "triangulos": 110171,
+      "nota": "igual que la Cresta (72 / 106 267 en el mismo barrido); dentro de los límites duros 120 / 150 000, fuera del objetivo 60 / 95 000, que se mide en a-salida"
+    },
+    "renderInfoFotos": {
+      "-16": {
+        "llamadas": 54,
+        "triangulos": 93372
+      },
+      "1090": {
+        "llamadas": 52,
+        "triangulos": 85676
+      }
+    },
+    "limite_objetivo": {
+      "llamadas": 60,
+      "triangulos": 95000
+    }
   }
 }

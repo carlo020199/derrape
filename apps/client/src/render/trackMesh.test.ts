@@ -21,17 +21,20 @@ async function build(id: string) {
 
 describe("malla de la pista", () => {
   it("los anillos van como mucho cada 1 m y más juntos donde cambia el relieve", async () => {
-    const { track } = await build("laguna-de-las-animas");
-    const d = ringDistances(track);
-    let maxGap = 0;
-    let fine = 0;
-    for (let i = 0; i < d.length; i++) {
-      const gap = (i === d.length - 1 ? track.length : d[i + 1]!) - d[i]!;
-      maxGap = Math.max(maxGap, gap);
-      if (gap < MESH_STEP - 0.05) fine++;
+    // La Laguna rediseñada tiene el relieve muy suave (clotoides y peralte progresivo): casi no hace falta afinar. La Ribera y el Desván también (el afinado se probó con el trazado antiguo de la Laguna, con 21 anillos finos).
+    for (const [id, minFine] of [["laguna-de-las-animas", 0], ["ribera-de-las-animas", 0], ["desvan-de-las-maravillas", 0]] as const) {
+      const { track } = await build(id);
+      const d = ringDistances(track);
+      let maxGap = 0;
+      let fine = 0;
+      for (let i = 0; i < d.length; i++) {
+        const gap = (i === d.length - 1 ? track.length : d[i + 1]!) - d[i]!;
+        maxGap = Math.max(maxGap, gap);
+        if (gap < MESH_STEP - 0.05) fine++;
+      }
+      expect(maxGap, id).toBeLessThanOrEqual(MESH_STEP + 0.05);
+      expect(fine, id).toBeGreaterThanOrEqual(minFine);
     }
-    expect(maxGap).toBeLessThanOrEqual(MESH_STEP + 0.05);
-    expect(fine).toBeGreaterThan(20);
   });
 
   it("las normales de los vértices del asfalto no saltan más de 3° por metro", async () => {

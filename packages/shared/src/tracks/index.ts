@@ -51,6 +51,20 @@ export const TRACKS: TrackEntry[] = [
     cup: null,
     load: () => import("./13-desvan-de-las-maravillas").then((m) => m.default),
   },
+  {
+    id: "cresta-del-paramo",
+    number: 14,
+    name: "Cresta del Páramo",
+    cup: null,
+    load: () => import("./14-cresta-del-paramo").then((m) => m.default),
+  },
+  {
+    id: "tobogan-de-las-animas",
+    number: 15,
+    name: "Tobogán de las Ánimas",
+    cup: null,
+    load: () => import("./15-tobogan-de-las-animas").then((m) => m.default),
+  },
 ];
 
 export const DEFAULT_TRACK = "paseo-del-puerto";

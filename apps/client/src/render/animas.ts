@@ -328,7 +328,7 @@ export interface LagoonShape {
   rivers: { x: number; z: number; half: number; lift: number }[][];
 }
 
-export function lagoonShape(mid: { x: number; z: number }, end: { x: number; z: number }): LagoonShape {
+export function lagoonShape(mid: { x: number; z: number }, end: { x: number; z: number }, farPoints?: [number, number][], farOpts?: { halfs: number[]; liftSpan: [number, number] }, nearPoints?: [number, number][]): LagoonShape {
   const rx = 62;
   const rz = 72;
   const dx = end.x - mid.x;
@@ -336,11 +336,14 @@ export function lagoonShape(mid: { x: number; z: number }, end: { x: number; z: 
   const len = Math.hypot(dx, dz) || 1;
   const nx = -dz / len;
   const nz = dx / len;
+  // Con `nearPoints` el cauce sigue esa poligonal (p. ej. pegado al interior de una curva) en vez de ir recto del óvalo al campanario.
   const curve = new THREE.CatmullRomCurve3(
-    [0, 0.14, 0.3, 0.46, 0.62, 0.78, 0.92].map((t, i) => {
-      const off = [0, 8, -9, 8, -6, 4, 0][i]!;
-      return new THREE.Vector3(mid.x + dx * t + nx * off, 0, mid.z + dz * t + nz * off);
-    }),
+    nearPoints
+      ? nearPoints.map(([x, z]) => new THREE.Vector3(x, 0, z))
+      : [0, 0.14, 0.3, 0.46, 0.62, 0.78, 0.92].map((t, i) => {
+          const off = [0, 8, -9, 8, -6, 4, 0][i]!;
+          return new THREE.Vector3(mid.x + dx * t + nx * off, 0, mid.z + dz * t + nz * off);
+        }),
   );
   const steps = 44;
   const river: LagoonShape["rivers"][number] = [];
@@ -348,23 +351,26 @@ export function lagoonShape(mid: { x: number; z: number }, end: { x: number; z: 
   for (let i = 0; i <= steps; i++) {
     const t = i / steps;
     curve.getPoint(t, p);
-    const half = (13 + 4 * Math.sin(t * 9) + 3 * Math.sin(t * 17)) * (1 - 0.3 * t) * Math.min(1, 0.4 + t * 6);
+    const half = (13 + 4 * Math.sin(t * 9) + 3 * Math.sin(t * 17)) * (1 - 0.3 * t) * Math.min(1, 0.4 + t * 6) * (nearPoints ? 1.6 : 1);
     river.push({ x: p.x, z: p.z, half, lift: 0 });
   }
   // Río lejano: cruza el valle por detrás del gancho de la pista, justo en la línea de mirada desde la
   // salida, y entra en el óvalo por debajo de la calzada (el talud lo tapa).
   const far = new THREE.CatmullRomCurve3(
-    [
-      [-300, 440, 45],
-      [-170, 400, 50],
-      [-60, 382, 56],
-      [40, 376, 52],
-      [60, 300, 36],
-      [mid.x + 6, 250, 24],
-      [mid.x, mid.z + rz * 0.6, 14],
-    ].map(([x, z]) => new THREE.Vector3(x, 0, z)),
+    (
+      farPoints ?? [
+        [-300, 440],
+        [-170, 400],
+        [-60, 382],
+        [40, 376],
+        [60, 300],
+        [mid.x + 6, 250],
+        [mid.x, mid.z + rz * 0.6],
+      ]
+    ).map(([x, z]) => new THREE.Vector3(x, 0, z)),
   );
-  const halfs = [60, 68, 76, 70, 44, 26, 14];
+  const halfs = farOpts?.halfs ?? [60, 76, 92, 88, 56, 30, 14];
+  const liftSpan = farOpts?.liftSpan ?? [0.6, 1];
   const arm: LagoonShape["rivers"][number] = [];
   for (let i = 0; i <= 40; i++) {
     const t = i / 40;
@@ -372,7 +378,7 @@ export function lagoonShape(mid: { x: number; z: number }, end: { x: number; z: 
     const f = t * (halfs.length - 1);
     const k = Math.min(halfs.length - 2, Math.floor(f));
     // El río lejano queda más alto que la laguna para que asome por encima del final de la pista vista desde la salida.
-    arm.push({ x: p.x, z: p.z, half: halfs[k]! + (halfs[k + 1]! - halfs[k]!) * (f - k), lift: FAR_LIFT * (1 - THREE.MathUtils.smoothstep(t, 0.6, 1)) });
+    arm.push({ x: p.x, z: p.z, half: halfs[k]! + (halfs[k + 1]! - halfs[k]!) * (f - k), lift: FAR_LIFT * (1 - THREE.MathUtils.smoothstep(t, liftSpan[0], liftSpan[1])) });
   }
   return { mid, rx, rz, rivers: [river, arm] };
 }
@@ -535,7 +541,9 @@ export function terrainHeightField(track: Track, shape: LagoonShape, waterY: num
     // Isla-colina del campanario, al final del río: el agua la rodea.
     if (hill) {
       const hd = Math.hypot(x - hill.x, z - hill.z);
-      if (hd < 30) h = Math.max(h, hill.top - Math.max(0, hd - 7) * 0.5);
+      // La isla no se come la calzada (en la Ribera el campanario está a 16 m del eje y la colina cubría 63–90 m de asfalto): junto al borde
+      // sube como mucho 0,6 m por metro de distancia desde el borde de la calzada.
+      if (hd < 30) h = Math.max(h, Math.min(hill.top - Math.max(0, hd - 7) * 0.5, roadY - 1.0 + out * 0.6));
     }
     // El piso nunca puede quedar por encima de la calzada cercana (el peralte la baja más que groundY).
     return Math.max(h, Math.min(groundY - 0.3, roadY - 1.0));
@@ -729,6 +737,147 @@ export function riverGlow(shape: LagoonShape, waterY: number, height = 26): THRE
   return mesh;
 }
 
+/**
+ * Dónde van la laguna, el río lejano y el salto grande de un circuito del tema Ánimas.
+ * Con un salto L (Ribera) es lo de siempre: el óvalo en el hueco de la salida al salto. Con un salto XL (la Laguna rediseñada)
+ * el óvalo va pegado a la calzada, a la izquierda del tramo de vuelo (el interior de la curva), y el río lejano cruza el valle
+ * por detrás del circuito y baja bajo la calzada del salto hasta el óvalo.
+ */
+export function lagoonPlan(track: Track) {
+  const big =
+    track.zones.find((z) => z.type === "ramp" && z.size === "L") ?? track.zones.find((z) => z.type === "ramp" && z.size === "XL");
+  if (!big) return null;
+  let low = Infinity;
+  for (let d = big.from - 6; d <= big.to + (big.size === "XL" ? 100 : 50); d += 2) {
+    const p = pointAt(track, d);
+    low = Math.min(low, p.y);
+    low = Math.min(low, surfaceY({ y: p.y, lateral: p.width / 2, bank: p.bank }));
+    low = Math.min(low, surfaceY({ y: p.y, lateral: -p.width / 2, bank: p.bank }));
+  }
+  const waterY = low - 1.8;
+  const spot = pointAt(track, 92, 16);
+  const towerFoot = { x: spot.x, z: spot.z };
+  const lip = pointAt(track, big.to);
+  if (big.size === "L") {
+    const mid = { x: (towerFoot.x + lip.x) / 2 + 6, z: Math.max(towerFoot.z, lip.z) - 56 };
+    return { big, lip, spot, towerFoot, waterY, shape: lagoonShape(mid, towerFoot) };
+  }
+  // XL: óvalo dentro de la curva del Sol Negro (se ve al entrar en ella desde las esses), lo más cerca de la calzada que deja 24 m libres hasta
+  // el borde del arcén de cualquier tramo. El río lejano cruza el valle por detrás de la parte alta, pasa bajo la calzada del salto (por el lado
+  // exterior) y baja por el interior hasta el óvalo; otro cauce, ancho, pega al interior de las esses y lleva del óvalo al campanario.
+  const rx = 62;
+  const rz = 72;
+  const anchor = pointAt(track, 340);
+  const ax = Math.cos(anchor.heading);
+  const az = -Math.sin(anchor.heading);
+  const roads = track.points.filter((_, i) => i % 3 === 0);
+  let mid = { x: anchor.x + ax * 130, z: anchor.z + az * 130 };
+  for (let k = 40; k <= 260; k += 4) {
+    const c = { x: anchor.x + ax * k, z: anchor.z + az * k };
+    let free = Infinity;
+    for (const p of roads) {
+      const d = (Math.hypot((p.x - c.x) / rx, (p.z - c.z) / rz) - 1) * Math.min(rx, rz);
+      free = Math.min(free, d - (p.w / 2 + track.verge));
+    }
+    if (free >= 24) {
+      mid = c;
+      break;
+    }
+  }
+  const flightMid = pointAt(track, big.to + 40);
+  const nx = Math.cos(flightMid.heading);
+  const nz = -Math.sin(flightMid.heading);
+  let top = -Infinity;
+  for (const p of roads) top = Math.max(top, p.z);
+  const inner = { x: flightMid.x + nx * 70, z: flightMid.z + nz * 70 };
+  const far: [number, number][] = [
+    [-430, top + 200],
+    [-270, top + 165],
+    [-110, top + 150],
+    [40, top + 140],
+    [flightMid.x - nx * 120, flightMid.z - nz * 120],
+    [flightMid.x - nx * 36, flightMid.z - nz * 36],
+    [flightMid.x, flightMid.z],
+    [inner.x, inner.z],
+    [(inner.x + mid.x) / 2, (inner.z + mid.z) / 2],
+    [mid.x + (inner.x - mid.x) * 0.2, mid.z + (inner.z - mid.z) * 0.2],
+  ];
+  // Cauce de la laguna al campanario: pegado al interior (izquierda) de las esses y de la curva del Sol Negro, a 38 m del eje (cauce ancho: la
+  // orilla queda a ~17 m del borde), para que se vea desde la calzada, y con el agua 4,5 m bajo el asfalto a lo largo de todo el tramo.
+  const hug: [number, number][] = [[mid.x, mid.z]];
+  for (const d of [330, 300, 270, 240, 210, 180, 150, 120]) {
+    const q = pointAt(track, d, 38);
+    hug.push([q.x, q.z]);
+  }
+  hug.push([towerFoot.x, towerFoot.z]);
+  // El río lejano llega a nivel del agua antes de la calzada (punto 5 de 9) y no pasa de 12 m de semiancho bajo el salto.
+  const shape = lagoonShape(mid, towerFoot, far, { halfs: [60, 76, 92, 70, 40, 22, 12, 16, 22, 16], liftSpan: [0.2, 0.5] }, hug);
+  // El óvalo está a 4,5 m bajo la calzada de la curva del Sol Negro (así asoma sobre el arcén desde las esses); bajo el salto el agua tiene que
+  // ir más baja (1,8 m bajo el asfalto más bajo del vuelo): el cauce que los une baja ese desnivel y vuelve a subir.
+  const lake = Math.max(waterY, Math.min(waterY + 12, anchor.y - 4.5));
+  shape.rivers[0]!.forEach((q, i, all) => {
+    const u = i / (all.length - 1);
+    const roadY = closestPoint(track, q.x, q.z).y;
+    q.lift = THREE.MathUtils.clamp(roadY - 4.5 - lake, 0, 12) * THREE.MathUtils.smoothstep(u, 0, 0.15);
+  });
+  const arm = shape.rivers[1]!;
+  arm.forEach((q, i) => {
+    const u = i / (arm.length - 1);
+    const dip = THREE.MathUtils.smoothstep(u, 0.35, 0.55) * (1 - THREE.MathUtils.smoothstep(u, 0.7, 1));
+    q.lift += (waterY - lake) * dip;
+  });
+  return { big, lip, spot, towerFoot, waterY: lake, shape };
+}
+
+/**
+ * Laguna, barranco y salto grande de la Cresta del Páramo. El óvalo va en el hueco interior del circuito (junto al Vórtice) y un cauce ancho cruza
+ * por debajo del vuelo del salto XL de la recta del oeste, sube de nivel hasta quedar 1,8 m bajo el asfalto del salto y sale por el exterior.
+ */
+/** Hueco interior del Tobogán de las Ánimas para la laguna: a ≥ 92 m de cualquier tramo, junto a la recta del salto XL. */
+export const TOBOGAN_LAGUNA = { x: 48, z: 158 };
+
+export function crestaPlan(track: Track, interior?: { x: number; z: number }) {
+  const big = track.zones.find((z) => z.type === "ramp" && z.size === "XL");
+  if (!big) return null;
+  let low = Infinity;
+  for (let d = big.from - 6; d <= big.to + 100; d += 2) {
+    const p = pointAt(track, d);
+    low = Math.min(low, p.y, surfaceY({ y: p.y, lateral: p.width / 2, bank: p.bank }), surfaceY({ y: p.y, lateral: -p.width / 2, bank: p.bank }));
+  }
+  const jumpWater = low - 1.8;
+  const spot = pointAt(track, 92, 16);
+  const towerFoot = { x: spot.x, z: spot.z };
+  const lip = pointAt(track, big.to);
+  // Interior del circuito: la mitad del camino entre el Vórtice y la recta de cresta (punto medio de dos tramos lejanos).
+  // Con `interior` (el Tobogán) el óvalo va en ese hueco; la altura del agua sigue a la calzada más cercana.
+  const a = interior ? closestPoint(track, interior.x, interior.z) : pointAt(track, 1035);
+  const b = pointAt(track, 420);
+  const mid = interior ?? { x: (a.x + b.x) / 2 + 40, z: (a.z + b.z) / 2 - 20 };
+  const flightMid = pointAt(track, big.to + 40);
+  // Normal del vuelo, apuntando al interior (el lado del óvalo): la Cresta es antihoraria y el Tobogán horario.
+  const side = Math.sign((mid.x - flightMid.x) * Math.cos(flightMid.heading) - (mid.z - flightMid.z) * Math.sin(flightMid.heading)) || 1;
+  const nx = side * Math.cos(flightMid.heading);
+  const nz = -side * Math.sin(flightMid.heading);
+  const waterY = Math.max(0, Math.min(jumpWater - 9, a.y + 1));
+  // Cauce del óvalo a la recta del oeste (hacia el interior y luego bajo el vuelo) y salida por el exterior.
+  const near: [number, number][] = [
+    [mid.x, mid.z],
+    [(mid.x + flightMid.x) / 2 + nx * 30, (mid.z + flightMid.z) / 2 + nz * 30],
+    [flightMid.x + nx * 90, flightMid.z + nz * 90],
+    [flightMid.x + nx * 40, flightMid.z + nz * 40],
+    [flightMid.x, flightMid.z],
+    [flightMid.x - nx * 45, flightMid.z - nz * 45],
+    [flightMid.x - nx * 85, flightMid.z - nz * 85],
+  ];
+  const shape = lagoonShape(mid, towerFoot, [[900, 900], [910, 905], [920, 910]], { halfs: [10, 10, 10], liftSpan: [0, 0.01] }, near);
+  const river = shape.rivers[0]!;
+  river.forEach((q, i, all) => {
+    const u = i / (all.length - 1);
+    q.lift = THREE.MathUtils.clamp(jumpWater - waterY, 0, 12) * THREE.MathUtils.smoothstep(u, 0.2, 0.55);
+  });
+  return { big, lip, spot, towerFoot, waterY, shape };
+}
+
 export function decorateAnimas(scene: THREE.Object3D, track: Track, def: TrackDef) {
   // Cielo de Ánimas: luna grande sobre la recta de salida, nubes en capas y colinas lejanas.
   // Todo cuelga de la cúpula, así que sigue a la cámara y no cuenta como geometría de pista.
@@ -777,15 +926,20 @@ export function decorateAnimas(scene: THREE.Object3D, track: Track, def: TrackDe
   };
   let towerPlaced = false;
 
-  // Salto L: mandíbula. Los ojos van aparte (un lit sin luz, color ánima).
-  const big = track.zones.find((z) => z.type === "ramp" && z.size === "L");
+  // Salto grande (L en Ribera, XL en la Laguna): mandíbula. Los ojos van aparte (un lit sin luz, color ánima).
+  const crestaLike = def.theme === "cresta" || def.theme === "tobogan";
+  const plan = def.theme === "desvan" ? null : def.theme === "cresta" ? crestaPlan(track) : def.theme === "tobogan" ? crestaPlan(track, TOBOGAN_LAGUNA) : lagoonPlan(track);
+  const big = plan?.big;
   if (big) {
     const lip = pointAt(track, big.to);
+    // La mandíbula es la del salto L (12 m de largo, labio de 3 m); la XL (16 m, labio de 4 m) tiene la misma pendiente: escala 4/3.
+    const k = big.size === "XL" ? RAMP.XL.len / RAMP.L.len : 1;
     const jaw = new THREE.Mesh(jawLocalGeometry(), bone);
     placeOnTrack(jaw, lip.x, lip.y, lip.z, lip.heading);
+    jaw.scale.setScalar(k);
     jaw.name = "mandibula";
     // Bandas Brasa y ojos Ánima: emisivos (sin luz), en una sola malla con color por vértice y en coordenadas de mundo.
-    const base = new THREE.Matrix4().makeRotationY(lip.heading);
+    const base = new THREE.Matrix4().makeRotationY(lip.heading).scale(new THREE.Vector3(k, k, k));
     base.setPosition(lip.x, lip.y, lip.z);
     const bandBox = new THREE.BoxGeometry(7.4, 0.22, 0.42);
     const eyeGeo = new THREE.SphereGeometry(0.78, 12, 10);
@@ -805,7 +959,8 @@ export function decorateAnimas(scene: THREE.Object3D, track: Track, def: TrackDe
   const humps: THREE.BufferGeometry[] = [];
   const stripes: THREE.BufferGeometry[] = [];
   for (const z of track.zones) {
-    if (z.type !== "ramp" || !z.size || z.size === "L" || z.landBoost) continue;
+    // Los saltos grandes llevan la mandíbula; en el Desván las rampas con turbo de aterrizaje son muebles (furniture.ts).
+    if (z.type !== "ramp" || !z.size || z === big || z.size === "L" || (z.landBoost && def.theme === "desvan")) continue;
     const spec = RAMP[z.size];
     const lip = pointAt(track, z.to);
     const g = humpGeometry(spec.len, spec.lip, Math.min(2.15, lip.width * 0.16), 1.45);
@@ -830,19 +985,8 @@ export function decorateAnimas(scene: THREE.Object3D, track: Track, def: TrackDe
   // Laguna bajo el salto, siempre por debajo del asfalto más bajo de la zona (1,8 m).
   // Es un río de luz: óvalo bajo el salto y un cauce que serpentea hasta el pie del campanario.
   // Una sola malla con ShaderMaterial barato (ruido en UV + tiempo), sin texturas.
-  if (big) {
-    let low = Infinity;
-    for (let d = big.from - 6; d <= big.to + 50; d += 2) {
-      const p = pointAt(track, d);
-      low = Math.min(low, p.y);
-      low = Math.min(low, surfaceY({ y: p.y, lateral: p.width / 2, bank: p.bank }));
-      low = Math.min(low, surfaceY({ y: p.y, lateral: -p.width / 2, bank: p.bank }));
-    }
-    const waterY = low - 1.8;
-    // El óvalo queda en el interior del gancho que forma la pista, entre la recta de salida y el salto.
-    const lip2 = pointAt(track, big.to);
-    const mid = { x: (towerFoot.x + lip2.x) / 2 + 6, z: Math.max(towerFoot.z, lip2.z) - 56 };
-    const shape = lagoonShape(mid, towerFoot);
+  if (plan) {
+    const { waterY, shape } = plan;
     const height = terrainHeightField(track, shape, waterY, GROUND_Y, { x: spot.x, z: spot.z, top: waterY + 14 });
     const grid = terrainGrid(height);
     const lagoon = new THREE.Mesh(lagoonWaterGeometry(shape, grid, waterY), lagoonMaterial());
@@ -860,12 +1004,12 @@ export function decorateAnimas(scene: THREE.Object3D, track: Track, def: TrackDe
     scene.add(riverGlow(shape, waterY));
 
     // Árboles, farolillos y vallas de hueso. `height` es el mismo terreno que se dibuja.
-    for (const mesh of createTrees(track, height, (x, z) => lagoonDistance(shape, x, z).d > 8, 66, (x, z) => lagoonDistance(shape, x, z).d > 3)) scene.add(mesh);
+    for (const mesh of createTrees(track, height, (x, z) => lagoonDistance(shape, x, z).d > 8, crestaLike ? 50 : 66, (x, z) => lagoonDistance(shape, x, z).d > 3)) scene.add(mesh);
     for (const mesh of createRocks(track, height, (x, z) => lagoonDistance(shape, x, z).d > 8)) scene.add(mesh);
     const lanterns = createLanterns(track, height, { x: shape.mid.x, z: shape.mid.z, y: waterY, rx: shape.rx, rz: shape.rz });
     scene.add(lanterns.bodies, lanterns.halos);
     scene.add(createFireflies({ x: shape.mid.x, z: shape.mid.z, y: waterY, rx: shape.rx, rz: shape.rz }, shape.rivers));
-    const fences = createFences(track, 3.4, 150, [[94, 150]]); // + postes a los dos bordes del encuadre de d-laguna
+    const fences = createFences(track, crestaLike ? 3.8 : 3.4, crestaLike ? 130 : 150, [[94, 150]]); // + postes a los dos bordes del encuadre de d-laguna
     // Los postes de farolillo (Sombra, 480 triángulos) van dentro de la malla de la cuerda de las vallas: una llamada menos.
     if (lanterns.poles) {
       const rope = fences.rope.geometry;
@@ -903,7 +1047,7 @@ export function decorateAnimas(scene: THREE.Object3D, track: Track, def: TrackDe
   const groundPads = groundBoostMesh(track);
   if (groundPads) scene.add(groundPads);
   // Rampas-mueble (Desván): cuñas de tablones o somier con muebles viejos al borde.
-  const furniture = furnitureMesh(track);
+  const furniture = furnitureMesh(track, def.theme);
   if (furniture) scene.add(furniture);
   // Asfalto pintado decorativo (Desván): escapatorias rosa y morada fuera del muro, sin efecto de juego.
   const painted = paintedAsphaltMesh(track, def);

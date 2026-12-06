@@ -1,0 +1,314 @@
+{
+  "fecha": "2026-12-05T22:29:17.279Z",
+  "personaje": "lia",
+  "kart": "hueso",
+  "a-salida": {
+    "c2_moradoPct": 89.8,
+    "c2_casiNegroPct": 0.75,
+    "c3_lagunaPct": 0.54,
+    "c3_lagunaTercioMedioSuperiorPct": 0.51,
+    "c7_bloquesPlanosPctDelTerrenoVisible": 30.21,
+    "c7_regionPlanaMayorPctPantalla": 6.84,
+    "c7_bloquesPlanosRelativoPct": 13.02,
+    "ancho": 780,
+    "alto": 1688,
+    "farolillos": {
+      "dibujados": 26,
+      "grandesEnPantalla": 15,
+      "grandesEnBanda20a67": 14,
+      "grandesEnTercioSuperior": 8,
+      "todosEnPantalla": 26
+    },
+    "renderInfo": {
+      "calls": 56,
+      "triangles": 86432
+    },
+    "msPorFotogramaSoftware": 95.1
+  },
+  "b-recta-campanario": {
+    "c2_moradoPct": 85.63,
+    "c2_casiNegroPct": 1.03,
+    "c3_lagunaPct": 5.95,
+    "c3_lagunaTercioMedioSuperiorPct": 5.93,
+    "c7_bloquesPlanosPctDelTerrenoVisible": 28.13,
+    "c7_regionPlanaMayorPctPantalla": 8.09,
+    "c7_bloquesPlanosRelativoPct": 17.19,
+    "ancho": 780,
+    "alto": 1688,
+    "farolillos": {
+      "dibujados": 7,
+      "grandesEnPantalla": 5,
+      "grandesEnBanda20a67": 3,
+      "grandesEnTercioSuperior": 5,
+      "todosEnPantalla": 6
+    },
+    "renderInfo": {
+      "calls": 49,
+      "triangles": 68160
+    },
+    "msPorFotogramaSoftware": 70.3
+  },
+  "c-curva-valla": {
+    "c2_moradoPct": 92.67,
+    "c2_casiNegroPct": 0.76,
+    "c3_lagunaPct": 0.86,
+    "c3_lagunaTercioMedioSuperiorPct": 0.74,
+    "c7_bloquesPlanosPctDelTerrenoVisible": 32.29,
+    "c7_regionPlanaMayorPctPantalla": 6.84,
+    "c7_bloquesPlanosRelativoPct": 7.29,
+    "ancho": 780,
+    "alto": 1688,
+    "farolillos": {
+      "dibujados": 17,
+      "grandesEnPantalla": 9,
+      "grandesEnBanda20a67": 4,
+      "grandesEnTercioSuperior": 8,
+      "todosEnPantalla": 14
+    },
+    "renderInfo": {
+      "calls": 52,
+      "triangles": 79132
+    },
+    "msPorFotogramaSoftware": 75.5
+  },
+  "d-laguna": {
+    "c2_moradoPct": 85.26,
+    "c2_casiNegroPct": 1.04,
+    "c3_lagunaPct": 6.49,
+    "c3_lagunaTercioMedioSuperiorPct": 6.47,
+    "c7_bloquesPlanosPctDelTerrenoVisible": 34.9,
+    "c7_regionPlanaMayorPctPantalla": 9.33,
+    "c7_bloquesPlanosRelativoPct": 16.67,
+    "ancho": 780,
+    "alto": 1688,
+    "farolillos": {
+      "dibujados": 7,
+      "grandesEnPantalla": 5,
+      "grandesEnBanda20a67": 4,
+      "grandesEnTercioSuperior": 5,
+      "todosEnPantalla": 6
+    },
+    "renderInfo": {
+      "calls": 46,
+      "triangles": 59632
+    },
+    "msPorFotogramaSoftware": 70.4
+  },
+  "e-frontal": {
+    "c2_moradoPct": 82.17,
+    "c2_casiNegroPct": 4.33,
+    "c3_lagunaPct": 1.41,
+    "c3_lagunaTercioMedioSuperiorPct": 1.39,
+    "c7_bloquesPlanosPctDelTerrenoVisible": 32.29,
+    "c7_regionPlanaMayorPctPantalla": 8.4,
+    "c7_bloquesPlanosRelativoPct": 17.19,
+    "ancho": 780,
+    "alto": 1688,
+    "farolillos": {
+      "dibujados": 6,
+      "grandesEnPantalla": 4,
+      "grandesEnBanda20a67": 4,
+      "grandesEnTercioSuperior": 3,
+      "todosEnPantalla": 5
+    },
+    "renderInfo": {
+      "calls": 48,
+      "triangles": 64566
+    },
+    "msPorFotogramaSoftware": 75.8
+  },
+  "f-derrape": {
+    "c2_moradoPct": 88.41,
+    "c2_casiNegroPct": 0.89,
+    "c3_lagunaPct": 0.58,
+    "c3_lagunaTercioMedioSuperiorPct": 0.54,
+    "c7_bloquesPlanosPctDelTerrenoVisible": 35.42,
+    "c7_regionPlanaMayorPctPantalla": 9.02,
+    "c7_bloquesPlanosRelativoPct": 19.79,
+    "ancho": 780,
+    "alto": 1688,
+    "farolillos": {
+      "dibujados": 21,
+      "grandesEnPantalla": 13,
+      "grandesEnBanda20a67": 12,
+      "grandesEnTercioSuperior": 7,
+      "todosEnPantalla": 20
+    },
+    "renderInfo": {
+      "calls": 56,
+      "triangles": 83112
+    },
+    "msPorFotogramaSoftware": 106.5
+  },
+  "g-derrape-cerca": {
+    "c2_moradoPct": 84.67,
+    "c2_casiNegroPct": 2.17,
+    "c3_lagunaPct": 0.98,
+    "c3_lagunaTercioMedioSuperiorPct": 0.95,
+    "c7_bloquesPlanosPctDelTerrenoVisible": 40.63,
+    "c7_regionPlanaMayorPctPantalla": 19.29,
+    "c7_bloquesPlanosRelativoPct": 19.79,
+    "ancho": 780,
+    "alto": 1688,
+    "farolillos": {
+      "dibujados": 21,
+      "grandesEnPantalla": 10,
+      "grandesEnBanda20a67": 10,
+      "grandesEnTercioSuperior": 7,
+      "todosEnPantalla": 17
+    },
+    "renderInfo": {
+      "calls": 55,
+      "triangles": 82846
+    },
+    "msPorFotogramaSoftware": 87.8
+  },
+  "vuelta-25": {
+    "c2_moradoPct": 93.66,
+    "c2_casiNegroPct": 0.76,
+    "c3_lagunaPct": 0.51,
+    "c3_lagunaTercioMedioSuperiorPct": 0.48,
+    "c7_bloquesPlanosPctDelTerrenoVisible": 31.25,
+    "c7_regionPlanaMayorPctPantalla": 7.16,
+    "c7_bloquesPlanosRelativoPct": 13.02,
+    "ancho": 780,
+    "alto": 1688,
+    "farolillos": {
+      "dibujados": 22,
+      "grandesEnPantalla": 16,
+      "grandesEnBanda20a67": 14,
+      "grandesEnTercioSuperior": 13,
+      "todosEnPantalla": 22
+    },
+    "renderInfo": {
+      "calls": 49,
+      "triangles": 71280
+    },
+    "msPorFotogramaSoftware": 81.5
+  },
+  "vuelta-55": {
+    "c2_moradoPct": 94.57,
+    "c2_casiNegroPct": 0.73,
+    "c3_lagunaPct": 0.51,
+    "c3_lagunaTercioMedioSuperiorPct": 0.49,
+    "c7_bloquesPlanosPctDelTerrenoVisible": 30.73,
+    "c7_regionPlanaMayorPctPantalla": 7.16,
+    "c7_bloquesPlanosRelativoPct": 13.54,
+    "ancho": 780,
+    "alto": 1688,
+    "farolillos": {
+      "dibujados": 23,
+      "grandesEnPantalla": 12,
+      "grandesEnBanda20a67": 12,
+      "grandesEnTercioSuperior": 5,
+      "todosEnPantalla": 20
+    },
+    "renderInfo": {
+      "calls": 51,
+      "triangles": 78868
+    },
+    "msPorFotogramaSoftware": 76.2
+  },
+  "vuelta-82": {
+    "c2_moradoPct": 94.17,
+    "c2_casiNegroPct": 0.71,
+    "c3_lagunaPct": 0.54,
+    "c3_lagunaTercioMedioSuperiorPct": 0.51,
+    "c7_bloquesPlanosPctDelTerrenoVisible": 33.85,
+    "c7_regionPlanaMayorPctPantalla": 7.16,
+    "c7_bloquesPlanosRelativoPct": 16.67,
+    "ancho": 780,
+    "alto": 1688,
+    "farolillos": {
+      "dibujados": 13,
+      "grandesEnPantalla": 6,
+      "grandesEnBanda20a67": 5,
+      "grandesEnTercioSuperior": 5,
+      "todosEnPantalla": 9
+    },
+    "renderInfo": {
+      "calls": 51,
+      "triangles": 74218
+    },
+    "msPorFotogramaSoftware": 72.2
+  },
+  "erroresDeConsola": [
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+  ]
+}

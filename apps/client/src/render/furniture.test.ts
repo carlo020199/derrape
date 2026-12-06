@@ -4,7 +4,7 @@ import { FURNITURE, furnitureMesh } from "./furniture";
 import { PALETTE } from "./materials";
 
 describe("rampas-mueble: malla", () => {
-  it("el Desván genera una sola malla barata; la Laguna (sin landBoost) ninguna", async () => {
+  it("el Desván genera una sola malla barata; la Laguna (tema animas) ninguna", async () => {
     const desvan = buildTrackFromDef(await findTrack("desvan-de-las-maravillas")!.load());
     const mesh = furnitureMesh(desvan)!;
     expect(mesh).not.toBeNull();
@@ -12,7 +12,8 @@ describe("rampas-mueble: malla", () => {
     expect(tris).toBeGreaterThan(500);
     expect(tris).toBeLessThan(6000);
     const laguna = buildTrackFromDef(await findTrack("laguna-de-las-animas")!.load());
-    expect(furnitureMesh(laguna)).toBeNull();
+    // La Laguna tiene rampas con turbo de aterrizaje, pero son lomos de hueso (animas.ts): sin muebles.
+    expect(furnitureMesh(laguna, "animas")).toBeNull();
   });
 
   it("ningún mueble usa los colores de los turbos (Brasa, Llama, Espectro)", async () => {

@@ -210,7 +210,9 @@ function plataforma(P: Pieces, track: Track, lift: TrackLift) {
 }
 
 /** Malla de todas las rampas-mueble y plataformas del circuito (null si no tiene). Un solo material, una llamada de dibujo. */
-export function furnitureMesh(track: Track): THREE.Mesh | null {
+export function furnitureMesh(track: Track, theme = "desvan"): THREE.Mesh | null {
+  // Solo el Desván tiene muebles: en la Laguna las rampas con turbo de aterrizaje son lomos de hueso (animas.ts).
+  if (theme !== "desvan") return null;
   const ramps = track.zones.filter((z) => z.type === "ramp" && z.size && z.landBoost);
   if (!ramps.length) return null;
   const P = new Pieces();

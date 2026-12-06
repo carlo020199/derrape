@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { Parts, mix, type Vec3 } from "./parts";
 import { buildHuesoKart, buildMedianocheKart, type BuiltKartSkin, type ExhaustDef } from "./kartSkins";
 import { buildChispas, buildLia, type BuiltPilot } from "./pilots";
@@ -500,7 +501,8 @@ function lodBody(look: KartLook, color: number) {
   return look.skin === "hueso" ? HUESO : look.skin === "medianoche" ? SOMBRA : color;
 }
 
-function buildLod(look: KartLook, color: number, c: CharacterDef): { kart: THREE.BufferGeometry; driver: THREE.BufferGeometry } {
+/** Modelo barato: coche y piloto fusionados en una sola malla (una llamada por kart lejano). `seat` y `driverScale` colocan al piloto como en el modelo de cerca. */
+function buildLod(look: KartLook, color: number, c: CharacterDef, seat: THREE.Vector3, driverScale: number): THREE.BufferGeometry {
   const p = new Parts();
   const h = Math.max(look.height * 1.4, 0.42);
   const y = look.frontWheel * 0.7 + h * 0.2;
@@ -528,7 +530,13 @@ function buildLod(look: KartLook, color: number, c: CharacterDef): { kart: THREE
   d.ball(0.09, c.look === "chispas" ? NOCHE : SOMBRA, [0.12, 1.06, 0.32], [1.1, 1.3, 0.55], [5, 4]);
   // Lía: la coleta Espectro se reconoce incluso de lejos.
   if (c.look === "mechanic") d.ball(0.22, PALETTE.espectro, [0, 1.38, -0.28], [1, 1.2, 1], [6, 4]);
-  return { kart: p.build(), driver: d.build() };
+  const driver = d.build();
+  driver.scale(driverScale, driverScale, driverScale);
+  driver.translate(seat.x, seat.y, seat.z);
+  const merged = mergeGeometries([p.build(), driver], false);
+  driver.dispose();
+  if (!merged) throw new Error("no se pudo fusionar el modelo lejano");
+  return merged;
 }
 
 const shellCache = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
@@ -591,10 +599,12 @@ export function createKartModel(color: number = BRASA, characterId: string = DEF
   if (glowMesh) body.add(glowMesh);
   const exhausts = parts.exhausts.map((e) => pinExhaust(body, e));
   const lamps = (parts.lamps ?? []).map((pos) => pin(body, pos));
-  const lod = buildLod(kart.look, color, character);
-  lod.kart.userData.shared = false;
-  lod.driver.userData.shared = false;
-  const loKart = new THREE.Mesh(lod.kart, partsMat);
+  // El piloto del modelo barato va fijo en su asiento (sin rebote ni brazos): a más de 15 m no se aprecia y ahorra una llamada por kart.
+  const seat = parts.seat.clone();
+  if (character.look === "sheet") seat.y += 0.18;
+  const lod = buildLod(kart.look, color, character, seat, DRIVER_SCALE[character.id] ?? 1);
+  lod.userData.shared = false;
+  const loKart = new THREE.Mesh(lod, partsMat);
   loKart.name = "lejos";
   loKart.visible = false;
   body.add(loKart);
@@ -654,13 +664,7 @@ export function createKartModel(color: number = BRASA, characterId: string = DEF
   }
   driver.add(driverBody);
   driver.add(head);
-  const loDriver = new THREE.Mesh(lod.driver, boneMat);
-  loDriver.name = "lejos";
-  loDriver.visible = false;
-  loDriver.position.copy(driver.position);
-  loDriver.scale.copy(driver.scale);
   body.add(driver);
-  body.add(loDriver);
 
   const baseY = driver.position.y;
   const baseScale = driver.scale.x;
@@ -707,7 +711,6 @@ export function createKartModel(color: number = BRASA, characterId: string = DEF
       for (const o of hiBits) o.visible = on;
       if (!on) for (const s of shells) s.visible = false;
       loKart.visible = !on;
-      loDriver.visible = !on;
     },
     setOutline(on) {
       for (const s of shells) s.visible = on && near;

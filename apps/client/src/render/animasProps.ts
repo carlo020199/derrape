@@ -252,26 +252,13 @@ export function createFences(track: Track, spacing = 3.4, maxPosts = 150, both: 
   posts.name = "vallas-hueso";
   const postGeo = skullPostGeometry();
   const postMat = sharedBoneToon();
-  const m = new THREE.Matrix4();
-  const CHUNK = 25;
-  // Grupos de ≤ 25 postes seguidos; los tramos de los dos bordes (run ≥ 1000) van cada uno en su grupo, para que el descarte por esfera siga acotado.
-  const groups: Post[][] = [];
-  for (const q of placed) {
-    const last = groups[groups.length - 1];
-    const forced = q.run >= 1000;
-    if (last && last.length < CHUNK && (last[0]!.run >= 1000) === forced && (!forced || last[0]!.run === q.run)) last.push(q);
-    else groups.push([q]);
-  }
-  let idx = 0;
-  groups.forEach((part, g) => {
-    const mesh = new THREE.InstancedMesh(postGeo, postMat, part.length);
-    part.forEach((q, i) => mesh.setMatrixAt(i, m.compose(new THREE.Vector3(q.x, q.y, q.z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), (idx + i) * 1.7), new THREE.Vector3(POST_SCALE, POST_SCALE, POST_SCALE))));
-    idx += part.length;
-    mesh.count = part.length;
-    mesh.computeBoundingSphere();
-    mesh.name = `vallas-hueso-${g + 1}`;
-    posts.add(mesh);
-  });
+  // Todos los postes en una sola InstancedMesh con descarte por instancia (`croppedInstances`): una llamada en vez de una por tramo de ≤ 25
+  // postes, y solo se dibujan los postes que tocan el frustum. Mismo giro por poste que antes (índice global).
+  const up = new THREE.Vector3(0, 1, 0);
+  const matrices = placed.map((q, i) =>
+    new THREE.Matrix4().compose(new THREE.Vector3(q.x, q.y, q.z), new THREE.Quaternion().setFromAxisAngle(up, i * 1.7), new THREE.Vector3(POST_SCALE, POST_SCALE, POST_SCALE)),
+  );
+  for (const mesh of croppedInstances(postGeo, postMat, matrices, "vallas-hueso")) posts.add(mesh);
 
   // Cuerda: prisma fino entre postes consecutivos del mismo tramo, un poco caída en el centro.
   const pos: number[] = [];
@@ -371,15 +358,26 @@ let treeBatching: boolean | null = null;
 export function setTreeBatching(value: boolean | null) {
   treeBatching = value;
 }
+/** Qué se usa cuando no hay BatchedMesh: "recortados" (una InstancedMesh por modelo con descarte por instancia) o las celdas de antes. */
+export type TreeFallback = "recortados" | "celdas";
+let treeFallback: TreeFallback | null = null;
+export function setTreeFallback(value: TreeFallback | null) {
+  treeFallback = value;
+}
+function treeFallbackMode(): TreeFallback {
+  if (treeFallback !== null) return treeFallback;
+  return /[?&]arboles=celdas\b/.test(globalThis.location?.search ?? "") ? "celdas" : "recortados";
+}
 let multiDrawDetected: boolean | null = null;
 /**
  * BatchedMesh descarta cada instancia por su esfera, pero solo cuesta una llamada si el navegador tiene WEBGL_multi_draw:
  * sin la extensión three.js dibuja instancia a instancia (una llamada de GL por árbol visible), peor que las celdas.
- * `?arboles=celdas` fuerza las celdas instanciadas (para comparar).
+ * Depuración: `?multidraw=0` finge que el navegador no tiene la extensión (el camino de los móviles que no la traen);
+ * `?arboles=celdas` lo fuerza además con las celdas de antes. Sin parámetros se detecta la extensión.
  */
 function useTreeBatching(): boolean {
   if (treeBatching !== null) return treeBatching;
-  if (/[?&]arboles=celdas\b/.test(globalThis.location?.search ?? "")) return false;
+  if (/[?&](arboles=celdas|multidraw=0)\b/.test(globalThis.location?.search ?? "")) return false;
   if (multiDrawDetected === null) {
     multiDrawDetected = false;
     try {
@@ -391,6 +389,70 @@ function useTreeBatching(): boolean {
     }
   }
   return multiDrawDetected;
+}
+
+const _frustum = new THREE.Frustum();
+const _vp = new THREE.Matrix4();
+const _sphere = new THREE.Sphere();
+/**
+ * Descarte por instancia de una InstancedMesh creada con `croppedInstances`: copia a la cabeza del buffer las matrices de las
+ * instancias cuya esfera toca el frustum y ajusta `count`. Misma prueba que BatchedMesh (esfera de la geometría con la matriz
+ * de la instancia), así que se dibujan los mismos árboles que con la extensión, en una llamada por modelo.
+ * Devuelve cuántas quedan.
+ */
+export function cullInstances(mesh: THREE.InstancedMesh, camera: THREE.Camera): number {
+  const data = mesh.userData.recortados as { all: Float32Array; centers: Float32Array; radii: Float32Array; vp: number[] } | undefined;
+  if (!data) return mesh.count;
+  _vp.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+  if (_vp.elements.every((e, i) => e === data.vp[i])) return mesh.count; // la cámara no se ha movido: el buffer ya vale
+  data.vp = _vp.elements.slice();
+  _frustum.setFromProjectionMatrix(_vp);
+  const out = mesh.instanceMatrix.array as Float32Array;
+  let k = 0;
+  const n = data.radii.length;
+  for (let i = 0; i < n; i++) {
+    _sphere.center.set(data.centers[i * 3]!, data.centers[i * 3 + 1]!, data.centers[i * 3 + 2]!);
+    _sphere.radius = data.radii[i]!;
+    if (!_frustum.intersectsSphere(_sphere)) continue;
+    out.set(data.all.subarray(i * 16, i * 16 + 16), k * 16);
+    k++;
+  }
+  mesh.count = k;
+  mesh.instanceMatrix.clearUpdateRanges();
+  if (k > 0) mesh.instanceMatrix.addUpdateRange(0, k * 16);
+  mesh.instanceMatrix.needsUpdate = k > 0;
+  return k;
+}
+
+/**
+ * Una InstancedMesh por modelo sin celdas: cada fotograma solo se suben y dibujan las instancias que tocan el frustum.
+ * Sin WEBGL_multi_draw cuesta 3 llamadas (una por modelo) y los mismos triángulos que la BatchedMesh; las celdas dibujaban
+ * todos los árboles de una celda de 150–300 m en cuanto uno asomaba. No cambia ni un píxel: es el mismo descarte.
+ */
+function croppedInstances(geo: THREE.BufferGeometry, mat: THREE.Material, matrices: THREE.Matrix4[], name: string): THREE.InstancedMesh[] {
+  if (!matrices.length) return [];
+  if (!geo.boundingSphere) geo.computeBoundingSphere();
+  const base = geo.boundingSphere!;
+  const mesh = new THREE.InstancedMesh(geo, mat, matrices.length);
+  const all = new Float32Array(matrices.length * 16);
+  const centers = new Float32Array(matrices.length * 3);
+  const radii = new Float32Array(matrices.length);
+  const sphere = new THREE.Sphere();
+  matrices.forEach((mx, i) => {
+    mesh.setMatrixAt(i, mx);
+    all.set(mx.elements, i * 16);
+    sphere.copy(base).applyMatrix4(mx);
+    centers.set([sphere.center.x, sphere.center.y, sphere.center.z], i * 3);
+    radii[i] = sphere.radius;
+  });
+  mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  mesh.userData.recortados = { all, centers, radii, vp: [] as number[] };
+  mesh.frustumCulled = false; // el descarte lo hace onBeforeRender, instancia a instancia
+  mesh.onBeforeRender = (_r, _s, camera) => {
+    cullInstances(mesh, camera);
+  };
+  mesh.name = name;
+  return [mesh];
 }
 
 /** Los tres modelos en una sola BatchedMesh (una llamada) con descarte por instancia: sustituye a las celdas de 300/150 m. */
@@ -408,7 +470,7 @@ function batchedTrees(geos: THREE.BufferGeometry[], matrices: THREE.Matrix4[][],
   return mesh;
 }
 
-/** Grupo de árboles: una BatchedMesh con los tres modelos (o, sin multi-draw, una InstancedMesh por modelo y celda). `height` da el suelo en cada punto. */
+/** Grupo de árboles: una BatchedMesh con los tres modelos (o, sin multi-draw, una InstancedMesh recortada por modelo; antes, por modelo y celda). `height` da el suelo en cada punto. */
 export function createTrees(track: Track, height: (x: number, z: number) => number, lagoonClear: (x: number, z: number) => boolean, target = 66, frameClear: (x: number, z: number) => boolean = lagoonClear): (THREE.InstancedMesh | THREE.BatchedMesh)[] {
   const geos = treeGeometries();
   const mat = toonMaterial({ vertexColors: true });
@@ -472,12 +534,14 @@ export function createTrees(track: Track, height: (x: number, z: number) => numb
   }
   // Los arbolillos de relleno son el modelo 3 en pequeño: comparten celda y llamada con los grandes.
   slots.push(...fillTreeSlots(track, height, lagoonClear));
+  slots.push(...lapTreeSlots(track, height, lagoonClear));
   const m = new THREE.Matrix4();
   const up = new THREE.Vector3(0, 1, 0);
   const byModel = geos.map((_, model) =>
     slots.filter((s) => s.model === model).map((s) => m.clone().compose(new THREE.Vector3(s.x, s.y, s.z), new THREE.Quaternion().setFromAxisAngle(up, s.rot), new THREE.Vector3(s.s, s.s, s.s))),
   );
   if (useTreeBatching()) return [batchedTrees(geos, byModel, mat)];
+  if (treeFallbackMode() === "recortados") return geos.flatMap((geo, model) => croppedInstances(geo, mat, byModel[model]!, `arboles-${model + 1}`));
   return geos.flatMap((geo, model) => instancedByCell(geo, mat, byModel[model]!, `arboles-${model + 1}`, TREE_CELLS[model] ?? CELL));
 }
 
@@ -510,6 +574,47 @@ function fillTreeSlots(track: Track, height: (x: number, z: number) => number, l
     if (Math.abs(c.lateral) < c.width / 2 + track.verge + 1.5) continue;
     if (!lagoonClear(at.x, at.z)) continue;
     slots.push({ x: at.x, y: height(at.x, at.z) - 0.15, z: at.z, model: 2, s: 0.85 + rnd() * 0.4, rot: rnd() * Math.PI * 2 });
+  }
+  return slots;
+}
+
+/** Alto y radio de copa de los tres modelos de `treeGeometries` a escala 1 (medidos con la caja de límites). */
+const TREE_H = [11, 8.3, 5.1];
+const TREE_R = [4.3, 3.1, 3];
+/** Primer y último metro de la vuelta con árboles de relleno: la salida (tomas a, b, d) y la meta ya tienen los suyos. */
+const LAP_TREES_FROM = 180;
+const LAP_TREES_STEP = 21;
+
+/**
+ * Árboles de relleno de toda la vuelta, un par cada 21 m. En una partida real la cámara va centrada y la calzada, elevada, queda sobre un
+ * terreno que cae 0,42 m por cada metro: los árboles de siempre (1–2 m de escala) asomaban por debajo del borde y los laterales eran
+ * morado liso. Aquí la escala se ajusta a la caída entre el asfalto y el suelo para que la copa llegue al nivel de la calzada, y el árbol
+ * se aparta del borde lo que mide su copa. Mismos modelos y misma BatchedMesh: no suman llamadas, y solo se dibuja lo que cae en cámara.
+ */
+function lapTreeSlots(track: Track, height: (x: number, z: number) => number, lagoonClear: (x: number, z: number) => boolean): TreeSlot[] {
+  const slots: TreeSlot[] = [];
+  let seed = 31337;
+  const rnd = () => {
+    seed = (seed * 16807) % 2147483647;
+    return (seed - 1) / 2147483646;
+  };
+  let k = 0;
+  for (let d = LAP_TREES_FROM; d < track.length - 70; d += LAP_TREES_STEP) {
+    for (const side of [1, -1]) {
+      const dd = d + (rnd() - 0.5) * LAP_TREES_STEP * 0.6;
+      const p = pointAt(track, dd);
+      const model = (k++ + Math.floor(rnd() * 2)) % 3;
+      const extra = 2.5 + rnd() * 7;
+      // Primera pasada con la escala base para saber el suelo; la copa se acerca al nivel de la calzada, sin pasar de 3,2.
+      const probe = pointAt(track, dd, side * (p.width / 2 + track.verge + extra + TREE_R[model]! * 1.6));
+      const drop = Math.max(0, p.y - height(probe.x, probe.z));
+      const s = THREE.MathUtils.clamp((drop + 3.5 + rnd() * 4) / TREE_H[model]!, 0.9, 3.2);
+      const at = pointAt(track, dd, side * (p.width / 2 + track.verge + extra + TREE_R[model]! * s * 0.65));
+      const c = closestPoint(track, at.x, at.z);
+      if (Math.abs(c.lateral) < c.width / 2 + track.verge + 2.5) continue;
+      if (!lagoonClear(at.x, at.z)) continue;
+      slots.push({ x: at.x, y: height(at.x, at.z) - 0.15, z: at.z, model, s, rot: rnd() * Math.PI * 2 });
+    }
   }
   return slots;
 }
