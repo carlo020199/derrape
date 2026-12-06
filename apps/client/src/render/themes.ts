@@ -1093,6 +1093,9 @@ const cresta: ThemeKit = {
   },
 };
 
+// Tobogán de las Ánimas: el mismo mundo que la Cresta (laguna interior y barranco bajo el salto XL).
+const tobogan: ThemeKit = { ...cresta };
+
 export const THEMES: Record<ThemeId, ThemeKit> = {
   pruebas: withDress("pruebas", pruebas),
   puerto: withDress("puerto", puerto),
@@ -1108,4 +1111,5 @@ export const THEMES: Record<ThemeId, ThemeKit> = {
   animas,
   desvan,
   cresta,
+  tobogan,
 };
