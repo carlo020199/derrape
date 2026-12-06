@@ -1,58 +1,58 @@
 {
-  "fecha": "2026-12-06T03:07:51.102Z",
+  "fecha": "2026-12-06T03:18:21.791Z",
   "personaje": "calavera-chispas",
   "kart": "medianoche",
   "a-salida": {
-    "c2_moradoPct": 87.51,
+    "c2_moradoPct": 87.58,
     "c2_casiNegroPct": 1.22,
-    "c3_lagunaPct": 0.75,
-    "c3_lagunaTercioMedioSuperiorPct": 0.2,
+    "c3_lagunaPct": 0.74,
+    "c3_lagunaTercioMedioSuperiorPct": 0.19,
     "c7_bloquesPlanosPctDelTerrenoVisible": 28.65,
     "c7_regionPlanaMayorPctPantalla": 9.33,
     "c7_bloquesPlanosRelativoPct": 17.71,
     "ancho": 780,
     "alto": 1688,
     "farolillos": {
-      "dibujados": 48,
-      "grandesEnPantalla": 25,
-      "grandesEnBanda20a67": 24,
-      "grandesEnTercioSuperior": 21,
-      "todosEnPantalla": 46
+      "dibujados": 30,
+      "grandesEnPantalla": 14,
+      "grandesEnBanda20a67": 13,
+      "grandesEnTercioSuperior": 14,
+      "todosEnPantalla": 29
     },
     "renderInfo": {
-      "calls": 51,
-      "triangles": 96626
+      "calls": 50,
+      "triangles": 88904
     },
-    "msPorFotogramaSoftware": 113.1
+    "msPorFotogramaSoftware": 100.3
   },
   "b-recta-campanario": {
-    "c2_moradoPct": 93.02,
+    "c2_moradoPct": 93.1,
     "c2_casiNegroPct": 0.96,
     "c3_lagunaPct": 0.29,
-    "c3_lagunaTercioMedioSuperiorPct": 0.26,
+    "c3_lagunaTercioMedioSuperiorPct": 0.27,
     "c7_bloquesPlanosPctDelTerrenoVisible": 33.85,
     "c7_regionPlanaMayorPctPantalla": 8.09,
     "c7_bloquesPlanosRelativoPct": 17.19,
     "ancho": 780,
     "alto": 1688,
     "farolillos": {
-      "dibujados": 39,
-      "grandesEnPantalla": 20,
-      "grandesEnBanda20a67": 19,
-      "grandesEnTercioSuperior": 17,
-      "todosEnPantalla": 35
+      "dibujados": 32,
+      "grandesEnPantalla": 15,
+      "grandesEnBanda20a67": 14,
+      "grandesEnTercioSuperior": 13,
+      "todosEnPantalla": 28
     },
     "renderInfo": {
       "calls": 50,
-      "triangles": 87676
+      "triangles": 85590
     },
-    "msPorFotogramaSoftware": 95.7
+    "msPorFotogramaSoftware": 98.5
   },
   "c-curva-valla": {
-    "c2_moradoPct": 79.42,
+    "c2_moradoPct": 79.72,
     "c2_casiNegroPct": 0.83,
     "c3_lagunaPct": 7.88,
-    "c3_lagunaTercioMedioSuperiorPct": 0.28,
+    "c3_lagunaTercioMedioSuperiorPct": 0.27,
     "c7_bloquesPlanosPctDelTerrenoVisible": 21.35,
     "c7_regionPlanaMayorPctPantalla": 8.4,
     "c7_bloquesPlanosRelativoPct": 5.73,
@@ -60,39 +60,39 @@
     "alto": 1688,
     "farolillos": {
       "dibujados": 13,
-      "grandesEnPantalla": 7,
+      "grandesEnPantalla": 8,
       "grandesEnBanda20a67": 4,
-      "grandesEnTercioSuperior": 7,
-      "todosEnPantalla": 9
+      "grandesEnTercioSuperior": 8,
+      "todosEnPantalla": 10
     },
     "renderInfo": {
       "calls": 43,
-      "triangles": 65376
+      "triangles": 65402
     },
-    "msPorFotogramaSoftware": 90.8
+    "msPorFotogramaSoftware": 96
   },
   "d-laguna": {
-    "c2_moradoPct": 91.46,
+    "c2_moradoPct": 91.48,
     "c2_casiNegroPct": 0.87,
     "c3_lagunaPct": 1.65,
-    "c3_lagunaTercioMedioSuperiorPct": 1.62,
+    "c3_lagunaTercioMedioSuperiorPct": 1.63,
     "c7_bloquesPlanosPctDelTerrenoVisible": 32.29,
     "c7_regionPlanaMayorPctPantalla": 7.16,
     "c7_bloquesPlanosRelativoPct": 15.1,
     "ancho": 780,
     "alto": 1688,
     "farolillos": {
-      "dibujados": 17,
-      "grandesEnPantalla": 12,
+      "dibujados": 16,
+      "grandesEnPantalla": 11,
       "grandesEnBanda20a67": 9,
-      "grandesEnTercioSuperior": 12,
-      "todosEnPantalla": 15
+      "grandesEnTercioSuperior": 11,
+      "todosEnPantalla": 14
     },
     "renderInfo": {
       "calls": 44,
-      "triangles": 63110
+      "triangles": 62996
     },
-    "msPorFotogramaSoftware": 95.3
+    "msPorFotogramaSoftware": 86
   },
   "e-frontal": {
     "c2_moradoPct": 89.41,
@@ -113,12 +113,12 @@
     },
     "renderInfo": {
       "calls": 41,
-      "triangles": 57740
+      "triangles": 57766
     },
-    "msPorFotogramaSoftware": 82.2
+    "msPorFotogramaSoftware": 79.1
   },
   "f-derrape": {
-    "c2_moradoPct": 90.76,
+    "c2_moradoPct": 90.78,
     "c2_casiNegroPct": 1.2,
     "c3_lagunaPct": 0.17,
     "c3_lagunaTercioMedioSuperiorPct": 0.13,
@@ -128,20 +128,20 @@
     "ancho": 780,
     "alto": 1688,
     "farolillos": {
-      "dibujados": 46,
-      "grandesEnPantalla": 25,
-      "grandesEnBanda20a67": 21,
-      "grandesEnTercioSuperior": 21,
-      "todosEnPantalla": 43
+      "dibujados": 32,
+      "grandesEnPantalla": 17,
+      "grandesEnBanda20a67": 13,
+      "grandesEnTercioSuperior": 15,
+      "todosEnPantalla": 30
     },
     "renderInfo": {
-      "calls": 51,
-      "triangles": 93386
+      "calls": 50,
+      "triangles": 87204
     },
-    "msPorFotogramaSoftware": 89.9
+    "msPorFotogramaSoftware": 96.2
   },
   "g-derrape-cerca": {
-    "c2_moradoPct": 88.68,
+    "c2_moradoPct": 88.71,
     "c2_casiNegroPct": 2.94,
     "c3_lagunaPct": 0.15,
     "c3_lagunaTercioMedioSuperiorPct": 0.12,
@@ -151,17 +151,17 @@
     "ancho": 780,
     "alto": 1688,
     "farolillos": {
-      "dibujados": 45,
-      "grandesEnPantalla": 24,
-      "grandesEnBanda20a67": 21,
-      "grandesEnTercioSuperior": 21,
-      "todosEnPantalla": 42
+      "dibujados": 31,
+      "grandesEnPantalla": 15,
+      "grandesEnBanda20a67": 12,
+      "grandesEnTercioSuperior": 15,
+      "todosEnPantalla": 28
     },
     "renderInfo": {
-      "calls": 50,
-      "triangles": 93056
+      "calls": 49,
+      "triangles": 87062
     },
-    "msPorFotogramaSoftware": 94.7
+    "msPorFotogramaSoftware": 95.4
   },
   "erroresDeConsola": [
     "Failed to load resource: net::ERR_CONNECTION_REFUSED",

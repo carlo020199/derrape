@@ -10,6 +10,11 @@
       "lagunaLlamadas": 90,
       "lagunaTriangulos": 110000,
       "nota": "Objetivo del release 1 para dejar margen en un iPhone de hace 3–4 años; el límite duro sigue siendo 120 / 150 000. Los límites de piloto + coche sustituyen a los de 1 800 / 600 de la primera medida."
+    },
+    "release1_t4": {
+      "lagunaLlamadas": 60,
+      "lagunaTriangulos": 95000,
+      "nota": "Presupuesto del turno T4 (Laguna rediseñada): npm run medir con 8 karts, parrilla y peor toma. El límite duro sigue siendo 120 / 150 000."
     }
   },
   "peor": {
@@ -3546,5 +3551,84 @@
       "pixeles_antes_despues": "a-g y vuelta, Lía y Calavera, antes del ajuste frente a después: ≤ 0,0002 % de píxeles > 8/255 (los karts lejanos no salen en esas tomas); normal frente a ?multidraw=0: ≤ 0,0002 %",
       "peor_circuito_medir": "Viñedos 98 492 (4 karts) / 100 296 (8 karts) triángulos, sin cambios"
     }
+  },
+  "t4_laguna": {
+    "fecha": "2026-12-06",
+    "metodo": "npm run medir y TOMAS=1 KARTS=8 npm run medir (sin WebGL, 8 karts, cámara vertical 390×844, far 260); renderInfo = renderer.info de las capturas oficiales (4 karts, Lía, far 300 en la Laguna).",
+    "antes": {
+      "lagunaParrilla8karts": {
+        "llamadas": 56,
+        "triangulos": 79761
+      },
+      "peorTomaA_salida8karts": {
+        "llamadas": 59,
+        "triangulos": 91619
+      },
+      "largo": 1491,
+      "radioMinimo": 11.5,
+      "metrosConRadioMenorQue25": 150,
+      "vminEnCurvaBotSinTurbos": 13.19,
+      "vueltaBotSinTurbos_s": 61.9,
+      "vueltaBotConTurbos_s": 57.1
+    },
+    "despues": {
+      "lagunaParrilla8karts": {
+        "llamadas": 44,
+        "triangulos": 80569
+      },
+      "peorToma8karts": {
+        "toma": "a-salida",
+        "llamadas": 55,
+        "triangulos": 90349
+      },
+      "tomas8karts": {
+        "a-salida": [
+          55,
+          90349
+        ],
+        "b-recta-campanario": [
+          49,
+          86031
+        ],
+        "c-curva-valla": [
+          44,
+          70717
+        ],
+        "d-laguna": [
+          44,
+          67889
+        ],
+        "vuelta-25": [
+          46,
+          80091
+        ],
+        "vuelta-55": [
+          42,
+          67235
+        ],
+        "vuelta-82": [
+          44,
+          75475
+        ]
+      },
+      "renderInfoCapturas4karts": {
+        "peor": "a-salida",
+        "llamadas": 53,
+        "triangulos": 90750
+      },
+      "largo": 1885,
+      "radioMinimo": 29.4,
+      "metrosConRadioMenorQue25": 0,
+      "peralteMax": 28.0,
+      "vminEnCurvaBotSinTurbos": 25.45,
+      "vueltaBotSinTurbos_s": 71.3,
+      "vueltaBotConTurbos_s": 53.2,
+      "vueltaBotNavegador_s": 52.3
+    },
+    "dentroDePresupuesto": {
+      "llamadas60": true,
+      "triangulos95000": true
+    },
+    "nota": "Parrilla de medir: 44 llamadas; peor encuadre (a-salida con 8 karts): 55. Con far 420 (como antes) a-salida daba ≈98 500 triángulos en el navegador: la Laguna usa far 300 (la niebla cierra a 190 m)."
   }
 }

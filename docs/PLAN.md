@@ -131,6 +131,7 @@ Cada fase termina con algo jugable, tests en verde y un commit. Prompts en `docs
   - [x] R1·Fase 3 — Fuego: escapes con sprites aditivos, chispas, turbo Espectro.
   - [x] R1·Fase 4 — Pilotos y coches: Lía + Hueso, Calavera Chispas + Medianoche, animaciones, selección sobre pedestal.
   - [x] R1·Fase 5 — Pulido y rendimiento; `medidas.json`.
+  - [x] R1·T4 — Laguna rediseñada entera: trazado por clotoides (R ≥ 30 m, peralte progresivo calculado de la curvatura) para que el kart a fondo no frene en curva; turbos azul/naranja, raíl triturbo ×3, rampas S/M y gigante XL como el Desván.
 - **Circuito nuevo (rama `circuito/nuevo`, plan en `docs/circuito-nuevo/`):**
   - [x] CN·Fase 1 — Trazado «Desván de las Maravillas» + turbos de suelo azul/naranja, jugable en práctica en solitario.
   - [x] CN·Fase 2 — Rampas-mueble del Desván: turbo de aterrizaje ×1,5 durante 0,5 s, cadenas de 2 y 3, visual de muebles viejos.

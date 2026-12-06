@@ -126,3 +126,30 @@ Capturas oficiales a-e (y f, g, selecciones y tomas de vuelta de Lía) regenerad
 - **Píxeles:** a-g y las tres de vuelta, Lía y Calavera, normal frente a `?multidraw=0`: 0,0000 % de píxeles > 8/255 (`vuelta-25`: 0,0002 %).
 - **Peor encuadre con 8 karts (ajuste):** `TOMAS=1 KARTS=8 npm run medir` daba en `a-salida` 66 llamadas con la extensión y 68 sin ella (94 339 triángulos): eran los karts de la parrilla, no los árboles. Dos cambios sin efecto en los píxeles: (1) el kart lejano (> 15 m) funde coche y piloto en una malla (una llamada en vez de dos; el piloto va fijo en su asiento y con el sombreado del coche; piloto + coche lejos sigue en 586 triángulos) y (2) todos los postes de las vallas en una `InstancedMesh` con descarte por instancia (`croppedInstances`). Ahora `a-salida` con 8 karts: **57 / 91 619 con la extensión y 59 / 91 619 sin ella**; el resto de tomas, 42–49 llamadas y ≤ 84 375 triángulos. Capturas (4 karts, Lía, sin extensión): peor `a-salida` 56 / 86 702; píxeles distintos frente al estado anterior ≤ 0,0002 %.
 - **Sigue pendiente en el móvil:** mirar en Safari iOS si `renderer.extensions.has("WEBGL_multi_draw")` es verdadero (qué camino toma) y los fps de ambos (`?multidraw=0` para comparar).
+
+## Laguna rediseñada entera (noche 06/12, T4) · pendiente de prueba en dispositivo
+**Petición de Carlo:** que el kart no se desacelere en las curvas estrechas con peralte, rediseñar el trazado para que fluya y añadir las franjas de turbo y los saltos del Desván («bomba de dopamina»).
+
+**Por qué frenaba (medido con `scripts/perfil-velocidad.ts`, bot a fondo, circuito antiguo = commit `7cf9d86`):** no era el peralte mal orientado (0 m de curva con peralte hacia fuera) ni los bordes (10–20 m de 300 con golpes). Era geometría contra el tope de agarre del kart (`gripCap`, v = √(g·R·(μ+tan b)/(1−μ·tan b)), μ = 1,1): 150 m con R < 25 m (mínimo 11,5 m) y 311 m con R < 40 m. En 300 m del circuito el kart iba por debajo del 90 % de la punta y 220 de ellos eran puro tope de agarre: **13,2 m/s de mínimo en curva** (metro 830, R 13 m con el peralte cruzando por 5–8°). La física (`kart.ts`, `tuning.ts`, `track.ts`) **no se ha tocado**. Observación sin aplicar: `cornerSpeed` usa `|peralte|` sin mirar de qué lado cae; un peralte mal orientado ayudaría en vez de frenar. No pasa en las tres pistas con relieve (0 m mal orientados), pero un circuito futuro podría tenerlo; arreglarlo es un cambio de física y no lo he hecho.
+
+**Trazado nuevo** (`11-laguna-de-las-animas.ts` + `tracks/clotoide.ts`): poligonal de 14 esquinas redondeadas con clotoides (la curvatura sube y baja linealmente, sin saltos de radio), 1 885 m (antes 1 491), antihorario, cierra exactamente. Radio mínimo 29,4 m (la horquilla de la Calabaza), ningún metro por debajo de 25 m. El peralte sale de la curvatura: el mayor entre «lo que sostiene 30 m/s con μ = 1,1» y un peralte de estilo, tope 28°, suavizado ±18 m; sube y baja con las espirales (0,77 °/m máx., aceleración 0,046 °/m², pendiente máx. 14,9 %). Gran curva peraltada rápida: el Sol Negro (dos arcos de R 70–75 m, 28°). Esses a izquierda y derecha, horquilla, zambullida y subida hasta meta.
+
+| Velocidad mínima del bot a fondo en curva (R < 100 m, sin turbos ni rampas) | antes | ahora |
+|---|---:|---:|
+| m/s (punta 26) | **13,2** (50 %) | **25,5** (98 %) |
+| vuelta del bot sin turbos | 61,9 s (1 491 m) | 71,3 s (1 885 m) |
+| vuelta con turbos y rampas | 57,1 s | 53,2 s (52,3 s en el navegador con `?correr=bot`) |
+
+Demostrado por `packages/shared/src/lagunaFluida.test.ts` (conserva el trazado antiguo como fixture) y reproducible con `npx tsx scripts/perfil-velocidad.ts laguna-de-las-animas`.
+
+**Turbos y saltos** (como el Desván): 16 azules (ancho y franja ×1,5), 5 naranjas (×1,75), raíl triturbo ×3 de 50 m antes de meta, rampas S ×3 y M ×1 con turbo de aterrizaje y una rampa gigante XL (mandíbula de la Laguna a escala 4/3, 16 m, sobre el cauce del río) en la diagonal alta, con `fall` a los lados. Todas en rectas con peralte < 10° y aterrizaje en asfalto (`scripts/saltos-laguna.ts`: XL a velocidad punta, 35 m de vuelo; con el naranja previo, 85 m y aterrizaje con ×1,5). Las rampas con turbo de aterrizaje son lomos de hueso en el tema Ánimas (los muebles son solo del Desván: `furnitureMesh(track, theme)`).
+
+**Decorado:** `lagoonPlan` (animas.ts) coloca laguna y ríos según el trazado: óvalo dentro de la curva del Sol Negro, cauce ancho pegado al interior de las esses hasta el campanario, río lejano que pasa bajo la rampa XL. Ribera (salto L) conserva su colocación: a, b, c y d de la Ribera, antes/después, **0,0000 %** de píxeles distintos. Plano lejano de la cámara 300 m en la Laguna (la niebla cierra a 190 m): `a-salida` bajó de ≈ 98 500 a 90 750 triángulos.
+
+**Presupuesto (`npm run medir`, 8 karts):** parrilla 44 llamadas / 80 569 triángulos; peor encuadre (`a-salida`) 55 / 90 349 (límite 60 / 95 000). `renderer.info` en las capturas oficiales (4 karts, Lía): 44–53 llamadas, 57 766–90 750 triángulos.
+
+**Capturas oficiales** regeneradas (`docs/release-v1/capturas/`, Lía y `calavera-chispas/`, modo fijo): a −16 m, b 60 m, c 330 m (Sol Negro), d 230 m, vuelta 471 / 1 037 / 1 546 m. Las anteriores, en `capturas/antes-t4/`. Las de `docs/screenshots/release1/` son del trazado anterior (no se han tocado).
+
+**Criterios C1–C10 (proxy):** C2 pasa (morado 74–94 %, casi negro ≤ 4,6 %), C7 región plana mayor 5,6–10 % (g-derrape-cerca 19 %, extra). **C3 ya no pasa por la métrica**: la laguna se ve a la izquierda tras la valla en `b` y `d` (≈ 2 %; `c-curva-valla` da 8 % pero es el turbo azul del mismo teal bajo el kart); la calzada es un terraplén más alto que el agua y la oculta, como ya pasaba en a–c. Pendiente de decidir con Carlo/Dalí.
+
+**No verificado:** fps reales en iPhone/Android (el trazado es 26 % más largo; mirar la salida y la zona de la rampa XL), la sensación de conducción con un dedo real, multijugador online en la pista nueva (`npm test` y el servidor no cambian). Smoke: `npx tsx scripts/smoke-laguna-bot.ts` (1 vuelta, 0 reapariciones, 5 saltos, 71,9 m/s máx. en el raíl).
