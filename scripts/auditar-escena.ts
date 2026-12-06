@@ -1,7 +1,7 @@
 // Auditoría de una escena de carrera sin WebGL: mallas/geometrías duplicadas, materiales equivalentes y superficies coplanares solapadas.
 // Uso: npx tsx scripts/auditar-escena.ts laguna-de-las-animas ribera-de-las-animas
 import * as THREE from "three";
-import { TRACKS, buildTrackFromDef } from "@derrape/shared";
+import { TRACKS, buildTrackFromDef, pointAt } from "@derrape/shared";
 import { THEMES } from "../apps/client/src/render/themes";
 import { createTrackMesh } from "../apps/client/src/render/trackMesh";
 import { createGradientSky } from "../apps/client/src/render/sky";
@@ -97,6 +97,30 @@ for (const id of process.argv.slice(2)) {
       if (dy < 0.02) { pares++; console.log(`COPLANAR: "${a.m.name}" y "${b.m.name}" (Δy ${dy.toFixed(3)} m)`); }
     }
   console.log(`pares planos coincidentes: ${pares}`);
+  // 4. Terreno que asoma por la calzada: rayo vertical sobre la calzada cada 3 m a lo largo y varios laterales; el terreno no debe quedar a menos de 2 cm del asfalto ni por encima.
+  {
+    const road = scene.children.find((c) => c.type === "Group" && c.children.some((k) => (k as THREE.Mesh).material && ((k as THREE.Mesh).material as THREE.Material).type === "MeshToonMaterial"))!.children[0] as THREE.Mesh;
+    const ground = meshes.filter((m) => m.name === "terreno");
+    const ray = new THREE.Raycaster();
+    const lista: string[] = [];
+    let malos = 0, total = 0, peor = Infinity, peorAt = "";
+    for (let d = 0; d < track.length; d += 3) {
+      for (const f of [-0.45, -0.3, -0.15, 0, 0.15, 0.3, 0.45]) {
+        const p = pointAt(track, d, f * track.width);
+        ray.set(new THREE.Vector3(p.x, p.y + 100, p.z), new THREE.Vector3(0, -1, 0));
+        const r = ray.intersectObject(road, false)[0];
+        if (!r) continue;
+        const t = ray.intersectObjects(ground, false)[0];
+        if (!t) continue;
+        total++;
+        const margen = r.point.y - t.point.y;
+        if (margen < peor) { peor = margen; peorAt = `${d} m, lateral ${(f * track.width).toFixed(1)}`; }
+        if (margen < 0.02) { malos++; lista.push(`${d}/${(f * track.width).toFixed(1)}:${margen.toFixed(2)}`); }
+      }
+    }
+    if (lista.length) console.log("  malas (m/lateral:margen):", lista.slice(0, 40).join(" "));
+    console.log(`terreno sobre la calzada: ${malos} de ${total} muestras a < 2 cm o por encima del asfalto; margen mínimo ${peor.toFixed(3)} m en ${peorAt}`);
+  }
   const nombres = meshes.map((m) => m.name || m.geometry.type);
   const cuenta: Record<string, number> = {};
   for (const n of nombres) cuenta[n] = (cuenta[n] ?? 0) + 1;

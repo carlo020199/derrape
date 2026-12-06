@@ -535,7 +535,9 @@ export function terrainHeightField(track: Track, shape: LagoonShape, waterY: num
     // Isla-colina del campanario, al final del río: el agua la rodea.
     if (hill) {
       const hd = Math.hypot(x - hill.x, z - hill.z);
-      if (hd < 30) h = Math.max(h, hill.top - Math.max(0, hd - 7) * 0.5);
+      // La isla no se come la calzada (en la Ribera el campanario está a 16 m del eje y la colina cubría 63–90 m de asfalto): junto al borde
+      // sube como mucho 0,6 m por metro de distancia desde el borde de la calzada.
+      if (hd < 30) h = Math.max(h, Math.min(hill.top - Math.max(0, hd - 7) * 0.5, roadY - 1.0 + out * 0.6));
     }
     // El piso nunca puede quedar por encima de la calzada cercana (el peralte la baja más que groundY).
     return Math.max(h, Math.min(groundY - 0.3, roadY - 1.0));

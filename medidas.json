@@ -3125,7 +3125,18 @@
     "auditoria": {
       "mallas_duplicadas": 0,
       "pares_planos_coincidentes_zfighting": 0,
-      "materiales_toon_repetidos_con_geometria_distinta": 3
+      "materiales_toon_repetidos_con_geometria_distinta": 3,
+      "terreno_sobre_calzada": "0 en Laguna y Ribera tras el arreglo"
+    },
+    "hallazgo_ribera": {
+      "causa": "la isla-colina del campanario (a 16 m del eje, radio 30 m, cima waterY+14) tapaba 63–90 m de calzada y su flanco asomaba como cuña por el asfalto en 90–120 m",
+      "arreglo": "terrainHeightField: la isla sube como mucho 0,6 m por metro desde el borde de la calzada",
+      "auditoria_terreno_sobre_calzada": {
+        "laguna": "0 de 3486 muestras (margen mín. 0,546 m, igual que antes)",
+        "ribera_antes": "120 de 3418 (hasta −10,6 m)",
+        "ribera_despues": "0 de 3418 (margen mín. 0,893 m)"
+      },
+      "laguna_capturas_a-e_antes_vs_despues": "0,0000 %"
     }
   }
 }
