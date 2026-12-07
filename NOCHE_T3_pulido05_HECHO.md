@@ -30,3 +30,9 @@ Ninguno. Las capturas muestran `ERR_CONNECTION_REFUSED` en consola: es el servid
 - **a-salida:** el campanario no se ve desde la parrilla (~330 m). ¿Acercarlo o alargar el plano lejano?
 - **C7:** la región plana en Cresta (10,9 % y 16,5 %) es asfalto; sigue pendiente decidir la métrica solo-lateral propuesta en `PENDIENTE.md`.
 - **Fusión del PR #38:** sin fusionar; decide tú.
+
+## Veredicto C1–C10 (leído DALI §3 y GOAL.md; solo lo medido este turno)
+- **C2** pasa: morado 85,8 % y casi negro 1,0 % en `a-salida` (Lía). **C3** pasa en `b` (10,5 %), `c` (10,8 %) y `d` (8,9 %; Calavera 10,3 / 10,1 / 8,8 %); `a-salida` 1,4 % no cuenta (el criterio pide a, b **o** d). **C10** pasa: ≤ 55 llamadas y ≤ 93 133 triángulos con 8 karts, tests en verde.
+- **C7 NO pasa por la métrica literal de Dalí** (región plana ≤ 10 % de la pantalla): `b` da 14,3 % (Lía) y 14,0 % (Calavera); a, c y d quedan en 8,4–9,6 %. La región es asfalto, no un lateral vacío (los laterales tienen árboles y vallas a ojo), pero el criterio tal como está escrito falla en `b`; decide Carlo/Dalí la métrica solo-lateral propuesta en `PENDIENTE.md`.
+- C1, C4–C6, C8, C9 no se han vuelto a juzgar este turno (no se tocaron la cámara, el cielo, los pilotos ni el HUD). Los 60 fps en móvil no están verificados: solo métricas proxy, pendiente de prueba en dispositivo.
+- Por eso, si se aplica el veredicto de Dalí al pie de la letra (C7 obligatorio), **la Laguna queda PARCIAL en C7**; el ESTADO COMPLETO se refiere al encargo de la noche (cambios revisados, pruebas, presupuesto, capturas, push y PR).
