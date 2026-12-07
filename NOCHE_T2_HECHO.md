@@ -18,7 +18,7 @@ Rama `release1/pulido-05`. No se tocó `main`, `desvan/*`, `/workspace/derrape-c
 
 ## Qué falta
 - fps reales en iPhone/Android y táctil real con el indicador en su nueva posición (pendiente de prueba en dispositivo).
-- No se comprobó en un móvil horizontal real: el juego muestra «gira el móvil» en horizontal táctil.
+- Horizontal comprobado en escritorio (844×390, rectángulos medidos): el indicador (774–836, 284–346) no solapa minimapa, velocímetro, ajustes, vuelta ni posición. En móvil táctil horizontal sale el aviso de girar; no probado en un móvil real.
 
 ## Cómo comprobarlo
 `npm test`, `npm run lint`, `npm run build`, `npx vitest run packages/shared/src/race.test.ts -t "piloto automático"`; `BARRIDO=<circuito> KARTS=8 DESDE=20 npx tsx scripts/medir-escena.ts`; `npm run capturas -- http://localhost:5173 docs/release-v1/capturas lia`.
