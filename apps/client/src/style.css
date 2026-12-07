@@ -254,17 +254,18 @@ body.in-menu #touch-help,
 
 #item-slot {
   position: fixed;
-  top: 38%;
-  right: calc(12px + var(--safe-r));
-  width: 64px;
-  height: 64px;
+  /* Abajo a la derecha, pegado al borde: deja libre el agua de la derecha a media altura (C3). Encima de la pastilla de fps. */
+  bottom: calc(44px + var(--safe-b));
+  right: calc(8px + var(--safe-r));
+  width: 56px;
+  height: 56px;
   display: grid;
   place-items: center;
   border: 3px solid var(--brasa);
   border-radius: 18px;
   background: rgb(30 24 48 / 0.85);
   box-shadow: 0 0 0 3px var(--noche);
-  font-size: 30px;
+  font-size: 26px;
   pointer-events: none;
   z-index: 4;
   transition: transform 120ms ease-out, box-shadow 120ms ease-out;

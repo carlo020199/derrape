@@ -3782,11 +3782,11 @@
           43,
           69499
         ],
-        "h-recta-eje": [
+        "b-eje": [
           49,
           83115
         ],
-        "i-laguna-eje": [
+        "d-eje": [
           44,
           68129
         ],
@@ -3804,7 +3804,7 @@
         ]
       },
       "peorToma8karts": {
-        "toma": "h-recta-eje",
+        "toma": "b-eje",
         "llamadas": 49,
         "triangulos": 83115
       },
@@ -3829,11 +3829,11 @@
           43,
           60596
         ],
-        "h-recta-eje": [
+        "b-eje": [
           52,
           83176
         ],
-        "i-laguna-eje": [
+        "d-eje": [
           47,
           65082
         ]
@@ -3842,44 +3842,50 @@
         "a-salida": 3.83,
         "b-recta-campanario": 10.6,
         "d-laguna": 9.29,
-        "h-recta-eje": 1.9,
-        "i-laguna-eje": 6.03
+        "b-eje": 1.9,
+        "d-eje": 6.03
       },
       "aguaPctCalavera": {
         "a-salida": 3.47,
         "b-recta-campanario": 10.34,
         "d-laguna": 9.32,
-        "h-recta-eje": 1.56,
-        "i-laguna-eje": 5.7
+        "b-eje": 1.56,
+        "d-eje": 5.7
       }
     },
     "nota": "Pulido-05 (C3): lago de salida por el lado exterior, terraplén en picado, isla del campanario. b y d se toman con el kart a 7 m del eje y girado hacia el lago (18° y 25°); h e i son las tomas de antes (en el eje). Los triángulos bajan porque hay menos tierra con árboles junto a la calzada. Pendiente de prueba en dispositivo."
   },
   "pulido05_t2": {
-    "fecha": "2026-12-07",
-    "nota": "Cierre de pulido-05: agua recortada sobre la calzada y árboles con zona 'avoid' hacia el campanario. KARTS=8 TOMAS=1, barrido cada 20 m desde el metro 20 (parrilla incluida). Detalle de kart: el más cercano a <15 m y los demás a <8 m, máx. 3.",
-    "limiteObjetivo": {
-      "llamadas": 60,
-      "triangulos": 95000
-    },
-    "pico": {
+    "barrido_8_karts": {
       "laguna": {
-        "llamadas": 46,
-        "triangulos": 93133,
-        "metro": 1180
+        "tri": 93133,
+        "calls": 55
       },
       "cresta": {
-        "llamadas": 49,
-        "triangulos": 91129,
-        "metro": 20
+        "tri": 93881,
+        "calls": 56
       },
       "tobogan": {
-        "llamadas": 51,
-        "triangulos": 92885,
-        "metro": 20
+        "tri": 92885,
+        "calls": 56
       }
     },
-    "maxLlamadas": 55,
-    "pendiente": "fps en dispositivo"
+    "c3_agua_lia": {
+      "a": 2.14,
+      "b": 11.24,
+      "c": 11.9,
+      "d": 10.14,
+      "b-eje": 2.47,
+      "d-eje": 3.73
+    },
+    "c3_agua_calavera": {
+      "a": 1.81,
+      "b": 10.99,
+      "c": 11.25,
+      "d": 10.06,
+      "b-eje": 2.13,
+      "d-eje": 3.4
+    },
+    "item_slot": "56px, bottom 44px, right 8px"
   }
 }

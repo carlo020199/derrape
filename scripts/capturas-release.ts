@@ -24,7 +24,7 @@ const SHOTS_BASE = [
   // tras la valla. (A 40 m, 1,5 m a la izquierda, con 8 karts eran 62 llamadas y 98 561 triángulos; a 60 m, 49 y 86 005.) El nombre del archivo se mantiene.
   // Pulido-05 (C3): con la cámara de carrera (76° vertical, 4,7 m sobre el asfalto) una recta no deja ver más de ~3-4 % de agua aunque el agua sea ilimitada
   // (medido ocultando todo salvo el agua: 3,65 %), porque la calzada ocupa el centro y el agua solo asoma en cuñas a los lados. Por eso b y d se toman con
-  // el kart al borde derecho (7 m del eje) y girado hacia la laguna (b 18°, d 25°), como al entrar en una curva; las tomas «en el eje» de antes (b a 60 m, d a 230 m) quedan como h e i.
+  // el kart al borde derecho (7 m del eje) y girado hacia la laguna (b 18°, d 25°), como al entrar en una curva; las tomas «en el eje» de antes (b a 60 m, d a 230 m) quedan como b-eje y d-eje.
   { name: "b-recta-campanario", foto: "80,-7,-18" },
   { name: "c-curva-valla", foto: "330,0,0" }, // gran curva peraltada del Sol Negro (R 70–75 m, ~28°) con vallas de calaveras
   // El cauce de la laguna pega al interior de las esses y de la curva del Sol Negro: a 230 m, entrando en ella, se ve a la izquierda tras la valla
@@ -40,8 +40,8 @@ const SHOTS_BASE = [
   { name: "f-derrape", foto: "14,0,0", extra: "&derrape=1" },
   { name: "g-derrape-cerca", foto: "14,0,0", vista: "k,5.2,2.2,180", extra: "&derrape=1" },
   // Las tomas b y d de antes de pulido-05 (kart en el eje y sin girar): para comparar el agua con el mismo encuadre.
-  { name: "h-recta-eje", foto: "60,0,0" },
-  { name: "i-laguna-eje", foto: "230,0,0" },
+  { name: "b-eje", foto: "60,0,0" },
+  { name: "d-eje", foto: "230,0,0" },
 ];
 // Tomas de vuelta (solo un piloto, en <salida>/vuelta/): la cámara de carrera a mitad de recorrido, para ver que los farolillos grandes
 // acompañan en cualquier punto de la vuelta. 25 % de 1 491 m; el 50 % (746 m) coincidiría con c-curva-valla (740), así que va a 820 m (55 %); el 75 % (1 118 m) es una subida peraltada con la loma tapando el cielo (3 farolillos visibles, C7 11,8 %), así que va a 1 220 m (82 %).
