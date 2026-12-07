@@ -823,10 +823,10 @@ export function lagoonPlan(track: Track) {
   // Pulido-05 (C3): la calzada elevada tapaba la laguna. El talud de 23° del terreno iba justo por la línea de mirada de la cámara de carrera
   // (4,7 m sobre el asfalto) y el agua quedaba a 4,5 m bajo la calzada y a 38 m del eje, detrás del arcén. Ahora el agua llega pegada al arcén y
   // casi a ras de calzada (terraplén en picado, ver `steepBank`), sin tocar el trazado.
-  // Cauce interior (izquierda): sigue las esses a 2 m del arcén, 24 m de semiancho y el agua 2,5 m bajo el asfalto; acaba antes de la isla del campanario.
+  // Cauce interior (izquierda): sigue las esses pegado al arcén, 30 m de semiancho y el agua 0,5 m bajo el asfalto; acaba antes de la isla del campanario.
   const edgeOffset = track.verge + 8;
-  const NEAR_GAP = 2;
-  const NEAR_HALF = 24;
+  const NEAR_GAP = 0;
+  const NEAR_HALF = 30;
   const hug: [number, number][] = [[mid.x, mid.z]];
   for (const d of [330, 300, 270, 240, 210, 180, 150, 120, 100]) {
     const q = pointAt(track, d, edgeOffset + NEAR_GAP + NEAR_HALF);
@@ -840,7 +840,7 @@ export function lagoonPlan(track: Track) {
     const u = i / (all.length - 1);
     const roadY = closestPoint(track, q.x, q.z).y;
     q.half = NEAR_HALF * Math.min(1, 0.35 + u * 6) * (1 - 0.3 * THREE.MathUtils.smoothstep(u, 0.85, 1));
-    q.lift = THREE.MathUtils.clamp(roadY - 2.5 - lake, 0, 12) * THREE.MathUtils.smoothstep(u, 0, 0.15);
+    q.lift = THREE.MathUtils.clamp(roadY - 0.5 - lake, 0, 12) * THREE.MathUtils.smoothstep(u, 0, 0.15);
   });
   const arm = shape.rivers[1]!;
   arm.forEach((q, i) => {

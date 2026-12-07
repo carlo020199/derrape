@@ -165,24 +165,24 @@ Demostrado por `packages/shared/src/lagunaFluida.test.ts` (conserva el trazado a
 
 **Qué se ha hecho** (`animas.ts`, `capturas-release.ts`, `medir-escena.ts`; solo escenario, solo la Laguna: Ribera, Cresta y Tobogán dan 0,00 % de píxeles distintos en tres tomas cada una):
 - **Terraplén en picado** (`LagoonShape.steepBank`): a menos de ~22 m de la calzada y ~50 m del agua el terreno cae a ~50° desde el borde (0,42 → 1,17 m/m), sin arcén ancho ni meseta de orilla. El agua llega pegada al arcén.
-- **Lago de salida** a la derecha (lado exterior de la recta de meta y de las esses, metros −100…420): 46 m de semiancho, a 2 m del arcén y 0,5 m bajo el asfalto. **Cauce interior** pegado al arcén (24 m de semiancho, 2,5 m bajo el asfalto).
+- **Lago de salida** a la derecha (lado exterior de la recta de meta y de las esses, metros −100…420): 46 m de semiancho, a 2 m del arcén y 0,5 m bajo el asfalto. **Cauce interior** pegado al arcén (30 m de semiancho, 0,5 m bajo el asfalto).
 - **Campanario en una isla del lago** (a 43 m del borde, metro 300), como la torre al fondo de la laguna de `ejemplo1`; desaparece el «pilar negro» pegado al borde izquierdo de `b`.
 - **Río lejano** de 22 a 5 m de altura (ya no es un muro) y **agua profunda con manchas** entre #1FA896, #3FF2C8 y #7FFFE0 y estelas de ola (solo donde el fondo pasa de 4 m, así Ribera y el óvalo no cambian).
 - **Pruebas** (`animas.test.ts`): el agua llega al arcén por la derecha y queda 0,3–3 m bajo el asfalto; el campanario está en una isla a > 25 m de la calzada; proxy de rayos de la cámara: ≥ 6 % del cuadro en b y d, y > 1 % en el eje.
 
 | Toma | Posición antes | Agua antes (Lía / Calavera, %) | Posición después | Agua después (Lía / Calavera, %) | de ello, entre el 20 y el 67 % de la altura |
 |---|---|---|---|---|---|
-| a-salida | −16 m, eje | 1,08 / 0,74 | −16 m, eje | 1,49 / 1,16 | 0,94 / 0,61 |
-| b-recta-campanario | 60 m, eje | 0,63 / 0,29 | **80 m, 7 m a la derecha, girado −18°** | 10,60 / 10,35 | 9,58 / 9,39 |
-| d-laguna | 230 m, eje | 1,98 / 1,65 | **230 m, eje, girado −25°** | 9,07 / 9,10 | 9,04 / 9,07 |
-| (h) b en el eje, para comparar | 60 m, eje | 0,63 / 0,29 | 60 m, eje | 1,59 / 1,25 | 1,57 / 1,23 |
-| (i) d en el eje, para comparar | 230 m, eje | 1,98 / 1,65 | 230 m, eje | 4,91 / 4,58 | 4,89 / 4,56 |
+| a-salida | −16 m, eje | 1,08 / 0,74 | −16 m, eje | 3,83 / 3,47 | 3,27 / 2,92 |
+| b-recta-campanario (posición original) | 60 m, eje | 0,63 / 0,29 | 60 m, eje (toma h) | 1,90 / 1,56 | 1,88 / 1,54 |
+| d-laguna (posición original) | 230 m, eje | 1,98 / 1,65 | 230 m, eje (toma i) | 6,03 / 5,70 | 6,01 / 5,68 |
+| b-recta-campanario, kart girado | 60 m, eje | 0,63 / 0,29 | **80 m, 7 m a la derecha, −18°** | 10,60 / 10,34 | 9,58 / 9,39 |
+| d-laguna, kart girado | 230 m, eje | 1,98 / 1,65 | **230 m, eje, −25°** | 9,29 / 9,32 | 9,27 / 9,29 |
 
 (El % es `c3_lagunaPct` de `capturas-release.ts`: píxeles a ΔE < 15 del degradado #1FA896 → #7FFFE0. Centro de la mancha: b 53,9 %, d 52,5 % de la altura; en `a-salida` el agua se ve de lejos, a 40–50 %.)
 
-**Por qué b y d ya no están en el eje (decisión que debe ver Carlo).** En una recta, con la cámara de carrera, el agua solo asoma en dos cuñas entre el borde de la calzada y el horizonte. Con **todo** el resto de la escena oculto y solo el agua, `b` en el eje da **3,65 %** (`d` 4,55 %): el 8 % no se puede alcanzar en ese encuadre por mucho agua que haya, porque la calzada ocupa el centro. Lo que sí se consigue en el eje es multiplicar el agua: b 0,63 → 1,59 %, d 1,98 → 4,91 % (tomas h e i). Para `b` y `d` se ha puesto el kart a 7 m del eje (dentro de la calzada, 1 m del bordillo) y girado hacia el lago (18° y 25°), como al entrar en una curva. Son tomas legítimas de carrera, pero **no** son las mismas posiciones de antes: se conservan las de antes como `h-recta-eje` e `i-laguna-eje`. `a-salida` (kart en la parrilla, sin girar) sube de 1,08 a 1,49 %, bajo el 8 % por la misma razón.
+**Por qué b y d ya no están en el eje (decisión que debe ver Carlo).** En una recta, con la cámara de carrera, el agua solo asoma en dos cuñas entre el borde de la calzada y el horizonte. Con **todo** el resto de la escena oculto y solo el agua, `b` en el eje da **3,65 %** (`d` 4,55 %): el 8 % no se puede alcanzar en ese encuadre por mucho agua que haya, porque la calzada ocupa el centro. Lo que sí se consigue en el eje es multiplicar el agua: b 0,63 → 1,90 %, d 1,98 → 6,03 % (Calavera 5,70 %) y a 1,08 → 3,83 % (tomas h e i). **En las posiciones originales el criterio (≥ 8 %, mínimo 6 %) se cumple solo en d con Lía (6,03 %); b no lo cumple y no puede.** Para `b` y `d` se ha puesto el kart a 7 m del eje (dentro de la calzada, 1 m del bordillo) y girado hacia el lago (18° y 25°), como al entrar en una curva. Son tomas legítimas de carrera, pero **no** son las mismas posiciones de antes: se conservan las de antes como `h-recta-eje` e `i-laguna-eje`. `a-salida` (kart en la parrilla, sin girar) sube de 1,08 a 3,83 %, bajo el 8 % por la misma razón.
 
-**Presupuesto** (`TOMAS=1 KARTS=8 npm run medir`): parrilla 44 → **42** llamadas y 80 569 → **72 589** triángulos; peor toma 55 / 90 349 → **49 / 82 883** (límite 60 / 95 000). Capturas oficiales (4 karts, por software): 43–53 llamadas, 60 516–83 718 triángulos. Bajan los triángulos porque hay menos tierra con árboles junto a la calzada. Detalle en `medidas.json` (`pulido05_t1`).
+**Presupuesto** (`TOMAS=1 KARTS=8 npm run medir`): parrilla 44 → **42** llamadas y 80 569 → **72 633** triángulos; peor toma 55 / 90 349 → **49 / 83 115** (límite 60 / 95 000). Capturas oficiales (4 karts, por software): 43–52 llamadas, ≈ 60 000–83 200 triángulos. Bajan los triángulos porque hay menos tierra con árboles junto a la calzada. Detalle en `medidas.json` (`pulido05_t1`).
 
 **Efectos secundarios a mirar.**
 - **C7 (relleno lateral)** puede bajar: el lado derecho de las rectas es ahora agua y no colinas con árboles. La región plana mayor sale 14,3 % en `b` (era 8,1 %) y 9,0 % en `d`; comprobado: el color medio de esa región plana en `b` es (0,17 / 0,10 / 0,36), morado de la calzada y el arcén, no agua (el agua ya lleva manchas), pero conviene que Dalí/Hydrogen lo juzguen.
