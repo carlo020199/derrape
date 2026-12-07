@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { closestPoint, pointAt, RAMP, surfaceNormal, surfaceY, type Track, type TrackDef } from "@derrape/shared";
 import { createAnimasMoon, createClouds, createHaze, createHills } from "./sky";
 import { PALETTE, animasTerrainMaterial, sharedBoneToon, toonMaterial } from "./materials";
-import { createFences, createFireflies, createLanterns, createRocks, createTrees } from "./animasProps";
+import { createFences, createFireflies, distanceToSegment, createLanterns, createRocks, createTrees } from "./animasProps";
 import { DESVAN_GROUND_Y, desvanScenery } from "./desvanProps";
 import { desvanLuz } from "./desvanLuz";
 import { groundBoostMesh } from "./groundBoost";
@@ -409,7 +409,7 @@ export function lagoonDistance(shape: LagoonShape, x: number, z: number): { d: n
  * de 0, así la orilla es exactamente la intersección del nivel con el terreno (irregular, sigue la cuenca) y no un óvalo.
  * Solo entran las celdas con agua a menos de 6 m del contorno de la laguna. Posiciones en mundo; el nivel va en `y`.
  */
-export function lagoonWaterGeometry(shape: LagoonShape, grid: Float32Array, waterY: number): THREE.BufferGeometry {
+export function lagoonWaterGeometry(shape: LagoonShape, grid: Float32Array, waterY: number, track?: Track): THREE.BufferGeometry {
   const { x0, z0, n, step, stepZ } = GRID;
   const W = n + 1;
   const depth = new Float32Array(W * W);
@@ -420,6 +420,12 @@ export function lagoonWaterGeometry(shape: LagoonShape, grid: Float32Array, wate
       const k = j * W + i;
       const { d, lift } = lagoonDistance(shape, x0 + i * step, z0 + j * stepZ);
       level[k] = waterY + lift;
+      // Con la calzada (T2): el nivel de las filas del lago salta de 20 en 20 m y, donde la calzada baja bajo él (la rampa de la parrilla),
+      // el plano del agua asomaba sobre el asfalto como una losa turquesa a la derecha del kart. Sobre la calzada y el arcén el agua no pasa de 0,3 m bajo el asfalto.
+      if (track) {
+        const c = closestPoint(track, x0 + i * step, z0 + j * stepZ);
+        if (Math.abs(c.lateral) < c.width / 2 + track.verge) level[k] = Math.min(level[k]!, surfaceY({ y: c.y, lateral: Math.sign(c.lateral) * Math.min(Math.abs(c.lateral), c.width / 2), bank: c.bank }) - 0.3);
+      }
       depth[k] = level[k]! - grid[k]!;
       near[k] = d < 6 ? 1 : 0;
     }
@@ -1027,7 +1033,7 @@ export function decorateAnimas(scene: THREE.Object3D, track: Track, def: TrackDe
     const { waterY, shape } = plan;
     const height = terrainHeightField(track, shape, waterY, GROUND_Y, (plan as { hill?: { x: number; z: number; top: number; radius?: number } }).hill ?? { x: spot.x, z: spot.z, top: waterY + 14 });
     const grid = terrainGrid(height);
-    const lagoon = new THREE.Mesh(lagoonWaterGeometry(shape, grid, waterY), lagoonMaterial());
+    const lagoon = new THREE.Mesh(lagoonWaterGeometry(shape, grid, waterY, track), lagoonMaterial());
     for (const chunk of terrainMeshes(height, GROUND_Y, animasTerrainMaterial(), grid)) scene.add(chunk);
     placeTower(height(towerFoot.x, towerFoot.z));
     towerPlaced = true;
@@ -1042,12 +1048,15 @@ export function decorateAnimas(scene: THREE.Object3D, track: Track, def: TrackDe
     scene.add(riverGlow(shape, waterY));
 
     // Árboles, farolillos y vallas de hueso. `height` es el mismo terreno que se dibuja.
-    for (const mesh of createTrees(track, height, (x, z) => lagoonDistance(shape, x, z).d > 8, crestaLike ? 40 : 66, (x, z) => lagoonDistance(shape, x, z).d > 3, def.id === "ribera-de-las-animas" ? 0 : crestaLike ? 14 : 12, (x, z) => {
+    for (const mesh of createTrees(track, height, (x, z) => lagoonDistance(shape, x, z).d > 8, crestaLike ? 40 : 66, (x, z) => lagoonDistance(shape, x, z).d > 3, def.id === "ribera-de-las-animas" ? 0 : crestaLike ? 8 : 11, (x, z) => {
       const { d, lift } = lagoonDistance(shape, x, z);
       const level = waterY + lift;
       // Dentro del agua con 2 m de margen (el pie del árbol no asoma por la orilla) y con fondo.
       return d < -2 && level - height(x, z) > 0.4 ? level : null;
-    })) scene.add(mesh);
+    }, (x, z) =>
+      // El campanario se tiene que ver desde la parrilla y desde la recta de salida: ni árboles de borde ni de agua a < 14 m de esas visuales (ni a < 30 m del pie).
+      Math.hypot(x - towerFoot.x, z - towerFoot.z) < 30 || [-16, 20, 60, 100].some((d) => distanceToSegment(x, z, pointAt(track, d), towerFoot) < 14),
+    )) scene.add(mesh);
     for (const mesh of createRocks(track, height, (x, z) => lagoonDistance(shape, x, z).d > 8)) scene.add(mesh);
     const lanterns = createLanterns(track, height, { x: shape.mid.x, z: shape.mid.z, y: waterY, rx: shape.rx, rz: shape.rz });
     scene.add(lanterns.bodies, lanterns.halos);

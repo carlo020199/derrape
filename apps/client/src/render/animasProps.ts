@@ -471,7 +471,7 @@ function batchedTrees(geos: THREE.BufferGeometry[], matrices: THREE.Matrix4[][],
 }
 
 /** Grupo de árboles: una BatchedMesh con los tres modelos (o, sin multi-draw, una InstancedMesh recortada por modelo; antes, por modelo y celda). `height` da el suelo en cada punto. */
-export function createTrees(track: Track, height: (x: number, z: number) => number, lagoonClear: (x: number, z: number) => boolean, target = 66, frameClear: (x: number, z: number) => boolean = lagoonClear, edgeStep = 0, waterLevel: ((x: number, z: number) => number | null) | null = null): (THREE.InstancedMesh | THREE.BatchedMesh)[] {
+export function createTrees(track: Track, height: (x: number, z: number) => number, lagoonClear: (x: number, z: number) => boolean, target = 66, frameClear: (x: number, z: number) => boolean = lagoonClear, edgeStep = 0, waterLevel: ((x: number, z: number) => number | null) | null = null, avoid: ((x: number, z: number) => boolean) | null = null): (THREE.InstancedMesh | THREE.BatchedMesh)[] {
   const geos = treeGeometries();
   const mat = toonMaterial({ vertexColors: true });
   const slots: TreeSlot[] = [];
@@ -540,8 +540,9 @@ export function createTrees(track: Track, height: (x: number, z: number) => numb
   // Los arbolillos de relleno son el modelo 3 en pequeño: comparten celda y llamada con los grandes.
   slots.push(...fillTreeSlots(track, height, lagoonClear, Math.round((80 * target) / 66)));
   slots.push(...lapTreeSlots(track, height, lagoonClear, edgeStep > 0));
-  if (edgeStep > 0) slots.push(...edgeTreeSlots(track, height, lagoonClear, edgeStep));
-  if (edgeStep > 0 && waterLevel) slots.push(...wadingTreeSlots(track, waterLevel));
+  // `avoid`: puntos donde no se plantan los árboles nuevos (la línea de visión de la parrilla al campanario).
+  if (edgeStep > 0) slots.push(...edgeTreeSlots(track, height, (x, z) => lagoonClear(x, z) && !avoid?.(x, z), edgeStep));
+  if (edgeStep > 0 && waterLevel) slots.push(...wadingTreeSlots(track, (x, z) => (avoid?.(x, z) ? null : waterLevel(x, z))));
   const m = new THREE.Matrix4();
   const up = new THREE.Vector3(0, 1, 0);
   const byModel = geos.map((_, model) =>
@@ -583,6 +584,14 @@ function fillTreeSlots(track: Track, height: (x: number, z: number) => number, l
     slots.push({ x: at.x, y: height(at.x, at.z) - 0.15, z: at.z, model: 2, s: 0.85 + rnd() * 0.4, rot: rnd() * Math.PI * 2 });
   }
   return slots;
+}
+
+/** Distancia de (x, z) al segmento a–b en planta. */
+export function distanceToSegment(x: number, z: number, a: { x: number; z: number }, b: { x: number; z: number }) {
+  const dx = b.x - a.x;
+  const dz = b.z - a.z;
+  const t = THREE.MathUtils.clamp(((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz || 1), 0, 1);
+  return Math.hypot(x - (a.x + t * dx), z - (a.z + t * dz));
 }
 
 /** Alto y radio de copa de los tres modelos de `treeGeometries` a escala 1 (medidos con la caja de límites). */
@@ -643,7 +652,8 @@ function edgeTreeSlots(track: Track, height: (x: number, z: number) => number, l
     return (seed - 1) / 2147483646;
   };
   let k = 0;
-  for (let d = 0; d < track.length; d += step) {
+  // La salida y la llegada (la parrilla de 8 karts y la recta con todo a la vista) ya van justas de triángulos: ahí el paso es 2,2 veces mayor.
+  for (let d = 0; d < track.length; d += d < 190 || d > track.length - 130 ? step * 2.2 : step) {
     const p = pointAt(track, d);
     if (outerSide(p.bank, headingKappa(track, d)) === 0) continue;
     for (const side of [1, -1]) {

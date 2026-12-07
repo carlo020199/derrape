@@ -1,46 +1,39 @@
-ESTADO: COMPLETO
+ESTADO: PARCIAL
 
-(Pendiente de que Carlo vea el PR; no se ha fusionado nada ni se ha tocado `main`, `desvan/*`, `/workspace/derrape-cc/repo` ni los stashes.)
+Rama `release1/pulido-05`. Un commit hecho (8eaa27e, local, **sin push**; PR #38 sin actualizar). Hay cambios sin commitear en `animas.ts` y `animasProps.ts` y capturas regeneradas sin commitear. No se ha tocado `main`, `desvan/*`, `/workspace/derrape-cc/repo` ni los stashes. No se usó `GEMINI_API_KEY`.
 
 ## Qué se ha hecho
-- `git fetch`; la rama `release1/pulido-04` ya existía (contiene `origin/main` 8419c99) y el PR #37 está abierto contra `main`.
-- **Revisión de a14612d (merge de Desván) y 75ccc6f.** Script nuevo `scripts/auditar-escena.ts` (sin WebGL) sobre Laguna y Ribera:
-  - mallas duplicadas (misma geometría y matriz, e instancias): 0 (las `vallas-hueso-N` comparten geometría pero tienen instancias distintas);
-  - suelos/superficies planas coincidentes de distinto material (z-fighting): 0; solo hay un `terreno` en 9 trozos, una laguna y una calzada;
-  - materiales de igual aspecto con instancias distintas: 3 (nubes/colinas, ojos de calavera, árboles/rocas); tienen geometría distinta y no cambian las llamadas, se dejan;
-  - `decorateAnimas` no duplica `groundBoostMesh` (Ánimas no pasa por `withDress`) ni los farolillos (los de Desván van en su rama);
-  - **terreno sobre la calzada (rayos verticales cada 3 m y 7 laterales):** Laguna 0 de 3 486; **Ribera 120 de 3 418, hasta 10,6 m por encima del asfalto** → defecto real (ver más abajo), corregido;
-  - imports muertos: ninguno (`lint` con `noUnusedLocals` limpio); sí había **exports muertos**: `boneToonMaterial` e `isShared` en `materials.ts`, eliminados (sin cambio visual; el commit 75ccc6f decía que ya no existían).
-- **Defecto de Ribera encontrado y corregido.** La «cuña morada» de `d` era el flanco de la isla-colina del campanario (a 16 m del eje, radio 30 m, cima 14 m sobre el agua): tapaba 63–90 m de calzada (visible en `a-salida`, la carretera se metía en una colina) y asomaba por el asfalto. Aislado ocultando mallas una a una (desaparece al ocultar un trozo de `terreno`). Arreglo en `terrainHeightField` (`animas.ts`): la colina sube como mucho 0,6 m por metro desde el borde de la calzada. Tras el arreglo: Ribera 0 de 3 418 muestras malas (margen mínimo 0,893 m); Laguna idéntica (0 y mismo margen; capturas a–e 0,0000 % frente a las anteriores). Tests 309, build, lint y bot siguen en verde.
-- **DALI C1–C10 leídos** (`/workspace/derrape-look-ejemplos/DALI_direccion_arte.md`, sección 3). Laguna (oficial, modo fijo): C2 morado 82–94 %, casi negro ≤ 4,6 %; C3 7,56 % / 7,23 % en `d`; C10 54 llamadas y 79 761 triángulos con 8 karts (límite 120 / 150 000). Ribera (orientativo, a–d con Lía): C2 morado 91–94 %, casi negro ≤ 1,1 %; C5 6–20 farolillos grandes; C3 0,5–0,6 % (esas tomas no encuadran el río; el criterio es de la Laguna). C1, C4, C6, C8, C9 no han cambiado desde la evaluación completa de `docs/release-v1/evidencia/EVIDENCIA.md` (no se ha tocado el modelo de pilotos, cielo ni vallas) y no se han reevaluado hoy.
-- **Capturas en modo fijo.** Dos ejecuciones seguidas de a–g (incluye a–e), Lía y Calavera Chispas: **0,0000 %** de píxeles distintos en las 14 tomas; Ribera a–d repetida: 0,0000 %. Las `seleccion-*` (garaje, sin modo fijo) varían 1,17 % / 0,83 % de píxeles (0,48 % / 0,13 % > 8/255) por la animación en tiempo real del piloto.
-- `docs/release-v1/capturas/` regeneradas con el modo fijo (a–e, hojas, selección y `metricas.json` de ambos pilotos) y nueva carpeta `ribera/` (a, b, c y d con Lía). Vistas a mano: sin z-fighting visible en Ribera.
-- Números: `npm run medir` (8 karts) Laguna 54 llamadas · 79 761 triángulos, Ribera 54 · 81 743. `renderer.info` en las capturas (4 karts): Lía 46–56 llamadas · 62 622–89 422 triángulos; Calavera 43–53 · 60 776–87 576. C3 (laguna en `d`): 7,56 % Lía, 7,23 % Calavera; en `b` 6,43 % y 6,09 %. Morado 82–94 %, casi negro ≤ 4,6 %.
-- `npm test` 309 verdes, `npm run build` y `npm run lint` con código 0, bot «piloto automático» verde.
-
-## Revisión adicional (Ribera)
-- **C1–C10 sobre las capturas de Ribera (vistas a mano, `ribera/a-salida`, `b-recta`, `c-curva`, `d-ribera`):** C1 pasa (kart ≈ 32 % del ancho, centro ≈ 64 % de la altura, horizonte ≈ 38 %, cámara en picado con cabeza entera); C2 pasa (medido); C3 no aplica en estas tomas (0,5–0,6 %: el río solo asoma a la izquierda; es criterio de la Laguna); C4 pasa (luna circular ≈ 14 % del ancho en `b`, degradado sin bandas, nubes más claras arriba); C5 pasa (≥ 6 farolillos cálidos en `b`, faros emisivos); C6 pasa en `b` (≥ 8 postes-calavera con cuerda a la izquierda, bordillo bicolor y línea Espectro), en `c` solo ~4 y el botón de objeto tapa uno; C7 a ojo pasa (árboles, colinas y vallas en los dos laterales; proxy 6,8–12,8 %, ver propuesta de arriba); C8 (selección de pilotos) y C9 (dientes a 1×) no dependen del circuito y no se han tocado; C10 54 llamadas · 81 743 triángulos con 8 karts. Resultado orientativo: pasaría con los opcionales C4, C5, C6; Ribera no es el objetivo del release.
-- **Efecto visual del arreglo de la colina:** comparadas `a-salida` y `d-ribera` antes/después: la carretera ya no entra en la colina y la cuña de `d` desaparece; Laguna 0,0000 % de diferencia. Fuera de las tomas a–d no he recorrido la vuelta entera de Ribera.
+- **C7 (laterales):** `edgeTreeSlots` y `wadingTreeSlots` en `animasProps.ts`. En cada curva peraltada hay un árbol alto pegado a la valla, otro grande más atrás y matorral. Hay también árboles dentro del lago en las curvas, nunca bajo el vuelo de una rampa. Todo va en la misma BatchedMesh (0 llamadas nuevas). Los árboles de relleno de asfalto se saltan las curvas. Ribera no cambia. Para entrar en presupuesto: Cresta y Tobogán con 40 árboles de zancada, la salida y la llegada con la mitad de densidad y un `avoid` hacia el campanario.
+- **C6:** vallas de la Laguna a 230 postes, así que el Sol Negro (metros 269–449) ya tiene postes-calavera con cuerda en `c-curva-valla` (comprobado en captura).
+- **Z-fighting:** `LIFT` del turbo de suelo 0,05 → 0,13 m. Las franjas del bordillo peraltado (0,10 m) asomaban como cuñas moradas. Corregido en captura.
+- **Pilar negro:** el campanario está en una isla a > 25 m del borde desde T1. En `b-recta` ya no hay pilar pegado al lateral.
+- **Pruebas nuevas:** turbo ≥ 0,10 m sobre la calzada, valla en el Sol Negro, árboles de borde y de agua. En el último `npm test` completo: 376 pasan. Después se editó el código y no se volvió a ejecutar.
+- **Medido (`medir`, 8 karts, barrido cada 20 m con `CIRCUITO`/`METROS`):** pico Laguna 93 133 triángulos (m1180), Cresta 93 845, Tobogán 90 423; ≤ 56 llamadas (límite 60 / 95 000). Excluye la parrilla amontonada en la zona 0–90 m.
+- **Capturas (Lía y Calavera) y fotos de la Cresta 200/700/1000** regeneradas en el árbol de trabajo. Las anteriores están en `docs/release-v1/capturas/antes-t2/`.
 
 ## Archivos producidos (rutas absolutas)
-- /workspace/derrape-release/scripts/auditar-escena.ts
-- /workspace/derrape-release/apps/client/src/render/materials.ts (solo borra dos exports) y /workspace/derrape-release/apps/client/src/render/animas.ts (límite de la colina)
-- /workspace/derrape-release/docs/release-v1/capturas/ (regeneradas) y /workspace/derrape-release/docs/release-v1/capturas/ribera/
-- /workspace/derrape-release/medidas.json (clave `pulido04_t2`), /workspace/derrape-release/docs/release-v1/PENDIENTE.md
-- /workspace/derrape-release/NOCHE_T2_HECHO.md; el anterior pasa a /workspace/derrape-release/NOCHE_T2_pulido03_HECHO.md
+- /workspace/derrape-release/apps/client/src/render/animasProps.ts, animas.ts, groundBoost.ts
+- /workspace/derrape-release/apps/client/src/render/animasProps.test.ts, groundBoost.test.ts
+- /workspace/derrape-release/scripts/medir-escena.ts (`CIRCUITO`, `METROS`)
+- /workspace/derrape-release/docs/release-v1/capturas/ (Laguna, `calavera-chispas/`, `cresta/`, `antes-t2/`)
+- /workspace/derrape-release/docs/release-v1/NOCHE_T2_HECHO_pulido04.md (copia del T2 anterior)
 
 ## Qué falta
-- Fps en iPhone/Android (solo Carlo). Capturas de Ribera solo con Lía; las tomas usan los metros de la Laguna y no están afinadas para C1–C10 en Ribera.
+- Ejecutar `npm test`, `npm run build`, `npm run lint` y el test del bot tras los últimos cambios sin commitear; el último `lint` limpio fue antes del último cambio de `animas.ts`. El servidor de desarrollo se cayó y no se relanzó.
+- **Cambios sin commitear:** el recorte del agua sobre la calzada en `lagoonWaterGeometry` y la zona `avoid` del campanario (funcionan en captura, sin test). Falta decidir si se quedan. El recorte quita la «losa turquesa» sobre el asfalto a la derecha del kart en `a-salida` (ya estaba en 13ad48b, no es de este turno). Con esa losa, `c3_lagunaPct` de a-salida bajaba de 3,66 % a 1,39 % al quitarla: el 3,66 % de T1 incluía agua falsa.
+- Commit, push y actualizar el PR #38. Actualizar `PENDIENTE.md` y `medidas.json`. Nada de esto está hecho.
+- Las capturas del árbol de trabajo son de un estado anterior a los dos últimos cambios; hay que regenerarlas.
+- No se ha hecho `git push`.
 
 ## Cómo comprobarlo
-- `npx tsx scripts/auditar-escena.ts laguna-de-las-animas ribera-de-las-animas`
-- `npm run dev -w @derrape/client`; dos veces `VUELTA=0 npx tsx scripts/capturas-release.ts http://localhost:5173 /tmp/x lia` y comparar píxel a píxel.
-- `npm test && npm run build && npm run lint`.
+`npm run dev -w @derrape/client`, luego `npm run capturas -- http://localhost:5173 docs/release-v1/capturas lia`. La Cresta: `TRACK=cresta-del-paramo FOTOS="foto-200:200,0,0;foto-700:700,0,0;foto-1000:1000,0,0" npx tsx scripts/capturas-release.ts http://localhost:5173 /tmp/cr lia`. Presupuesto: `CIRCUITO=cresta-del-paramo METROS=100,200,700 TOMAS=1 KARTS=8 npx tsx scripts/medir-escena.ts`. Bot: `npx vitest run packages/shared/src/race.test.ts -t "piloto automático"`.
 
 ## Bloqueos
-- Ninguno. `ERR_CONNECTION_REFUSED` en `erroresDeConsola` de las métricas: es el servidor de partida, que no se arranca para las capturas (igual que antes).
+Se cortó el turno por presupuesto semanal.
 
 ## Decisiones para Carlo
-1. Las capturas del modo fijo son ya la referencia; las de T1 (reloj real) dejan de compararse.
-2. ¿Afino las tomas de la Ribera (encuadre y C3) o basta con estas de comprobación?
-3. El arreglo de la colina cambia el terreno de Ribera (la colina del campanario queda más empinada junto a la calzada y deja de cubrirla). Revisa a ojo `ribera/a-salida.png`: el campanario ahora se ve más bajo.
+- **Región plana < 10 %:** en Cresta `foto-700` da 10,9 % y `foto-1000` 16,5 %. Es el asfalto junto al kart, no un lateral vacío (comprobado con superposición). Los laterales sí tienen árboles y vallas. El criterio necesita la métrica solo-lateral ya propuesta en `PENDIENTE.md`. No toqué el asfalto.
+- **Presupuesto justo:** el margen es de 1 000–2 000 triángulos (Laguna 93 133, Cresta 93 845 de 95 000). Más árboles exigen recortar otro decorado (nubes, farolillos).
+- **Campanario:** desde `a-salida` no se ve (a ~330 m, pasado el plano lejano) desde 13ad48b. No lo causan estos cambios. Habría que acercarlo o alargar el plano lejano.
+- **Lateral izquierdo en `c-curva-valla`:** el primer plano sigue siendo agua lisa. Los árboles no entran en el encuadre por el campo de visión. Los árboles de agua solo se ponen en curvas.
+- No he verificado fps en móvil (pendiente de prueba en dispositivo).

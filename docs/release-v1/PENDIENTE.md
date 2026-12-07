@@ -189,3 +189,10 @@ Demostrado por `packages/shared/src/lagunaFluida.test.ts` (conserva el trazado a
 - **El botón de objeto** del HUD (a la derecha, a media altura) cae justo sobre la franja de agua del lado derecho y la oscurece (~1,8 % de la imagen).
 - Los karts que se salgan por la derecha ya no encuentran colinas: ven un lago (la física no cambia: sigue el mismo borde de la calzada).
 - **No verificado:** fps reales en iPhone/Android (el agua es la misma malla, sin llamadas nuevas), ni Safari iOS.
+
+## Pulido-05 · cierre (T2 + recorte de agua y hueco del campanario)
+- **Agua sobre la calzada:** `lagoonWaterGeometry(shape, grid, waterY, track)` baja el nivel del agua a ≥ 0,3 m bajo el asfalto sobre la calzada y el arcén. Quita la «losa turquesa» a la derecha del kart en `a-salida`. Test nuevo en `animas.test.ts` (ningún vértice del agua sobre calzada/arcén por encima de asfalto − 0,29 m). Revisado en captura: el agua ya no invade calzada ni rampas.
+- **Campanario (C7):** `createTrees` recibe `avoid`: sin árboles de borde ni de agua a < 14 m de la visual parrilla→campanario ni a < 30 m de su pie. En `b-recta-campanario` el campanario se ve a la izquierda y el lateral tiene árboles y vallas, sin hueco. Desde `a-salida` el campanario sigue sin verse (a ~330 m, ya pasaba desde 13ad48b).
+- **Agua (c3_lagunaPct, Lía / Calavera):** a 1,39 / 1,06 · b 10,50 / 10,25 · c 10,77 / 10,12 · d 8,92 / 8,84 · h (b en el eje) 1,74 / 1,40 · i (d en el eje) 3,68 / 3,35. El a-salida baja respecto a 13ad48b porque el 3,66 % anterior incluía la losa falsa.
+- **Presupuesto** (`KARTS=8 TOMAS=1`, barrido cada 20 m, desde el metro 100): pico Laguna 93 133 tris (m1180, 46 llamadas), Cresta 88 619 (m920, 49), Tobogán 88 597 (m1360, 47); máx. 55 llamadas (Laguna m1420). Límite 60 / 95 000. **La parrilla amontonada (metros 20–90, 8 karts juntos) da 112–120 mil triángulos**, bajo el límite duro 150 000 pero sobre 95 000: no se ha podido recortar sin quitar el decorado de la salida.
+- Verificación: `npm test` (377), `npm run build`, `npm run lint` y bot en verde. Fps en dispositivo: pendiente.

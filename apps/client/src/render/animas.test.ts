@@ -188,6 +188,19 @@ describe("agua de la Laguna", () => {
     expect(triangleCount(geo)).toBeLessThan(6000);
     expect(triangleCount(geo)).toBeGreaterThan(500);
   });
+
+  it("con la calzada, el agua no asoma sobre el asfalto ni el arcén (sin losa turquesa en la salida)", async () => {
+    const track = await lagunaTrack();
+    const { shape, waterY, height } = animasLagoon(track);
+    const geo = lagoonWaterGeometry(shape, terrainGrid(height), waterY, track);
+    const pos = geo.getAttribute("position");
+    for (let i = 0; i < pos.count; i++) {
+      const c = closestPoint(track, pos.getX(i), pos.getZ(i));
+      if (Math.abs(c.lateral) >= c.width / 2 + track.verge) continue;
+      const asfalto = surfaceY({ y: c.y, lateral: Math.sign(c.lateral) * Math.min(Math.abs(c.lateral), c.width / 2), bank: c.bank });
+      expect(pos.getY(i), `vértice ${i}`).toBeLessThanOrEqual(asfalto - 0.29);
+    }
+  });
 });
 
 /**
