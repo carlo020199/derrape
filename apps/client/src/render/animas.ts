@@ -326,9 +326,11 @@ export interface LagoonShape {
   rz: number;
   /** Ejes de cauce con su semiancho: del óvalo al campanario y el río lejano que cruza el valle de cara a la salida. */
   rivers: { x: number; z: number; half: number; lift: number }[][];
+  /** Laguna rediseñada: junto al agua el terreno baja en picado desde el borde de la calzada (sin arcén ancho ni talud suave), para no taparla. */
+  steepBank?: boolean;
 }
 
-export function lagoonShape(mid: { x: number; z: number }, end: { x: number; z: number }, farPoints?: [number, number][], farOpts?: { halfs: number[]; liftSpan: [number, number] }, nearPoints?: [number, number][]): LagoonShape {
+export function lagoonShape(mid: { x: number; z: number }, end: { x: number; z: number }, farPoints?: [number, number][], farOpts?: { halfs: number[]; liftSpan: [number, number]; lift?: number }, nearPoints?: [number, number][]): LagoonShape {
   const rx = 62;
   const rz = 72;
   const dx = end.x - mid.x;
@@ -378,7 +380,7 @@ export function lagoonShape(mid: { x: number; z: number }, end: { x: number; z: 
     const f = t * (halfs.length - 1);
     const k = Math.min(halfs.length - 2, Math.floor(f));
     // El río lejano queda más alto que la laguna para que asome por encima del final de la pista vista desde la salida.
-    arm.push({ x: p.x, z: p.z, half: halfs[k]! + (halfs[k + 1]! - halfs[k]!) * (f - k), lift: FAR_LIFT * (1 - THREE.MathUtils.smoothstep(t, liftSpan[0], liftSpan[1])) });
+    arm.push({ x: p.x, z: p.z, half: halfs[k]! + (halfs[k + 1]! - halfs[k]!) * (f - k), lift: (farOpts?.lift ?? FAR_LIFT) * (1 - THREE.MathUtils.smoothstep(t, liftSpan[0], liftSpan[1])) });
   }
   return { mid, rx, rz, rivers: [river, arm] };
 }
@@ -492,7 +494,7 @@ export function lagoonProfile(x: number, z: number, d: number, level: number) {
  * colinas de ruido. Nunca sube por encima de otro tramo de pista cercano (pasos a distinto nivel)
  * y deja la cuenca de la laguna excavada.
  */
-export function terrainHeightField(track: Track, shape: LagoonShape, waterY: number, groundY: number, hill?: { x: number; z: number; top: number }) {
+export function terrainHeightField(track: Track, shape: LagoonShape, waterY: number, groundY: number, hill?: { x: number; z: number; top: number; radius?: number }) {
   const samples: { x: number; z: number; y: number; r: number; d: number }[] = [];
   for (let i = 0; i < track.points.length; i += 3) {
     const p = track.points[i]!;
@@ -507,7 +509,11 @@ export function terrainHeightField(track: Track, shape: LagoonShape, waterY: num
     // Arcén ancho en la recta de salida: el terreno sigue casi a la altura de la calzada 7 m más allá del borde antes de bajar, así los
     // laterales de la primera toma tienen suelo donde plantar y no una caída oscura bajo el borde.
     const shoulder = c.distance < track.length / 2 ? 1 - THREE.MathUtils.smoothstep(c.distance, 95, 135) : THREE.MathUtils.smoothstep(c.distance, track.length - 80, track.length - 40);
-    let h = roadY - 1.0 - Math.max(0, out - 7 * shoulder) * 0.42;
+    // Con `steepBank` (Laguna rediseñada), junto a la calzada y a menos de ~50 m del agua el terreno cae casi a 45° desde el borde y no sube a meseta: el
+    // talud suave de 23° iba justo por la línea de mirada de la cámara de carrera (4,7 m sobre la calzada) y tapaba el agua entera.
+    const lg = lagoonDistance(shape, x, z);
+    const steep = shape.steepBank ? (1 - THREE.MathUtils.smoothstep(out, 10, 22)) * (1 - THREE.MathUtils.smoothstep(lg.d, 14, 50)) : 0;
+    let h = roadY - 1.0 - Math.max(0, out - 7 * shoulder * (1 - steep)) * (0.42 + 0.75 * steep);
     // Lomas bajas pegadas a la calzada (3–6 m de alto, a 8–25 m del borde, con huecos; el borde queda siempre por debajo de la calzada): rompen la franja de asfalto y oscuridad de los laterales
     // y dan donde plantar los arbolillos a la altura de la cámara. No se levantan junto a la laguna ni bajo los saltos.
     {
@@ -515,7 +521,7 @@ export function terrainHeightField(track: Track, shape: LagoonShape, waterY: num
       const berm = THREE.MathUtils.smoothstep(out, 8, 12) * (1 - THREE.MathUtils.smoothstep(out, 18, 25)) * THREE.MathUtils.smoothstep(lump, 0.28, 0.5);
       let airborne = 0;
       for (const zn of track.zones) if (zn.type === "ramp" || zn.type === "fall") airborne = Math.max(airborne, 1 - THREE.MathUtils.smoothstep(Math.max(0, zn.from - 25 - c.distance, c.distance - zn.to - 25), 0, 20));
-      const lagoonFar = THREE.MathUtils.smoothstep(lagoonDistance(shape, x, z).d, 8, 22);
+      const lagoonFar = THREE.MathUtils.smoothstep(lg.d, 8, 22);
       h += berm * (3 + 3 * vnoise(c.distance * 0.11, 9.1)) * (1 - airborne) * lagoonFar;
     }
     let cap = Infinity;
@@ -533,17 +539,21 @@ export function terrainHeightField(track: Track, shape: LagoonShape, waterY: num
     const amp = 4 + 11 * vnoise(x * 0.012 + 3, z * 0.012);
     const bumps = vnoise(x * 0.045, z * 0.045) * 0.65 + vnoise(x * 0.11, z * 0.11) * 0.35;
     h += amp * bumps * THREE.MathUtils.smoothstep(out, 8, 42);
-    const { d, lift } = lagoonDistance(shape, x, z);
+    const { d, lift } = lg;
     const rim = lagoonProfile(x, z, d, waterY + lift);
     const near = 1 - THREE.MathUtils.smoothstep(d, 12, 34);
-    // La meseta de la orilla no sube por encima de la calzada propia (si está cerca) ni tapa otros tramos de pista.
-    h = rim > h ? Math.min(h + (rim - h) * near, Math.max(h, Math.min(cap, out < 20 ? roadY - 1.0 : Infinity))) : h + (rim - h) * near;
+    // La meseta de la orilla no sube por encima de la calzada propia (si está cerca) ni tapa otros tramos de pista; con `steepBank` no sube junto a la calzada.
+    const raised = Math.min(h + (rim - h) * near, Math.max(h, Math.min(cap, out < 20 ? roadY - 1.0 : Infinity)));
+    h = rim > h ? h + (raised - h) * (1 - steep) : h + (rim - h) * near;
     // Isla-colina del campanario, al final del río: el agua la rodea.
     if (hill) {
       const hd = Math.hypot(x - hill.x, z - hill.z);
       // La isla no se come la calzada (en la Ribera el campanario está a 16 m del eje y la colina cubría 63–90 m de asfalto): junto al borde
       // sube como mucho 0,6 m por metro de distancia desde el borde de la calzada.
-      if (hd < 30) h = Math.max(h, Math.min(hill.top - Math.max(0, hd - 7) * 0.5, roadY - 1.0 + out * 0.6));
+      const rad = hill.radius ?? 30;
+      // Con radio propio (Laguna rediseñada) la ladera baja en proporción para llegar al terreno en el borde de la isla; sin radio, la de siempre.
+      const fall = hill.radius ? (hill.top - roadY + 6) / Math.max(1, rad - 7) : 0.5;
+      if (hd < rad) h = Math.max(h, Math.min(hill.top - Math.max(0, hd - 7) * fall, roadY - 1.0 + out * 0.6));
     }
     // El piso nunca puede quedar por encima de la calzada cercana (el peralte la baja más que groundY).
     return Math.max(h, Math.min(groundY - 0.3, roadY - 1.0));
@@ -685,6 +695,14 @@ void main() {
   // (#7FFFE0), no un blanco verdoso fuera de ella: así sigue dentro del degradado Espectro que mide C3.
   float w = sin((vXZ.x * 0.35 + vXZ.y * 0.28) + n * 6.0 - uTime * 1.3);
   col = mix(col, deep, step(0.82, w * 0.5 + 0.5) * smoothstep(0.4, 1.2, vDepth) * 0.6);
+  // Lo hondo de verdad (más de 4 m, solo junto a la calzada de la Laguna rediseñada): manchas grandes entre #1FA896, #3FF2C8 y #7FFFE0 y estelas de ola
+  // que se desplazan, para que un lago ancho no sea una losa lisa. Con menos de 4 m no cambia nada (Ribera y el óvalo salen igual).
+  float big = vnoise(vXZ * 0.04 + vec2(uTime * 0.03, -uTime * 0.02));
+  float stripe = step(0.72, sin(vXZ.x * 0.21 - vXZ.y * 0.17 + n * 5.0 + uTime * 0.9) * 0.5 + 0.5);
+  float field = big * 0.7 + n * 0.3;
+  vec3 tone = mix(shore, vec3(0.247, 0.949, 0.784), smoothstep(0.22, 0.5, field));
+  tone = mix(tone, deep, clamp(smoothstep(0.5, 0.8, field) + stripe * 0.5, 0.0, 1.0));
+  col = mix(col, tone, smoothstep(4.0, 7.0, vDepth));
   // Espuma en la línea de contacto con la tierra (ancho irregular).
   col = mix(col, deep, (1.0 - smoothstep(0.25, 0.75 + 0.35 * n, vDepth)) * 0.95);
   gl_FragColor = vec4(col, 1.0);
@@ -802,23 +820,27 @@ export function lagoonPlan(track: Track) {
     [(inner.x + mid.x) / 2, (inner.z + mid.z) / 2],
     [mid.x + (inner.x - mid.x) * 0.2, mid.z + (inner.z - mid.z) * 0.2],
   ];
-  // Cauce de la laguna al campanario: pegado al interior (izquierda) de las esses y de la curva del Sol Negro, a 38 m del eje (cauce ancho: la
-  // orilla queda a ~17 m del borde), para que se vea desde la calzada, y con el agua 4,5 m bajo el asfalto a lo largo de todo el tramo.
+  // Pulido-05 (C3): la calzada elevada tapaba la laguna. El talud de 23° del terreno iba justo por la línea de mirada de la cámara de carrera
+  // (4,7 m sobre el asfalto) y el agua quedaba a 4,5 m bajo la calzada y a 38 m del eje, detrás del arcén. Ahora el agua llega pegada al arcén y
+  // casi a ras de calzada (terraplén en picado, ver `steepBank`), sin tocar el trazado.
+  // Cauce interior (izquierda): sigue las esses a 2 m del arcén, 24 m de semiancho y el agua 2,5 m bajo el asfalto; acaba antes de la isla del campanario.
+  const edgeOffset = track.verge + 8;
+  const NEAR_GAP = 2;
+  const NEAR_HALF = 24;
   const hug: [number, number][] = [[mid.x, mid.z]];
-  for (const d of [330, 300, 270, 240, 210, 180, 150, 120]) {
-    const q = pointAt(track, d, 38);
+  for (const d of [330, 300, 270, 240, 210, 180, 150, 120, 100]) {
+    const q = pointAt(track, d, edgeOffset + NEAR_GAP + NEAR_HALF);
     hug.push([q.x, q.z]);
   }
-  hug.push([towerFoot.x, towerFoot.z]);
-  // El río lejano llega a nivel del agua antes de la calzada (punto 5 de 9) y no pasa de 12 m de semiancho bajo el salto.
-  const shape = lagoonShape(mid, towerFoot, far, { halfs: [60, 76, 92, 70, 40, 22, 12, 16, 22, 16], liftSpan: [0.2, 0.5] }, hug);
+  const shape = lagoonShape(mid, towerFoot, far, { halfs: [60, 76, 92, 70, 40, 22, 12, 16, 22, 16], liftSpan: [0.2, 0.5], lift: 5 }, hug);
   // El óvalo está a 4,5 m bajo la calzada de la curva del Sol Negro (así asoma sobre el arcén desde las esses); bajo el salto el agua tiene que
   // ir más baja (1,8 m bajo el asfalto más bajo del vuelo): el cauce que los une baja ese desnivel y vuelve a subir.
   const lake = Math.max(waterY, Math.min(waterY + 12, anchor.y - 4.5));
   shape.rivers[0]!.forEach((q, i, all) => {
     const u = i / (all.length - 1);
     const roadY = closestPoint(track, q.x, q.z).y;
-    q.lift = THREE.MathUtils.clamp(roadY - 4.5 - lake, 0, 12) * THREE.MathUtils.smoothstep(u, 0, 0.15);
+    q.half = NEAR_HALF * Math.min(1, 0.35 + u * 6) * (1 - 0.3 * THREE.MathUtils.smoothstep(u, 0.85, 1));
+    q.lift = THREE.MathUtils.clamp(roadY - 2.5 - lake, 0, 12) * THREE.MathUtils.smoothstep(u, 0, 0.15);
   });
   const arm = shape.rivers[1]!;
   arm.forEach((q, i) => {
@@ -826,7 +848,23 @@ export function lagoonPlan(track: Track) {
     const dip = THREE.MathUtils.smoothstep(u, 0.35, 0.55) * (1 - THREE.MathUtils.smoothstep(u, 0.7, 1));
     q.lift += (waterY - lake) * dip;
   });
-  return { big, lip, spot, towerFoot, waterY: lake, shape };
+  // Lago de salida (derecha, lado exterior de la recta de meta y de las esses): 46 m de semiancho, a 2 m del arcén y 0,5 m bajo el asfalto. Es lo
+  // que la cámara tiene delante en la salida y en las esses, y donde se asienta el campanario (isla a 43 m del borde, como en ejemplo1: torre al
+  // fondo de una laguna). Empieza detrás de la parrilla y acaba antes del salto XL.
+  const LAGO = { from: -100, to: 420, half: 46 };
+  const lago: LagoonShape["rivers"][number] = [];
+  for (let d = LAGO.from; d <= LAGO.to; d += 20) {
+    const q = pointAt(track, d, -(edgeOffset + NEAR_GAP + LAGO.half));
+    const roadY = closestPoint(track, q.x, q.z).y;
+    const u = (d - LAGO.from) / (LAGO.to - LAGO.from);
+    lago.push({ x: q.x, z: q.z, half: LAGO.half * (0.55 + 0.45 * Math.min(1, u * 5, (1 - u) * 5)), lift: THREE.MathUtils.clamp(roadY - 0.5 - lake, 0, 12) });
+  }
+  shape.rivers.push(lago);
+  shape.steepBank = true;
+  const tp = pointAt(track, 300, -43);
+  const isl = { x: tp.x, z: tp.z };
+  const hill = { x: isl.x, z: isl.z, top: closestPoint(track, tp.x, tp.z).y + 1.5, radius: 15 };
+  return { big, lip, spot: { ...spot, x: isl.x, z: isl.z, y: hill.top }, towerFoot: isl, waterY: lake, shape, hill };
 }
 
 /**
@@ -902,8 +940,10 @@ export function decorateAnimas(scene: THREE.Object3D, track: Track, def: TrackDe
 
   // Campanario a un lado de la recta, a unos 50 m de la parrilla: silueta entera, no un muro en la cámara.
   // Se asienta sobre el terreno (ver más abajo), que abraza la pista y ya hace de cerro.
-  const spot = pointAt(track, 92, 16);
-  const towerFoot = { x: spot.x, z: spot.z };
+  const crestaLike = def.theme === "cresta" || def.theme === "tobogan";
+  const plan = def.theme === "desvan" ? null : def.theme === "cresta" ? crestaPlan(track) : def.theme === "tobogan" ? crestaPlan(track, TOBOGAN_LAGUNA) : lagoonPlan(track);
+  const spot = plan?.spot ?? pointAt(track, 92, 16);
+  const towerFoot = plan?.towerFoot ?? { x: spot.x, z: spot.z };
   const placeTower = (groundY: number) => {
     // El aro de la campana va horneado en la malla del campanario (misma piel de hueso): una llamada menos.
     // Va en la boca de la campana, y detrás hay un hueco arqueado en Noche (el campanario de ejemplo1).
@@ -927,8 +967,6 @@ export function decorateAnimas(scene: THREE.Object3D, track: Track, def: TrackDe
   let towerPlaced = false;
 
   // Salto grande (L en Ribera, XL en la Laguna): mandíbula. Los ojos van aparte (un lit sin luz, color ánima).
-  const crestaLike = def.theme === "cresta" || def.theme === "tobogan";
-  const plan = def.theme === "desvan" ? null : def.theme === "cresta" ? crestaPlan(track) : def.theme === "tobogan" ? crestaPlan(track, TOBOGAN_LAGUNA) : lagoonPlan(track);
   const big = plan?.big;
   if (big) {
     const lip = pointAt(track, big.to);
@@ -987,7 +1025,7 @@ export function decorateAnimas(scene: THREE.Object3D, track: Track, def: TrackDe
   // Una sola malla con ShaderMaterial barato (ruido en UV + tiempo), sin texturas.
   if (plan) {
     const { waterY, shape } = plan;
-    const height = terrainHeightField(track, shape, waterY, GROUND_Y, { x: spot.x, z: spot.z, top: waterY + 14 });
+    const height = terrainHeightField(track, shape, waterY, GROUND_Y, (plan as { hill?: { x: number; z: number; top: number; radius?: number } }).hill ?? { x: spot.x, z: spot.z, top: waterY + 14 });
     const grid = terrainGrid(height);
     const lagoon = new THREE.Mesh(lagoonWaterGeometry(shape, grid, waterY), lagoonMaterial());
     for (const chunk of terrainMeshes(height, GROUND_Y, animasTerrainMaterial(), grid)) scene.add(chunk);
