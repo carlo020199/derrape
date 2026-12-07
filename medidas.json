@@ -3730,5 +3730,129 @@
       "llamadas": 60,
       "triangulos": 95000
     }
+  },
+  "pulido05_t1": {
+    "fecha": "2026-12-07",
+    "rama": "release1/pulido-05 (desde main 2e0718a)",
+    "metodo": "TOMAS=1 KARTS=8 npm run medir (sin WebGL, 8 karts, cámara vertical 390×844); renderInfo = renderer.info de las capturas oficiales (4 karts, por software). Agua = % de píxeles a ΔE < 15 del degradado #1FA896→#7FFFE0 (c3_lagunaPct de scripts/capturas-release.ts).",
+    "limites": {
+      "llamadas": 60,
+      "triangulos": 95000
+    },
+    "antes": {
+      "lagunaParrilla8karts": {
+        "llamadas": 44,
+        "triangulos": 80569
+      },
+      "peorToma8karts": {
+        "toma": "a-salida",
+        "llamadas": 55,
+        "triangulos": 90349
+      },
+      "aguaPctLia": {
+        "a-salida": 1.08,
+        "b-recta-campanario": 0.63,
+        "d-laguna": 1.98
+      },
+      "aguaPctCalavera": {
+        "a-salida": 0.74,
+        "b-recta-campanario": 0.29,
+        "d-laguna": 1.65
+      }
+    },
+    "despues": {
+      "lagunaParrilla8karts": {
+        "llamadas": 42,
+        "triangulos": 72589
+      },
+      "tomas8karts": {
+        "a-salida": [
+          53,
+          81729
+        ],
+        "b-recta-campanario": [
+          45,
+          73081
+        ],
+        "c-curva-valla": [
+          44,
+          70961
+        ],
+        "d-laguna": [
+          43,
+          69455
+        ],
+        "h-recta-eje": [
+          49,
+          82883
+        ],
+        "i-laguna-eje": [
+          45,
+          68545
+        ],
+        "vuelta-25": [
+          46,
+          82199
+        ],
+        "vuelta-55": [
+          42,
+          69751
+        ],
+        "vuelta-82": [
+          44,
+          76815
+        ]
+      },
+      "peorToma8karts": {
+        "toma": "h-recta-eje",
+        "llamadas": 49,
+        "triangulos": 82883
+      },
+      "capturas4karts": {
+        "a-salida": [
+          51,
+          81790
+        ],
+        "b-recta-campanario": [
+          47,
+          69192
+        ],
+        "c-curva-valla": [
+          46,
+          67492
+        ],
+        "d-laguna": [
+          45,
+          65006
+        ],
+        "e-frontal": [
+          43,
+          60512
+        ],
+        "h-recta-eje": [
+          53,
+          83252
+        ],
+        "i-laguna-eje": [
+          48,
+          65498
+        ]
+      },
+      "aguaPctLia": {
+        "a-salida": 1.49,
+        "b-recta-campanario": 10.6,
+        "d-laguna": 9.07,
+        "h-recta-eje": 1.59,
+        "i-laguna-eje": 4.91
+      },
+      "aguaPctCalavera": {
+        "a-salida": 1.16,
+        "b-recta-campanario": 10.35,
+        "d-laguna": 9.1,
+        "h-recta-eje": 1.25,
+        "i-laguna-eje": 4.58
+      }
+    },
+    "nota": "Pulido-05 (C3): lago de salida por el lado exterior, terraplén en picado, isla del campanario. b y d se toman con el kart a 7 m del eje y girado hacia el lago (18° y 25°); h e i son las tomas de antes (en el eje). Los triángulos bajan porque hay menos tierra con árboles junto a la calzada. Pendiente de prueba en dispositivo."
   }
 }
