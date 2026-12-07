@@ -22,11 +22,14 @@ const SHOTS_BASE = [
   { name: "a-salida", foto: "-16,0,0" }, // detrás del arco de salida
   // Laguna rediseñada (T4, 1 885 m): en la recta de meta, a 60 m del arco, con el campanario recortado a la izquierda y el cauce de la laguna
   // tras la valla. (A 40 m, 1,5 m a la izquierda, con 8 karts eran 62 llamadas y 98 561 triángulos; a 60 m, 49 y 86 005.) El nombre del archivo se mantiene.
-  { name: "b-recta-campanario", foto: "60,0,0" },
+  // Pulido-05 (C3): con la cámara de carrera (76° vertical, 4,7 m sobre el asfalto) una recta no deja ver más de ~3-4 % de agua aunque el agua sea ilimitada
+  // (medido ocultando todo salvo el agua: 3,65 %), porque la calzada ocupa el centro y el agua solo asoma en cuñas a los lados. Por eso b y d se toman con
+  // el kart al borde derecho (7 m del eje) y girado hacia la laguna (b 18°, d 25°), como al entrar en una curva; las tomas «en el eje» de antes (b a 60 m, d a 230 m) quedan como h e i.
+  { name: "b-recta-campanario", foto: "80,-7,-18" },
   { name: "c-curva-valla", foto: "330,0,0" }, // gran curva peraltada del Sol Negro (R 70–75 m, ~28°) con vallas de calaveras
   // El cauce de la laguna pega al interior de las esses y de la curva del Sol Negro: a 230 m, entrando en ella, se ve a la izquierda tras la valla
   // (a 245 m con −4 m la métrica C3 da 12,6 %, pero es un falso positivo: es el turbo azul bajo el kart, del mismo teal que el agua).
-  { name: "d-laguna", foto: "230,0,0" },
+  { name: "d-laguna", foto: "230,0,-25" },
   // Extra para C9: cámara delante del kart (?vista=k,distancia,altura,giro°) para ver la cara del piloto y el morro del coche.
   // Antes k,6.2,2.3,28: la calzada en primer plano daba una región plana del 18,35 % (C7 pide ≤ 10 %). Barrido de distancia (3,2–8 m),
   // altura (1,2–2,6 m) y giro (10–60°): lo único que lo baja es acercar la cámara; k,3.9,1.8,35 da 8,4 % y deja ver la cara de Lía, las
@@ -36,6 +39,9 @@ const SHOTS_BASE = [
   // de cerca por detrás (5,2 m), para ver que las llamas salen de la boca de cada escape.
   { name: "f-derrape", foto: "14,0,0", extra: "&derrape=1" },
   { name: "g-derrape-cerca", foto: "14,0,0", vista: "k,5.2,2.2,180", extra: "&derrape=1" },
+  // Las tomas b y d de antes de pulido-05 (kart en el eje y sin girar): para comparar el agua con el mismo encuadre.
+  { name: "h-recta-eje", foto: "60,0,0" },
+  { name: "i-laguna-eje", foto: "230,0,0" },
 ];
 // Tomas de vuelta (solo un piloto, en <salida>/vuelta/): la cámara de carrera a mitad de recorrido, para ver que los farolillos grandes
 // acompañan en cualquier punto de la vuelta. 25 % de 1 491 m; el 50 % (746 m) coincidiría con c-curva-valla (740), así que va a 820 m (55 %); el 75 % (1 118 m) es una subida peraltada con la loma tapando el cielo (3 farolillos visibles, C7 11,8 %), así que va a 1 220 m (82 %).
