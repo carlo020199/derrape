@@ -471,7 +471,7 @@ function batchedTrees(geos: THREE.BufferGeometry[], matrices: THREE.Matrix4[][],
 }
 
 /** Grupo de árboles: una BatchedMesh con los tres modelos (o, sin multi-draw, una InstancedMesh recortada por modelo; antes, por modelo y celda). `height` da el suelo en cada punto. */
-export function createTrees(track: Track, height: (x: number, z: number) => number, lagoonClear: (x: number, z: number) => boolean, target = 66, frameClear: (x: number, z: number) => boolean = lagoonClear): (THREE.InstancedMesh | THREE.BatchedMesh)[] {
+export function createTrees(track: Track, height: (x: number, z: number) => number, lagoonClear: (x: number, z: number) => boolean, target = 66, frameClear: (x: number, z: number) => boolean = lagoonClear, edgeStep = 0, waterLevel: ((x: number, z: number) => number | null) | null = null): (THREE.InstancedMesh | THREE.BatchedMesh)[] {
   const geos = treeGeometries();
   const mat = toonMaterial({ vertexColors: true });
   const slots: TreeSlot[] = [];
@@ -485,6 +485,11 @@ export function createTrees(track: Track, height: (x: number, z: number) => numb
   for (let d = 6; d < track.length; d += stride) {
     // Un árbol cerca del borde (lados alternos) y, cada tres, otro al otro lado: así los dos laterales del encuadre tienen árboles.
     const sides = k % 3 === 2 ? [1, -1] : [k % 2 === 0 ? 1 : -1];
+    // Con relleno de curvas (`edgeStep`), en las curvas ya ponen sus árboles grandes los de `edgeTreeSlots`.
+    if (edgeStep > 0 && d > 200 && outerSide(pointAt(track, d).bank, headingKappa(track, d)) !== 0) {
+      k++;
+      continue;
+    }
     for (const side of sides) {
       const jitter = (rnd() - 0.5) * stride * 0.5;
       const p = pointAt(track, (d + jitter + track.length) % track.length);
@@ -533,8 +538,10 @@ export function createTrees(track: Track, height: (x: number, z: number) => numb
     slots.push({ x: at.x, y: height(at.x, at.z) - 0.15, z: at.z, model, s, rot: d * 0.7 });
   }
   // Los arbolillos de relleno son el modelo 3 en pequeño: comparten celda y llamada con los grandes.
-  slots.push(...fillTreeSlots(track, height, lagoonClear));
-  slots.push(...lapTreeSlots(track, height, lagoonClear));
+  slots.push(...fillTreeSlots(track, height, lagoonClear, Math.round((80 * target) / 66)));
+  slots.push(...lapTreeSlots(track, height, lagoonClear, edgeStep > 0));
+  if (edgeStep > 0) slots.push(...edgeTreeSlots(track, height, lagoonClear, edgeStep));
+  if (edgeStep > 0 && waterLevel) slots.push(...wadingTreeSlots(track, waterLevel));
   const m = new THREE.Matrix4();
   const up = new THREE.Vector3(0, 1, 0);
   const byModel = geos.map((_, model) =>
@@ -591,7 +598,7 @@ const LAP_TREES_STEP = 21;
  * morado liso. Aquí la escala se ajusta a la caída entre el asfalto y el suelo para que la copa llegue al nivel de la calzada, y el árbol
  * se aparta del borde lo que mide su copa. Mismos modelos y misma BatchedMesh: no suman llamadas, y solo se dibuja lo que cae en cámara.
  */
-function lapTreeSlots(track: Track, height: (x: number, z: number) => number, lagoonClear: (x: number, z: number) => boolean): TreeSlot[] {
+function lapTreeSlots(track: Track, height: (x: number, z: number) => number, lagoonClear: (x: number, z: number) => boolean, skipCurves = false): TreeSlot[] {
   const slots: TreeSlot[] = [];
   let seed = 31337;
   const rnd = () => {
@@ -603,6 +610,8 @@ function lapTreeSlots(track: Track, height: (x: number, z: number) => number, la
     for (const side of [1, -1]) {
       const dd = d + (rnd() - 0.5) * LAP_TREES_STEP * 0.6;
       const p = pointAt(track, dd);
+      // En las curvas ya ponen sus árboles grandes los de `edgeTreeSlots` (los de la altura del asfalto quedaban tapados por el peralte).
+      if (skipCurves && outerSide(p.bank, headingKappa(track, dd)) !== 0) continue;
       const model = (k++ + Math.floor(rnd() * 2)) % 3;
       const extra = 2.5 + rnd() * 7;
       // Primera pasada con la escala base para saber el suelo; la copa se acerca al nivel de la calzada, sin pasar de 3,2.
@@ -614,6 +623,88 @@ function lapTreeSlots(track: Track, height: (x: number, z: number) => number, la
       if (Math.abs(c.lateral) < c.width / 2 + track.verge + 2.5) continue;
       if (!lagoonClear(at.x, at.z)) continue;
       slots.push({ x: at.x, y: height(at.x, at.z) - 0.15, z: at.z, model, s, rot: rnd() * Math.PI * 2 });
+    }
+  }
+  return slots;
+}
+
+/**
+ * Árboles grandes en el borde de las curvas peraltadas (la horquilla, la curva de las vallas, las eses de la Cresta): ahí la calzada ocupa el
+ * lateral entero y los árboles de relleno, de la altura del asfalto, quedaban tapados por el peralte. Aquí la copa sube 9–16 m sobre el asfalto
+ * y el árbol se planta a 10–28 m del borde, a los dos lados, como los árboles retorcidos que enmarcan el borde en ejemplo1. Mismos modelos y
+ * misma BatchedMesh: 0 llamadas nuevas; lo que queda fuera de cámara no se dibuja. El tronco de los grandes alterna con matorral (modelo 3 en pequeño).
+ */
+
+function edgeTreeSlots(track: Track, height: (x: number, z: number) => number, lagoonClear: (x: number, z: number) => boolean, step: number): TreeSlot[] {
+  const slots: TreeSlot[] = [];
+  let seed = 90210;
+  const rnd = () => {
+    seed = (seed * 16807) % 2147483647;
+    return (seed - 1) / 2147483646;
+  };
+  let k = 0;
+  for (let d = 0; d < track.length; d += step) {
+    const p = pointAt(track, d);
+    if (outerSide(p.bank, headingKappa(track, d)) === 0) continue;
+    for (const side of [1, -1]) {
+      const dd = d + (rnd() - 0.5) * step * 0.8;
+      const q = pointAt(track, dd);
+      // Tres tipos en rotación: un árbol alto pegado a la valla (la copa sube sobre la calzada y enmarca el borde del encuadre, como los de ejemplo1),
+      // otro grande más atrás (silueta contra las colinas) y matorral junto al borde.
+      const kind = k++ % 3;
+      const bush = kind === 2;
+      const model = bush ? 2 : (k + Math.floor(rnd() * 2)) % 2;
+      const extra = bush ? 3 + rnd() * 5 : kind === 0 ? 2.5 + rnd() * 4 : 14 + rnd() * 16;
+      const probe = pointAt(track, dd, side * (q.width / 2 + track.verge + extra));
+      const drop = Math.max(0, q.y - height(probe.x, probe.z));
+      const rise = kind === 0 ? 13 + rnd() * 8 : 9 + rnd() * 9;
+      const s = bush ? 1.1 + rnd() * 0.6 : THREE.MathUtils.clamp((drop + rise) / TREE_H[model]!, 1.5, 4);
+      const crown = kind === 0 ? 0.3 : 0.5;
+      const at = pointAt(track, dd, side * (q.width / 2 + track.verge + extra + TREE_R[model]! * s * crown));
+      const c = closestPoint(track, at.x, at.z);
+      // Más cerca de otro tramo (la otra pierna de la horquilla) que de este: no se planta.
+      if (Math.abs(c.lateral) < c.width / 2 + track.verge + TREE_R[model]! * s * (kind === 0 ? 0.3 : 0.6) + 1) continue;
+      if (!lagoonClear(at.x, at.z)) continue;
+      slots.push({ x: at.x, y: height(at.x, at.z) - 0.15, z: at.z, model, s, rot: rnd() * Math.PI * 2 });
+    }
+  }
+  return slots;
+}
+
+/**
+ * Árboles en el agua: donde la calzada baja a la orilla y el lateral entero es lago (el de salida, el cauce interior), los árboles
+ * de tierra no caben y el lateral quedaba en un turquesa liso. Aquí algunos crecen dentro del agua (el fondo de la cuenca cae en picado junto a la calzada), con el pie bajo el
+ * nivel (la superficie del agua tapa la base). Nunca bajo el vuelo de una rampa. `waterLevel` da el nivel del agua en un punto o null si no hay agua. Mismos modelos y BatchedMesh.
+ */
+const WADING_STEP = 11;
+
+function wadingTreeSlots(track: Track, waterLevel: (x: number, z: number) => number | null): TreeSlot[] {
+  const slots: TreeSlot[] = [];
+  let seed = 5150;
+  const rnd = () => {
+    seed = (seed * 16807) % 2147483647;
+    return (seed - 1) / 2147483646;
+  };
+  let k = 0;
+  const flights = track.zones.filter((z) => z.type === "ramp").map((z) => [z.from - 15, (z.to < z.from ? z.to + track.length : z.to) + 80] as const);
+  const underFlight = (d: number) => flights.some(([a, b]) => (d >= a && d <= b) || (d + track.length >= a && d + track.length <= b));
+  for (let d = 0; d < track.length; d += WADING_STEP) {
+    if (underFlight(d)) continue;
+    // Solo en las curvas (donde se pide relleno): en las rectas el lago de salida se queda limpio y el presupuesto de triángulos, intacto.
+    if (outerSide(pointAt(track, d).bank, headingKappa(track, d)) === 0) continue;
+    for (const side of [1, -1]) {
+      const dd = d + (rnd() - 0.5) * WADING_STEP * 0.8;
+      const q = pointAt(track, dd);
+      const bush = k++ % 3 === 2;
+      const model = bush ? 2 : k % 2;
+      const extra = bush ? 4 + rnd() * 6 : 7 + rnd() * 25;
+      const at = pointAt(track, dd, side * (q.width / 2 + track.verge + extra));
+      const level = waterLevel(at.x, at.z);
+      if (level == null) continue;
+      const s = bush ? 1.1 + rnd() * 0.5 : 1.3 + rnd() * 0.9;
+      const c = closestPoint(track, at.x, at.z);
+      if (Math.abs(c.lateral) < c.width / 2 + track.verge + 4) continue;
+      slots.push({ x: at.x, y: level - 0.5, z: at.z, model, s, rot: rnd() * Math.PI * 2 });
     }
   }
   return slots;

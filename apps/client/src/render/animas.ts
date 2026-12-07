@@ -1042,12 +1042,17 @@ export function decorateAnimas(scene: THREE.Object3D, track: Track, def: TrackDe
     scene.add(riverGlow(shape, waterY));
 
     // Árboles, farolillos y vallas de hueso. `height` es el mismo terreno que se dibuja.
-    for (const mesh of createTrees(track, height, (x, z) => lagoonDistance(shape, x, z).d > 8, crestaLike ? 50 : 66, (x, z) => lagoonDistance(shape, x, z).d > 3)) scene.add(mesh);
+    for (const mesh of createTrees(track, height, (x, z) => lagoonDistance(shape, x, z).d > 8, crestaLike ? 40 : 66, (x, z) => lagoonDistance(shape, x, z).d > 3, def.id === "ribera-de-las-animas" ? 0 : crestaLike ? 14 : 12, (x, z) => {
+      const { d, lift } = lagoonDistance(shape, x, z);
+      const level = waterY + lift;
+      // Dentro del agua con 2 m de margen (el pie del árbol no asoma por la orilla) y con fondo.
+      return d < -2 && level - height(x, z) > 0.4 ? level : null;
+    })) scene.add(mesh);
     for (const mesh of createRocks(track, height, (x, z) => lagoonDistance(shape, x, z).d > 8)) scene.add(mesh);
     const lanterns = createLanterns(track, height, { x: shape.mid.x, z: shape.mid.z, y: waterY, rx: shape.rx, rz: shape.rz });
     scene.add(lanterns.bodies, lanterns.halos);
     scene.add(createFireflies({ x: shape.mid.x, z: shape.mid.z, y: waterY, rx: shape.rx, rz: shape.rz }, shape.rivers));
-    const fences = createFences(track, crestaLike ? 3.8 : 3.4, crestaLike ? 130 : 150, [[94, 150]]); // + postes a los dos bordes del encuadre de d-laguna
+    const fences = createFences(track, crestaLike ? 3.8 : 3.4, crestaLike ? 130 : def.id === "laguna-de-las-animas" ? 230 : 150, [[94, 150]]); // + postes a los dos bordes del encuadre de d-laguna; 230 en la Laguna para que entre la curva del Sol Negro (metros 269–449)
     // Los postes de farolillo (Sombra, 480 triángulos) van dentro de la malla de la cuerda de las vallas: una llamada menos.
     if (lanterns.poles) {
       const rope = fences.rope.geometry;

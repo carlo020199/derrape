@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import * as THREE from "three";
 import { TRACKS, buildTrackFromDef, closestPoint, pointAt } from "@derrape/shared";
 import { CAMERA, placeChase } from "./chaseCamera";
-import { LAP, createTrees, cullInstances, lapLanterns, setTreeBatching, setTreeFallback, type TreeFallback } from "./animasProps";
+import { LAP, createFences, createTrees, cullInstances, lapLanterns, setTreeBatching, setTreeFallback, type TreeFallback } from "./animasProps";
 
 /** Cuántos farolillos grandes caen en la banda 20–67 % de la altura (tercio medio-superior) con la cámara de carrera vertical en `d` m. */
 function enBanda(spots: { x: number; y: number; z: number }[], track: ReturnType<typeof buildTrackFromDef>, d: number, cam: THREE.PerspectiveCamera) {
@@ -171,3 +171,53 @@ describe("árboles de relleno de la vuelta", () => {
     expect(maxEscala).toBeGreaterThan(2.5);
   });
 });
+
+describe("curvas de la Laguna: vallas y relleno lateral", () => {
+  const cargar = async (id: string) => buildTrackFromDef(await TRACKS.find((t) => t.id === id)!.load());
+  const arboles = (track: ReturnType<typeof buildTrackFromDef>, borde: number, agua: ((x: number, z: number) => number | null) | null) => {
+    setTreeBatching(true);
+    try {
+      const mesh = createTrees(track, (x, z) => closestPoint(track, x, z).y - 8, () => true, 66, () => true, borde, agua)[0] as THREE.BatchedMesh;
+      const out: { d: number; lat: number; escala: number; y: number }[] = [];
+      const m = new THREE.Matrix4();
+      const pos = new THREE.Vector3();
+      const esc = new THREE.Vector3();
+      for (let i = 0; i < mesh.instanceCount; i++) {
+        mesh.getMatrixAt(i, m);
+        m.decompose(pos, new THREE.Quaternion(), esc);
+        const c = closestPoint(track, pos.x, pos.z);
+        out.push({ d: c.distance, lat: c.lateral, escala: esc.y, y: pos.y });
+      }
+      return out;
+    } finally {
+      setTreeBatching(null);
+    }
+  };
+
+  it("la curva del Sol Negro (c-curva-valla, metros 269–449) lleva postes-calavera con cuerda", async () => {
+    const track = await cargar("laguna-de-las-animas");
+    const { ranges, count } = createFences(track, 3.4, 230, [[94, 150]]);
+    expect(ranges.some(([a, b]) => a <= 330 && b >= 340), JSON.stringify(ranges)).toBe(true);
+    expect(count).toBeLessThanOrEqual(300);
+  });
+
+  it("con relleno de curvas hay árboles grandes (escala > 2) pegados a la valla a los dos lados de la horquilla (990–1130 m)", async () => {
+    const track = await cargar("laguna-de-las-animas");
+    const con = arboles(track, 12, null).filter((t) => t.d > 990 && t.d < 1130);
+    const sin = arboles(track, 0, null).filter((t) => t.d > 990 && t.d < 1130);
+    expect(con.length).toBeGreaterThan(sin.length);
+    for (const lado of [1, -1]) expect(con.filter((t) => Math.sign(t.lat) === lado && t.escala > 2).length, `lado ${lado}`).toBeGreaterThanOrEqual(2);
+  });
+
+  it("sin relleno de curvas (Ribera) no cambia nada y ningún árbol de agua cae bajo el vuelo de una rampa", async () => {
+    const track = await cargar("laguna-de-las-animas");
+    expect(arboles(track, 0, () => 5).length).toBe(arboles(track, 0, null).length);
+    const rampas = track.zones.filter((z) => z.type === "ramp").map((z) => [z.from - 15, z.to + 80] as const);
+    const base = arboles(track, 12, null).length;
+    const agua = arboles(track, 12, () => 5).filter((t) => t.y > 4.9 && t.y < 5.1);
+    expect(agua.length).toBeGreaterThan(0);
+    expect(arboles(track, 12, () => 5).length).toBeGreaterThan(base);
+    for (const t of agua) expect(rampas.some(([a, b]) => t.d >= a && t.d <= b), `árbol de agua en ${t.d.toFixed(0)} m`).toBe(false);
+  });
+});
+

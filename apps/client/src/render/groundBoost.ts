@@ -11,8 +11,8 @@ import { PALETTE } from "./materials";
 /** Largo de cada celda a lo largo de la pista y ancho máximo a lo ancho (m). */
 export const CELL_LENGTH = 2.5;
 export const CELL_WIDTH = 3;
-/** Altura sobre la calzada: por encima de la línea de borde (0,07) no hace falta; el polygonOffset hace el resto. */
-const LIFT = 0.05;
+/** Altura sobre la calzada: más que el bordillo de curva peraltada (0,10), si no sus franjas asomaban como cuñas por el turbo (z-fighting en c-curva-valla); el polygonOffset hace el resto. */
+const LIFT = 0.13;
 
 /** Celdas por segundo que corren las flechas (una celda mide `CELL_LENGTH` m): ~3,75 m/s en los turbos y ~7,5 m/s en el raíl. */
 export const SCROLL_SPEED = { pad: 1.5, tri: 3 } as const;

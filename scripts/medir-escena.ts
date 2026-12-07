@@ -182,9 +182,11 @@ console.log(JSON.stringify(rows, null, 2));
 
 if (process.env.TOMAS === "1") {
   const tomas = [];
-  for (const [name, t] of TOMAS) {
-    const { calls, triangles, callKinds } = await one("laguna-de-las-animas", t);
-    tomas.push({ toma: name, calls, triangles, callKinds });
+  // METROS=-16,200,700 (con CIRCUITO=<id>) mide esas posiciones en el eje en vez de las tomas fijas de la Laguna.
+  const tomasAMedir: [string, [number, number, number]][] = process.env.METROS ? process.env.METROS.split(",").map((m) => [`m${m}`, [Number(m), 0, 0]]) : TOMAS;
+  for (const [name, t] of tomasAMedir) {
+    const { calls, triangles, callKinds, kinds } = await one(process.env.CIRCUITO ?? "laguna-de-las-animas", t);
+    tomas.push({ toma: name, calls, triangles, callKinds, kinds });
   }
   const peor = tomas.reduce((a, b) => (b.triangles > a.triangles ? b : a));
   console.log(JSON.stringify({ tomasLaguna: tomas, peorToma: peor }, null, 2));
