@@ -36,3 +36,6 @@ Ninguno. Las capturas muestran `ERR_CONNECTION_REFUSED` en consola: es el servid
 - **C7 NO pasa por la métrica literal de Dalí** (región plana ≤ 10 % de la pantalla): `b` da 14,3 % (Lía) y 14,0 % (Calavera); a, c y d quedan en 8,4–9,6 %. La región es asfalto, no un lateral vacío (los laterales tienen árboles y vallas a ojo), pero el criterio tal como está escrito falla en `b`; decide Carlo/Dalí la métrica solo-lateral propuesta en `PENDIENTE.md`.
 - C1, C4–C6, C8, C9 no se han vuelto a juzgar este turno (no se tocaron la cámara, el cielo, los pilotos ni el HUD). Los 60 fps en móvil no están verificados: solo métricas proxy, pendiente de prueba en dispositivo.
 - Por eso el ESTADO es **PARCIAL**: el encargo técnico está hecho (cambios revisados, pruebas, presupuesto, capturas, push y PR), pero C7 incumple la métrica literal en `b` y los fps en móvil no están verificados.
+
+## Aviso
+Este archivo sustituyó a la nota PARCIAL de anoche (NOCHE_T1_HECHO.md), que estaba sin versionar y se sobrescribió sin releerla; no se puede recuperar.
