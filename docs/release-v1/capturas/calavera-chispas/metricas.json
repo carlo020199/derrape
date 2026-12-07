@@ -1,5 +1,5 @@
 {
-  "fecha": "2026-12-07T22:26:26.834Z",
+  "fecha": "2026-12-07T22:39:49.089Z",
   "personaje": "calavera-chispas",
   "kart": "medianoche",
   "a-salida": {
@@ -23,7 +23,7 @@
       "calls": 48,
       "triangles": 84024
     },
-    "msPorFotogramaSoftware": 109.6
+    "msPorFotogramaSoftware": 97.8
   },
   "b-recta-campanario": {
     "c2_moradoPct": 78.52,
@@ -46,7 +46,7 @@
       "calls": 45,
       "triangles": 69042
     },
-    "msPorFotogramaSoftware": 79.2
+    "msPorFotogramaSoftware": 79.3
   },
   "c-curva-valla": {
     "c2_moradoPct": 74.1,
@@ -69,7 +69,7 @@
       "calls": 44,
       "triangles": 71738
     },
-    "msPorFotogramaSoftware": 113.9
+    "msPorFotogramaSoftware": 114
   },
   "d-laguna": {
     "c2_moradoPct": 85.07,
@@ -92,7 +92,7 @@
       "calls": 44,
       "triangles": 66916
     },
-    "msPorFotogramaSoftware": 80.5
+    "msPorFotogramaSoftware": 86
   },
   "e-frontal": {
     "c2_moradoPct": 88.01,
@@ -115,7 +115,7 @@
       "calls": 41,
       "triangles": 60730
     },
-    "msPorFotogramaSoftware": 92.8
+    "msPorFotogramaSoftware": 90.9
   },
   "f-derrape": {
     "c2_moradoPct": 88.76,
@@ -138,7 +138,7 @@
       "calls": 50,
       "triangles": 88208
     },
-    "msPorFotogramaSoftware": 127.1
+    "msPorFotogramaSoftware": 113.5
   },
   "g-derrape-cerca": {
     "c2_moradoPct": 87.46,
@@ -161,7 +161,7 @@
       "calls": 49,
       "triangles": 87962
     },
-    "msPorFotogramaSoftware": 107.7
+    "msPorFotogramaSoftware": 102.6
   },
   "h-recta-eje": {
     "c2_moradoPct": 91.54,
@@ -184,7 +184,7 @@
       "calls": 49,
       "triangles": 88990
     },
-    "msPorFotogramaSoftware": 94
+    "msPorFotogramaSoftware": 93
   },
   "i-laguna-eje": {
     "c2_moradoPct": 90.24,
@@ -207,9 +207,11 @@
       "calls": 45,
       "triangles": 72224
     },
-    "msPorFotogramaSoftware": 98.3
+    "msPorFotogramaSoftware": 97.1
   },
   "erroresDeConsola": [
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
     "Failed to load resource: net::ERR_CONNECTION_REFUSED",
     "Failed to load resource: net::ERR_CONNECTION_REFUSED",
     "Failed to load resource: net::ERR_CONNECTION_REFUSED",

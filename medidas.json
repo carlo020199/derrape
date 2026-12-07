@@ -3857,7 +3857,7 @@
   },
   "pulido05_t2": {
     "fecha": "2026-12-07",
-    "nota": "Cierre de pulido-05: agua recortada sobre la calzada y árboles con zona 'avoid' hacia el campanario. KARTS=8 TOMAS=1, barrido cada 20 m desde el metro 100 (la parrilla 20–90 m da 112–120k tris, bajo el duro 150k).",
+    "nota": "Cierre de pulido-05: agua recortada sobre la calzada y árboles con zona 'avoid' hacia el campanario. KARTS=8 TOMAS=1, barrido cada 20 m desde el metro 20 (parrilla incluida). Detalle de kart: el más cercano a <15 m y los demás a <8 m, máx. 3.",
     "limiteObjetivo": {
       "llamadas": 60,
       "triangulos": 95000
@@ -3870,13 +3870,13 @@
       },
       "cresta": {
         "llamadas": 49,
-        "triangulos": 88619,
-        "metro": 920
+        "triangulos": 91129,
+        "metro": 20
       },
       "tobogan": {
-        "llamadas": 47,
-        "triangulos": 88597,
-        "metro": 1360
+        "llamadas": 51,
+        "triangulos": 92885,
+        "metro": 20
       }
     },
     "maxLlamadas": 55,

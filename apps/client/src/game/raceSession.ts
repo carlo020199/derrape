@@ -775,6 +775,20 @@ export function createRaceSession(view: GameView, opts: SessionOptions): RaceSes
     m.setOutline(showDriverOutline(quality.pixelRatio));
   }
 
+  /**
+   * Modelo detallado: el kart más cercano a < 15 m; los demás solo a < 8 m (adelantamientos) y hasta 3 en total.
+   * Presupuesto: cada piloto + coche cerca cuesta ~13 000 triángulos con contorno y la parrilla junta los 8 a < 15 m.
+   */
+  function isNearDetail(m: KartModel) {
+    const d = camera.position.distanceTo(m.root.position);
+    if (d >= 15) return false;
+    let closer = 0;
+    for (const r of [...locals, ...remotes]) {
+      if (r.model !== m && r.model.root.visible && camera.position.distanceTo(r.model.root.position) < d) closer++;
+    }
+    return closer === 0 || (d < 8 && closer < 3);
+  }
+
   function drawKart(
     m: KartModel,
     r: { driftVisual: number; spinVisual: number; aim: THREE.Quaternion; aimReady: boolean },
@@ -811,7 +825,7 @@ export function createRaceSession(view: GameView, opts: SessionOptions): RaceSes
     m.body.rotation.y = r.driftVisual + r.spinVisual;
     m.body.rotation.z = -r.driftVisual * 0.15;
     m.shield.visible = view.shield && (view.shieldLeft > 2 || Math.floor(time * 8) % 2 === 0);
-    m.setDetail(poseHold || camera.position.distanceTo(m.root.position) < 15);
+    m.setDetail(poseHold || isNearDetail(m));
     m.animate(heading, dt, view.boosting, time);
     m.setMood(view.spinning ? "angry" : view.finished ? "celebrate" : view.glance ? "glance" : "idle", time);
     paintKartFire(m, view, time, dt);

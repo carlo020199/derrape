@@ -155,6 +155,7 @@ async function one(id: string, toma?: [number, number, number]) {
   // Misma cámara que la carrera (ChaseCamera): centrada detrás del kart, en el plano de su rumbo.
   placeChase(cam, pose.x, pose.y, pose.z, pose.heading, track.relief);
   cam.updateProjectionMatrix();
+  const models: ReturnType<typeof createKartModel>[] = [];
   for (let i = 0; i < Math.min(karts.length, Number(process.env.KARTS ?? karts.length)); i++) {
     const [c, k, color] = karts[i] ?? karts[0]!;
     const model = createKartModel(color, c, k);
@@ -162,9 +163,15 @@ async function one(id: string, toma?: [number, number, number]) {
     const ahead = toma && i === 0 ? pose : pointAt(track, 8 + i * 6, (i % 2 === 0 ? 1 : -1) * 1.6);
     model.root.position.set(ahead.x, ahead.y, ahead.z);
     model.root.rotation.y = ahead.heading;
-    model.setDetail(cam.position.distanceTo(model.root.position) < 15);
     scene.add(model.root);
+    models.push(model);
   }
+  // Como en el juego (`isNearDetail` en raceSession.ts): el más cercano a < 15 m; los demás solo a < 8 m y hasta 3 en total.
+  const byDist = [...models].sort((p, q) => cam.position.distanceTo(p.root.position) - cam.position.distanceTo(q.root.position));
+  byDist.forEach((model, rank) => {
+    const d = cam.position.distanceTo(model.root.position);
+    model.setDetail(d < 15 && (rank === 0 || (d < 8 && rank < 3)));
+  });
   const fire = new Fire(scene);
   fire.begin();
   fire.end(0.016);
