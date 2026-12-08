@@ -107,7 +107,7 @@ export function buildHuesoKart(look: KartLook): BuiltKartSkin {
   wheel(p, look.rearWheel, look.rearWheelW, rx, rz, HUESO_SOMBRA);
 
   // Dos escapes traseros en Hueso sombra.
-  const exhausts = [exhaust(p, -0.3, 0.7, -len * 0.5 - 0.05, HUESO_SOMBRA), exhaust(p, 0.3, 0.7, -len * 0.5 - 0.05, HUESO_SOMBRA)];
+  const exhausts = [exhaust(p, -0.46, 0.64, -len * 0.5 - 0.05, HUESO_SOMBRA, 8, 0.55), exhaust(p, 0.46, 0.64, -len * 0.5 - 0.05, HUESO_SOMBRA, 8, 0.55)];
 
   return {
     geo: p.build(),

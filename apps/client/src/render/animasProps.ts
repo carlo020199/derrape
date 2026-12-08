@@ -893,7 +893,8 @@ function lanternGeometry() {
 }
 
 function lanternMaterial() {
-  const mat = new THREE.MeshBasicMaterial({ vertexColors: true });
+  // Sin niebla: son luz propia (emisivo Llama/Brasa) y de lejos la niebla los viraba a gris apagado.
+  const mat = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false });
   mat.onBeforeCompile = (shader) => {
     shader.uniforms.uTime = { value: 0 };
     shader.vertexShader =

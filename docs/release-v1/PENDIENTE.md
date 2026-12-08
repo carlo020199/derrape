@@ -203,3 +203,8 @@ Demostrado por `packages/shared/src/lagunaFluida.test.ts` (conserva el trazado a
 - **Agua c3 (Lía / Calavera):** a 2,14 / 1,81 · b 11,24 / 10,99 · c 11,90 / 11,25 · d 10,14 / 10,06 · b-eje 2,47 / 2,13 · d-eje 3,73 / 3,40. b y d suben ~0,7–1,2 puntos respecto a la noche anterior porque el indicador de objeto ya no tapa el agua.
 - **Indicador de objeto (HUD):** de arriba-derecha a media altura (`top: 38 %`, 64 px) a **abajo a la derecha, pegado al borde**: 56 × 56 px, `right: 8 px`, `bottom: 44 px` (sobre la pastilla de fps). Es solo un indicador (`pointer-events: none`): el objeto se usa con gestos en toda la pantalla, así que no hay zona táctil propia que reducir; el tamaño visible (56 px) supera los 48 px. No solapa el minimapa (izquierda), el velocímetro (centro) ni el ajuste ⚙ (arriba). En horizontal en móvil (táctil) el juego pide girar (`#rotate`); en escritorio horizontal la posición es la misma y no choca.
 - **Presupuesto (8 karts, barrido cada 20 m desde el metro 20):** Laguna pico 93 133 tris (m1180) / ≤ 55 llamadas; Cresta 93 881 / 56; Tobogán 92 885 / 56. Límite 60 y 95 000: cumple.
+
+## Pulido-05 · T3: rodadas, farolillos y escapes (rama `release1/pulido-05`)
+- Rodadas del asfalto en morado oscuro suave (sin bandas casi negras), farolillos sin niebla (ninguno gris de lejos) y escapes de Hueso con la llama fija a la boca. 0 llamadas nuevas.
+- Medido (8 karts): Laguna 42 / 74 729 (peor toma 47 / 87 971), Cresta 43 / 80 659, Tobogán 43 / 77 541; capturas con 4 karts, máx. 53 / 90 836. Dentro de ≤ 60 y ≤ 95 000.
+- Pendiente: región plana de 10,3–10,6 % en `a-salida` (objetivo ≤ 10 %), y fps en dispositivo real.
