@@ -3,6 +3,7 @@
 import { createKart, stepKart, hopHeight, driftLevel, type KartInput, type KartState } from "../packages/shared/src/kart";
 import { KART, PHYSICS_DT, TOUCH } from "../packages/shared/src/tuning";
 import { FingerGesture } from "../apps/client/src/input/gestures";
+import { SteerPipeline, touchSteerParams, type SteerParams } from "../apps/client/src/input/steerFilter";
 import { writeFileSync } from "node:fs";
 
 const DT = PHYSICS_DT;
@@ -113,15 +114,35 @@ const out: Record<string, unknown> = {};
   out.cargaNivelesS = { cierra: lv(-1), neutro: lv(0), contravolante: lv(1) };
 }
 
-// 7. Dedo (FingerGesture): escalón al salir de la zona muerta y derrape por arrastre
+// 7. Dedo: escalón al salir de la zona muerta, derrape por arrastre (px y espera) y tubería con trazas sintéticas a 60 Hz
 {
+  const FR = 1000 / 60;
   const g = new FingerGesture(200, 500, 0);
-  let driftPx = -1;
-  for (let x = 200; x <= 320; x++) { g.move(x, 500); if (driftPx < 0 && g.driftSide !== 0) driftPx = x - 200; }
+  let t = 0, driftPx = -1;
+  for (let x = 200; x <= 320; x++) { g.move(x, 500, (t += FR)); if (driftPx < 0 && g.driftSide !== 0) driftPx = x - 200; }
   const dz = new FingerGesture(200, 500, 0);
-  let dzJump = 0;
-  for (let x = 200; x < 260; x++) { dz.move(x, 500); if (dz.steer !== 0) { dzJump = dz.steer; break; } }
-  out.entradaTactil = { steerRangePx: TOUCH.steerRange, deadZone: TOUCH.deadZone, driftTrigger: TOUCH.driftTrigger, pxParaDerrape: driftPx, saltoAlSalirZonaMuerta: f(dzJump) };
+  let dzJump = 0, tt = 0;
+  for (let x = 200; x < 260; x++) { dz.move(x, 500, (tt += FR)); if (dz.steer !== 0) { dzJump = dz.steer; break; } }
+  const P = touchSteerParams();
+  const DT = 1 / 60;
+  const run = (p: SteerParams, trace: number[]) => { const pl = new SteerPipeline(p); return trace.map((x) => pl.step(x, DT)); };
+  const ramp = (a: number, b: number, ms: number) => { const n = Math.max(1, Math.round(ms / 1000 / DT)); return Array.from({ length: n }, (_, i) => a + ((b - a) * (i + 1)) / n); };
+  const hold = (v: number, ms: number) => Array.from({ length: Math.round(ms / 1000 / DT) }, () => v);
+  let seed = 12345;
+  const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296 - 0.5) * 2;
+  const still = hold(30, 3000).map((x, i) => x + rnd() * 1.2 + Math.sin(i / 60)).map(Number);
+  const sa = run(P, still).slice(30);
+  const mean = sa.reduce((a, b) => a + b, 0) / sa.length;
+  const jitter = Math.sqrt(sa.reduce((a, b) => a + (b - mean) ** 2, 0) / sa.length);
+  const flick = [...hold(0, 200), ...ramp(0, 60, 80), ...hold(60, 600)];
+  const o = run(P, flick), ideal = run({ ...P, minCutoff: 1e9, beta: 0 }, flick);
+  const goal = ideal[ideal.length - 1]!;
+  const t90 = (arr: number[]) => (arr.findIndex((v, i) => i >= 12 && v >= 0.9 * goal) - 12) * DT * 1000;
+  out.entradaTactil = {
+    steerRangePx: TOUCH.steerRange, deadZone: TOUCH.deadZone, driftTrigger: TOUCH.driftTrigger, driftDwellMs: (TOUCH as { driftDwellMs?: number }).driftDwellMs ?? null,
+    pxParaDerrape: driftPx, saltoAlSalirZonaMuerta: f(dzJump),
+    temblorParado_sigma: f(jitter, 4), latenciaFlick90pcMs: f(t90(o), 0),
+  };
 }
 
 out.tuning = { hopTime: KART.hopTime, hopHeight: KART.hopHeight, driftTurnBase: KART.driftTurnBase, driftTurnClose: KART.driftTurnClose };

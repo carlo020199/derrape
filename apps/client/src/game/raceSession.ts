@@ -667,7 +667,7 @@ export function createRaceSession(view: GameView, opts: SessionOptions): RaceSes
 
   const idle = { steer: 0, throttle: false, brake: false, drift: false };
   function stepPhysics() {
-    const input = phase !== "countdown" && player.stall <= 0 && !paused ? readInput() : idle;
+    const input = phase !== "countdown" && player.stall <= 0 && !paused ? readInput(player.race.state.driftDir !== 0) : idle;
     for (const r of locals) {
       const s = r.race.state;
       Object.assign(r.prev, s);

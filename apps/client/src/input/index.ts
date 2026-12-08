@@ -2,12 +2,13 @@ import type { KartInput } from "@derrape/shared";
 import { settings } from "../ui/settings";
 import { readGyroSteer } from "./gyro";
 import { readKeyboard } from "./keyboard";
-import { touch } from "./touch";
+import { touch, updateTouch } from "./touch";
 
 /** Combina teclado, táctil y giroscopio en una sola entrada para el kart. */
-export function readInput(): KartInput {
+export function readInput(kartDrifting = false): KartInput {
   const kb = readKeyboard();
   if (!touch.active) return kb;
+  updateTouch(performance.now(), kartDrifting);
 
   // En móvil se acelera siempre (como en los juegos de karts para móvil).
   const steer = settings.gyro ? readGyroSteer() : touch.steer;

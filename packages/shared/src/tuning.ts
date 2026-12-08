@@ -323,12 +323,24 @@ export const ITEM_ODDS = {
 
 /** Controles táctiles (móvil en vertical). Distancias en píxeles CSS, tiempos en ms. */
 export const TOUCH = {
-  /** Arrastre horizontal para girar al máximo. */
-  steerRange: 90,
-  /** Zona muerta del giro (fracción de steerRange). */
-  deadZone: 0.06,
-  /** Fracción de steerRange a partir de la cual el giro se convierte en derrape. */
-  driftTrigger: 0.6,
+  /** Arrastre horizontal para girar al máximo (px). Probar 70/80/100. */
+  steerRange: 80,
+  /** Zona muerta del giro (fracción de steerRange). El resto se reescala: sin escalón al salir de ella. */
+  deadZone: 0.08,
+  /** Curva del giro: exponente (1 = lineal). Más de 1 afina las correcciones pequeñas. */
+  steerCurve: 1.35,
+  /** Fracción de steerRange a partir de la cual el giro se convierte en derrape... */
+  driftTrigger: 0.55,
+  /** ...si el dedo se queda ahí al menos este tiempo (ms): una esquiva rápida no derrapa. */
+  driftDwellMs: 80,
+  /** Un derrape pedido que el kart no puede empezar (poca velocidad) se guarda este tiempo (ms) y luego se descarta. */
+  driftBufferMs: 120,
+  /** Tras soltar un derrape, un toque corto no lanza objeto durante este tiempo (ms). */
+  useSuppressMs: 150,
+  /** Filtro 1€ del giro del dedo: corte mínimo (Hz), pendiente con la velocidad y corte de la derivada (Hz). */
+  filterMinCutoff: 1.5,
+  filterBeta: 3,
+  filterDCutoff: 1,
   /** Un toque: dura menos que esto... */
   tapMaxMs: 250,
   /** ...y el dedo se mueve menos que esto. */
