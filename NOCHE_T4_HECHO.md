@@ -5,7 +5,7 @@ Rama `release1/controles-01` (desde `release1/pulido-05` en 894b2d5), subida a o
 Falta lo que solo puede decidir el móvil de Carlo: ver «Qué falta».
 
 ## Qué se ha hecho
-Un commit por fase, con tests, typecheck, lint y build en verde en cada cierre (al final: **424 tests** frente a los 377 de partida; `npm run typecheck`, `npm run lint` y `npm run build` limpios).
+Un commit por fase, con tests, typecheck, lint y build en verde en cada cierre (al final: **426 tests** frente a los 377 de partida; `npm run typecheck`, `npm run lint` y `npm run build` limpios).
 
 Decisiones de Carlo aplicadas: esquema A (un dedo; toque = objeto), contravolante a tope **sin meseta** (el giro sigue bajando y a tope abre −0,3·base; `driftDir` no cambia), ángulo cruzado 29° (`driftSlipBase` 0,50), salir del derrape solo al levantar el dedo, carga a 0,6× (180/s) en recto cruzado, filtro 1€, giroscopio sin cambios, `docs/FISICAS.md` actualizado, saltito 0,30 s / 0,40 m.
 
@@ -56,7 +56,7 @@ Piloto automático con derrapes, 2ª vuelta (con / sin derrapar): Paseo 53,5 / 5
 - El smoke con Chrome por software confirma que un dedo simulado arma el derrape y que el ángulo llega a 25–33°, pero va muy lento (WebGL por software) y el kart sin dirección acaba en el muro: no sirve de prueba de tacto.
 
 ## Cómo comprobarlo
-1. `npm ci && npm test` (424 en verde), `npm run typecheck`, `npm run lint`, `npm run build`.
+1. `npm ci && npm test` (426 en verde), `npm run typecheck`, `npm run lint`, `npm run build`.
 2. `npm run derrape` repite la tabla de arriba; `npx vitest run packages/shared/src/botDerrape.test.ts` el piloto con derrapes en los 6 circuitos.
 3. Móvil: `npm run dev:host`, abrir la IP del PC, y seguir `docs/controles/PRUEBA_MOVIL.md` (Ajustes → «Mostrar métricas del control»).
 

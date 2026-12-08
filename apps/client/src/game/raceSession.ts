@@ -44,7 +44,6 @@ import {
   updateProgress,
   useItem,
   type BotDriver,
-  driftVisualSlip,
   type CountdownMessage,
   type ItemEvent,
   type ItemEventsMessage,
@@ -63,6 +62,7 @@ import {
 } from "@derrape/shared";
 import { sfx } from "../audio/sfx";
 import { readInput } from "../input";
+import { bodySlip } from "./driftVisual";
 import { fluidez } from "../input/fluidez";
 import { settings } from "../ui/settings";
 import { readKeyboard } from "../input/keyboard";
@@ -827,7 +827,7 @@ export function createRaceSession(view: GameView, opts: SessionOptions): RaceSes
     // suavizar ni peraltar y barren alrededor del escape en cada curva.
     orientKart(m.root, r, heading, tilt.pitch, tilt.bank, dt);
     // El ángulo real viene del modelo (jugador local: ya suavizado) o de la red; sin él, el ángulo fijo de siempre.
-    const slip = view.slip ?? driftVisualSlip({ driftDir: view.driftDir, driftSteer: view.driftSteer ?? 0 });
+    const slip = bodySlip(view);
     r.driftVisual = view.slipSmooth ? slip : r.driftVisual + (slip - r.driftVisual) * Math.min(1, dt * 10);
     // Trompo: dos vueltas completas mientras dura.
     r.spinVisual = view.spinning ? r.spinVisual + dt * Math.PI * 4 : 0;
