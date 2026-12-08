@@ -25,6 +25,10 @@ ESTADO: PARCIAL
 - La región plana ≤ 10 % no se cumple en todas las tomas: `a-salida` roza (10,58 / 10,27 %) y las tomas de eje y derrape quedan en 22–31 %. No viene de las rodadas sino del terreno morado liso y del agua; no lo he tocado para no gastar triángulos (el pico está en 90 836 de 95 000).
 - fps reales en iPhone/Android: pendiente de prueba en dispositivo.
 
+## Intentos fallidos con la región plana (segunda pasada)
+- Diagnóstico: en `a-salida` (cámara a −16 m, detrás de la salida) la región plana es el suelo ancho a los dos lados de la tira de chevrones: bloques de 64 px con σ ≈ 0,00 (píxel constante 47,26,97). Cambiar `RUTS.dark/core`, el color de las rodadas, la densidad de manchas de aceite y añadir una ondulación de ±7–15 % en `mottle` (con y sin `edgeW`) dejó la métrica en 10,27–10,58 %: esa zona no responde a las variables del shader de asfalto que toqué. Todo revertido; el estado commiteado es el de antes.
+- Siguiente paso sugerido: identificar con `__escena` qué malla pinta ese suelo (ocultando mallas por nombre) y variarle el color por vértice.
+
 ## Cómo comprobarlo
 - `npm test && npm run build && npm run lint && npx vitest run packages/shared/src/race.test.ts -t "piloto automático"`
 - `KARTS=8 TOMAS=1 npm run medir`
