@@ -70,3 +70,10 @@ Ninguno. `npm ci` necesitó instalarse en el worktree (no tenía `node_modules`)
 4. El texto de ayuda táctil dice ahora «lejos y quieto para derrapar».
 5. El overlay de métricas y la sensibilidad están en Ajustes; si no quieres que lleguen a jugadores, se pueden dejar solo para pruebas.
 6. Al fusionar: el PR va contra `release1/pulido-05`, no contra `main` (Render despliega `main`).
+
+## Anexo (comprobaciones añadidas tras la revisión)
+- **Red de extremo a extremo (sin móvil):** `scripts/smoke-slip.ts` con el servidor local: un cliente manda `slip: 5` y el otro lo recibe acotado a `1`; un cliente sin `slip` (antiguo) llega sin él y el receptor dibuja el ángulo fijo de siempre (`bodySlip`, con test). Salida: `smoke slip OK`.
+- **Buffer del derrape (F3 test 5):** cubierto en `gestures.test.ts` (`DriftRequest`) y en `pipeline.test.ts` (a 5 m/s el derrape pedido se descarta a los ~120 ms y el giro vuelve a ser normal).
+- **«Derrape automático»:** no se implementa: el plan lo deja «si Carlo lo decide» y la decisión 4 de Carlo es salir del derrape solo al levantar el dedo (sin esquema B ni derrape automático).
+- **Margen de +3 s del piloto:** es el criterio del propio plan (F2 test 2). Laguna +2,2 s; los otros cinco circuitos igual o más rápidos.
+- **Lo que no se puede cerrar desde el PC** (D1–D7 y las 8 preguntas de `docs/controles/PRUEBA_MOVIL.md`) queda como entrega para Carlo; las métricas «Sin móvil» (M1–M12) están todas en verde.
