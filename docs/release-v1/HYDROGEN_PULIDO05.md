@@ -129,3 +129,7 @@ Según `DALI.md`, deben aprobarse todos los criterios obligatorios (**C1, C2, C3
 - **C7 (4 / mi 5,5):** dice que el 15 % derecho de b y d es solo agua plana sin árboles ni valla (cierto: es el lago) y que el lado izquierdo de b tiene «una flecha gris», que es el campanario lejano en la niebla. Coincide en que el agua lisa es el problema.
 - **C9 (4 / mi 5,5):** coincide: de espaldas no se leen dientes; añade que los postes-calavera son pequeños.
 - **Arreglos:** sus prioridades altas (cámara, laguna, redistribuir árboles) tocan cámara o trazado del terreno y quedan fuera de «los dos más baratos». Aplicado: mis arreglos 1 y 2. De su lista, el 3 (redistribuir árboles a los márgenes) y el 4 (cara en los postes) son los siguientes candidatos baratos.
+
+## Por qué no se aplicaron los arreglos 3 y 4 de Hydrogen
+- **4 (cara en los postes):** ya existe. `skullPostGeometry` (`animasProps.ts`) lleva cuencas Noche, nariz y tres dientes, a escala 1,7 (cráneo ≈ 0,5 m). A 390 px de ancho miden pocos píxeles; hacerlos legibles exige más triángulos (el pico de Cresta tiene 1 119 de margen) o postes más grandes, que tapan la pista. Decisión de diseño, no un arreglo barato.
+- **3 (redistribuir árboles a los márgenes):** el hueco en b y d es el lago (agua lisa a la derecha), no falta de árboles; moverlos no lo cubre sin árboles sobre el agua. Se probó mover un farolillo (arreglo 7 parcial): sin efecto en la captura, revertido.
