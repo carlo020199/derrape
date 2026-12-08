@@ -1,9 +1,14 @@
 // Controles táctiles en vertical: un dedo en cualquier parte de la pantalla (ver gestures.ts).
 // Acelerar es automático. El primer dedo gira; los demás solo sirven para los objetos.
 
-import { FingerGesture, type ItemAction } from "./gestures";
+import { TOUCH } from "@derrape/shared";
+import { DriftRequest, FingerGesture, type ItemAction } from "./gestures";
 
 export interface TouchState {
+  /** Giro sin filtrar ni derrape (zona muerta + curva), para las métricas. */
+  rawSteer: number;
+  /** Se descartó un derrape pedido desde la última lectura (métricas). */
+  discarded: boolean;
   /** Hay algún dedo en la pantalla (sirve de "acelerador" en la salida con turbo). */
   holding: boolean;
   steer: number;
@@ -17,9 +22,30 @@ export interface TouchState {
   trick: boolean;
 }
 
-export const touch: TouchState = { holding: false, steer: 0, drift: false, driftSide: 0, active: false, trick: false };
+export const touch: TouchState = { holding: false, rawSteer: 0, discarded: false, steer: 0, drift: false, driftSide: 0, active: false, trick: false };
 
 const itemQueue: ItemAction[] = [];
+const fingers = new Map<number, FingerGesture>();
+let steering: number | null = null;
+const driftRequest = new DriftRequest();
+/** Instante (ms) en que se soltó el último derrape: un toque corto justo después no lanza objeto. */
+let driftEndedAt = -Infinity;
+let lastKartDrifting = false;
+
+/** Pasa el estado de los dedos a `touch`. `kartDrifting`: el kart ya derrapa (para el buffer del derrape pedido). */
+export function updateTouch(now: number, kartDrifting: boolean) {
+  lastKartDrifting = kartDrifting;
+  const g = steering === null ? undefined : fingers.get(steering);
+  g?.update(now);
+  touch.holding = fingers.size > 0;
+  const wanted = (g?.driftSide ?? 0) !== 0;
+  touch.drift = driftRequest.update(now, wanted, kartDrifting);
+  touch.driftSide = touch.drift && g ? g.driftSide : 0;
+  // Si el derrape pedido se descartó, se gira como sin derrape (no con el contravolante remapeado).
+  touch.rawSteer = g?.plainSteer ?? 0;
+  if (driftRequest.takeDied()) touch.discarded = true;
+  touch.steer = !g ? 0 : wanted && !touch.drift ? g.plainSteer : g.steer;
+}
 
 /** Saca el siguiente gesto de objeto pendiente. */
 export function takeItemAction(): ItemAction | undefined {
@@ -53,9 +79,6 @@ export function setupTouchControls(zone: HTMLElement) {
     touch.active = true;
     document.body.classList.add("touch");
   }
-  const fingers = new Map<number, FingerGesture>();
-  let steering: number | null = null;
-
   const activate = () => {
     if (touch.active) return;
     touch.active = true;
@@ -67,13 +90,7 @@ export function setupTouchControls(zone: HTMLElement) {
     document.body.classList.add("hint-gone");
   });
 
-  const sync = () => {
-    touch.holding = fingers.size > 0;
-    const g = steering === null ? undefined : fingers.get(steering);
-    touch.steer = g?.steer ?? 0;
-    touch.driftSide = g?.driftSide ?? 0;
-    touch.drift = touch.driftSide !== 0;
-  };
+  const sync = () => updateTouch(performance.now(), lastKartDrifting);
 
   zone.addEventListener("pointerdown", (e) => {
     if (e.pointerType === "mouse") return;
@@ -87,14 +104,20 @@ export function setupTouchControls(zone: HTMLElement) {
     sync();
   });
   zone.addEventListener("pointermove", (e) => {
-    fingers.get(e.pointerId)?.move(e.clientX, e.clientY);
+    // Con 120 Hz de eventos y 60 Hz de física, vale el último punto de los eventos fusionados.
+    const merged = e.getCoalescedEvents?.() ?? [];
+    const last = merged.length > 0 ? merged[merged.length - 1]! : e;
+    fingers.get(e.pointerId)?.move(last.clientX, last.clientY, e.timeStamp);
     if (e.pointerId === steering) sync();
   });
   const end = (e: PointerEvent, cancelled: boolean) => {
     const g = fingers.get(e.pointerId);
     if (!g) return;
     fingers.delete(e.pointerId);
-    const action = cancelled ? null : g.release(e.timeStamp);
+    if (g.driftSide !== 0) driftEndedAt = e.timeStamp;
+    let action = cancelled ? null : g.release(e.timeStamp);
+    // Tras soltar un derrape, un toque corto (el dedo siguiente) no lanza el objeto sin querer.
+    if (action === "use" && e.timeStamp - driftEndedAt < TOUCH.useSuppressMs) action = null;
     if (action) itemQueue.push(action);
     if (action === "forward") touch.trick = true;
     if (e.pointerId === steering) steering = null;
@@ -119,6 +142,9 @@ export function setupTouchControls(zone: HTMLElement) {
 
 /** Suelta todo (al pausar o cambiar de app). */
 export function releaseTouch() {
+  fingers.clear();
+  steering = null;
+  driftRequest.update(0, false, false);
   touch.holding = false;
   touch.steer = 0;
   touch.drift = false;

@@ -21,6 +21,7 @@
     <div id="touch-zone"></div>
 
     <div id="fps" hidden>-- fps</div>
+    <div id="fluidez" hidden></div>
     <button id="btn-menu" aria-label="Ajustes">⚙</button>
 
     <div id="item-slot" class="empty" aria-label="Objeto"><span></span></div>
@@ -143,7 +144,15 @@
         <label><input type="checkbox" data-setting="gyro" /> Girar inclinando el móvil</label>
         <p id="gyro-note" class="note"></p>
         <button id="gyro-calibrate" class="secondary" hidden>Centrar giroscopio</button>
+        <label class="select">Sensibilidad del giro
+          <select id="steer-range">
+            <option value="70">Alta (70 px)</option>
+            <option value="80">Normal (80 px)</option>
+            <option value="100">Baja (100 px)</option>
+          </select>
+        </label>
         <label><input type="checkbox" data-setting="showFps" /> Mostrar fps</label>
+        <label><input type="checkbox" data-setting="showMetrics" /> Mostrar métricas del control</label>
         <button id="menu-home" class="ghost">Salir al menú</button>
         <button id="menu-close" class="primary">Seguir</button>
       </div>
@@ -157,7 +166,7 @@
       <div class="card"><div class="rotate-icon">↻📱</div><h2>Pon el móvil en vertical</h2><p>Derrape se juega en vertical.</p></div>
     </div>
 
-    <div id="touch-help">Arrastra a los lados para girar · lejos para derrapar<br />Toca = objeto · desliza ↑ adelante · ↓ atrás</div>
+    <div id="touch-help">Arrastra a los lados para girar · lejos y quieto para derrapar<br />Toca = objeto · desliza ↑ adelante · ↓ atrás</div>
 
     <script type="module" src="/src/main.ts"></script>
   </body>

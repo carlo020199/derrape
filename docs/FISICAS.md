@@ -21,28 +21,57 @@ Efecto: arranque muy fuerte y llegada suave a la punta.
   a la velocidad punta). Llega al ~95 % de la punta en unos 2,7 s.
 
 ### Derrape: salto, dirección y carga
-- **Salto (hop):** pulsar derrape hace un saltito de 13 fotogramas (~0,22 s). La dirección del derrape
-  se decide al aterrizar; si no giras, solo es un salto.
-- **Velocidad mínima** para derrapar (en Wii, por debajo de cierto umbral no hay salto sino mini-turbo parado).
-- **Carga:** girar **hacia dentro** de la curva carga 5 unidades por fotograma; neutro o hacia fuera, 2.
-  Es decir, cerrar el derrape carga 2,5 veces más rápido. Mientras estás en el aire no carga.
+- **Salto (hop):** pulsar derrape hace un saltito **solo visual** de 0,30 s y 0,40 m (18 pasos de física; `hopTime`,
+  `hopHeight`). No cambia `y` ni `airborne`. (Esto corrige la versión anterior de este documento, que decía
+  «13 fotogramas ≈ 0,22 s» —dato de Mario Kart Wii— cuando el código usaba 0,36 s y 0,65 m.) El lado del derrape
+  se compromete al pulsar si ya hay dirección; si no giras, solo es un salto.
+- **Velocidad mínima** para derrapar: 10 m/s. Por debajo, solo salto. Un derrape pedido con el dedo que el kart no
+  puede empezar se guarda 120 ms y luego se descarta hasta soltar el dedo.
+- **Trayectoria y ángulo de carrocería separados (V2):** el rumbo (`heading`) sigue siendo la dirección de movimiento;
+  el ángulo con el que se ve cruzado el coche es `driftSlip` (estado propio, solo dibujo y red). Objetivo
+  `driftDir·(driftSlipBase 0,50 + driftSlipRange 0,20·inside)` rad: **29°** neutro, 40° cerrando, 17° con
+  contravolante a tope, con constante de tiempo 0,10 s al derrapar y 0,12 s al soltar (90 % en 0,23 s; < 2° a los
+  0,6 s; sin sobreoscilación). Referencia: en MK Wii la carrocería llega a 45° del vector de movimiento.
+- **Giro derrapando.** `inside` ∈ [−1, 1] = −`driftSteer`·`driftDir` (1 = cerrando, −1 = contravolante a tope).
+  El giro de trayectoria `driftTurnRate(inside)` es continuo y siempre decreciente al abrir, **sin meseta**:
+  - neutro: `driftTurnBase` 1,6 rad/s (≈ el giro normal máximo, 1,7);
+  - cerrando a tope: base + `driftTurnClose` 1,2 = 2,8 rad/s (radio 9,3 m a 26 m/s);
+  - con `driftStraightAt` 0,7 de contravolante el giro es **0**: el kart va recto estando cruzado (rumbo < 3° en 3 s);
+  - a tope abre un poco al otro lado: −`driftOpenMax` 0,3·base = −0,48 rad/s. **`driftDir` no cambia** (el derrape,
+    el mini-turbo y el lado del coche siguen siendo los mismos).
+  - Entrada suave: el giro sube de `driftEntryMin` 0,3 a 1 en `driftEntryTime` 0,3 s (smoothstep): ya no «se tira»
+    a la curva (salto de velocidad angular por paso 0,86 rad/s frente a 3,1; 90 % del giro en 0,23 s frente a 0,02 s).
+  - `driftSteer` sigue al control a `driftSteerRate` 10/s.
+- **Carga:** girar **hacia dentro** (`inside` ≥ 0,4) carga 300/s (5 por fotograma); neutro o hacia fuera, **180/s**
+  (0,6×; antes 240): ir recto cruzado no es turbo gratis. Cerrar y abrir alternadamente (zigzag) carga ×1,25 durante
+  0,5 s. Mientras estás en el aire o en el saltito no carga.
 - **Umbrales:** mini-turbo a 270; súper a 570 (Mario Kart 8). El tercer nivel (ultra, chispas moradas)
   existe en 8 Deluxe y en Tour, pero su umbral no está documentado: usamos 870 (mismo salto de 300).
-  - Cerrando el derrape: azul a los 0,9 s, naranja a 1,9 s y morado a 2,9 s.
-  - Abriéndolo: 2,25 s, 4,75 s y 7,25 s.
-- **Giro derrapando:** el derrape gira más cerrado que la conducción normal (en MK7, 1,6 frente a 0,7),
-  y el control lo abre o lo cierra. Apenas se pierde velocidad derrapando.
+  - Cerrando el derrape: azul a 1,2 s, naranja a 2,2 s y morado a 3,2 s (incluye los 0,30 s del saltito, sin carga).
+  - Con contravolante: 1,4 s, 3,1 s y 4,7 s.
 - Chocar de frente contra un muro corta el derrape sin turbo.
+- Medidas antes/después: `docs/controles/medidas-antes.json` y `medidas-despues.json` (`npm run derrape`).
 
 ### Mini-turbos
 - **Duraciones** (vídeo de Nintendo para 8 Deluxe): 0,62 s (azul), 1,67 s (naranja), 2,63 s (morado).
 - **Fuerza:** el mini-turbo sube la velocidad un **20 %** sobre la máxima (dato de Wii).
 - El Nitro (equivalente a un champiñón) es más fuerte: +30 %, 1,5 s.
 
-### Controles en móvil (Tour)
+### Controles en móvil (Tour y los nuestros)
 - Tour tiene derrape automático y "derrape manual". El morado solo es posible en manual.
-- Nuestro esquema es el manual: arrastrar lejos = salto + derrape; soltar el dedo = mini-turbo.
+- Nuestro esquema (V2, un dedo relativo; el primer toque es el centro):
+  - **Girar:** zona muerta del 8 % **reescalada** (sin escalón al salir de ella), curva de exponente 1,35 y filtro 1€
+    (`minCutoff` 1,5 Hz, `beta` 3: quieto = sin temblor, rápido = casi sin retardo; ≈ 83 ms al 90 % en un flick).
+    `steerRange` 80 px (ajustable 70/80/100 en Ajustes).
+  - **Derrapar:** arrastrar a ≥ 55 % del rango (44 px) **y quedarse ≥ 80 ms**. Soltar el dedo = mini-turbo. El derrape
+    solo termina al levantar el dedo (como Tour).
+  - **Contravolante remapeado:** una vez armado el derrape, el punto de disparo es el neutro. Acercar el dedo al origen
+    abre la curva; a ≈ 13 px del origen (`inside` −0,7) el kart va recto estando cruzado; en el origen, contravolante
+    a tope; más allá del disparo, cierra.
+  - **Toque corto** = objeto; deslizar vertical = adelante/atrás. Tras soltar un derrape, un toque no lanza objeto
+    durante 150 ms.
 - Tour también tiene "giro inteligente" (te impide salirte); no lo hemos puesto.
+- Giroscopio: sin cambios (lineal, sin filtro).
 
 ## Relieve (solo Laguna de las Ánimas)
 

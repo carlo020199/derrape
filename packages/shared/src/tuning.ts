@@ -46,21 +46,32 @@ export const KART = {
   radius: 0.9,
 
   /** Salto que inicia el derrape (s en el aire) y su altura (m, solo visual). */
-  hopTime: 0.36,
-  hopHeight: 0.65,
+  hopTime: 0.3,
+  hopHeight: 0.4,
   /** Velocidad mínima para empezar a derrapar (m/s). */
   driftMinSpeed: 10,
   /** Giro derrapando con el control neutro (rad/s): el derrape cierra más que el giro normal. */
-  driftTurnBase: 2.0,
+  driftTurnBase: 1.6,
   /**
-   * Contravolante. Giro extra (rad/s) al cerrar el derrape (girar hacia su lado) y giro que se
-   * resta (rad/s) al abrirlo (girar al lado contrario). Mantener driftTurnOpen < driftTurnBase:
-   * así el kart nunca deja de curvar hacia el lado del derrape.
+   * Contravolante. `driftTurnClose` = giro extra (rad/s) al cerrar el derrape (girar hacia su lado).
+   * Al abrirlo (girar al lado contrario) el giro baja de forma continua, sin meseta: llega a 0 con
+   * `driftStraightAt` de contravolante (0–1, el kart va recto estando cruzado) y sigue bajando hasta
+   * `-driftOpenMax · driftTurnBase` a tope, es decir, abre un poco hacia el lado contrario. `driftDir` no cambia.
    */
-  driftTurnClose: 1.1,
-  driftTurnOpen: 1.1,
+  driftTurnClose: 1.2,
+  driftStraightAt: 0.7,
+  driftOpenMax: 0.3,
+  /** Entrada: durante el saltito el giro sube de `driftEntryMin` (fracción) a 1 en `driftEntryTime` s (smoothstep). */
+  driftEntryMin: 0.3,
+  driftEntryTime: 0.3,
+  /** Ángulo de la carrocería respecto al rumbo (rad): neutro y variación con el control. Va aparte del rumbo. */
+  driftSlipBase: 0.5,
+  driftSlipRange: 0.2,
+  /** Constante de tiempo (s) con la que el ángulo llega al objetivo al derrapar y vuelve a 0 al soltar. */
+  driftSlipTau: 0.1,
+  driftSlipTauOut: 0.12,
   /** Rapidez con la que el giro se acerca al input durante el derrape (unidades de giro/s). */
-  driftSteerRate: 14,
+  driftSteerRate: 10,
   /** Mínimo de giro (0–1) para que un cambio de lado cuente como zigzag. */
   driftZigzagThreshold: 0.6,
   /** Tras un zigzag, la carga va más rápida este tiempo (s) y este multiplicador. */
@@ -70,7 +81,7 @@ export const KART = {
   driftSpeedLoss: 0.02,
   /** Carga por segundo girando hacia dentro de la curva / en neutro o hacia fuera (5 y 4 por fotograma a 60 fps). */
   driftChargeFast: 300,
-  driftChargeSlow: 240,
+  driftChargeSlow: 180,
   /** A partir de qué parte del giro hacia dentro se carga rápido (0–1). */
   driftInsideThreshold: 0.4,
   /** Carga necesaria para cada nivel de chispas: azul, naranja, morado. */
@@ -312,12 +323,24 @@ export const ITEM_ODDS = {
 
 /** Controles táctiles (móvil en vertical). Distancias en píxeles CSS, tiempos en ms. */
 export const TOUCH = {
-  /** Arrastre horizontal para girar al máximo. */
-  steerRange: 90,
-  /** Zona muerta del giro (fracción de steerRange). */
-  deadZone: 0.06,
-  /** Fracción de steerRange a partir de la cual el giro se convierte en derrape. */
-  driftTrigger: 0.6,
+  /** Arrastre horizontal para girar al máximo (px). Probar 70/80/100. */
+  steerRange: 80,
+  /** Zona muerta del giro (fracción de steerRange). El resto se reescala: sin escalón al salir de ella. */
+  deadZone: 0.08,
+  /** Curva del giro: exponente (1 = lineal). Más de 1 afina las correcciones pequeñas. */
+  steerCurve: 1.35,
+  /** Fracción de steerRange a partir de la cual el giro se convierte en derrape... */
+  driftTrigger: 0.55,
+  /** ...si el dedo se queda ahí al menos este tiempo (ms): una esquiva rápida no derrapa. */
+  driftDwellMs: 80,
+  /** Un derrape pedido que el kart no puede empezar (poca velocidad) se guarda este tiempo (ms) y luego se descarta. */
+  driftBufferMs: 120,
+  /** Tras soltar un derrape, un toque corto no lanza objeto durante este tiempo (ms). */
+  useSuppressMs: 150,
+  /** Filtro 1€ del giro del dedo: corte mínimo (Hz), pendiente con la velocidad y corte de la derivada (Hz). */
+  filterMinCutoff: 1.5,
+  filterBeta: 3,
+  filterDCutoff: 1,
   /** Un toque: dura menos que esto... */
   tapMaxMs: 250,
   /** ...y el dedo se mueve menos que esto. */

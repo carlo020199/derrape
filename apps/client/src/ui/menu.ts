@@ -1,7 +1,9 @@
 // Menú de ajustes y pantalla de pausa.
 
 import { calibrateGyro, disableGyro, enableGyro } from "../input/gyro";
-import { saveSettings, settings, type Settings } from "./settings";
+import { TOUCH } from "@derrape/shared";
+import { fluidez } from "../input/fluidez";
+import { saveSettings, settings } from "./settings";
 
 export function setupMenu(onPauseChange: (paused: boolean) => void) {
   const menu = document.querySelector<HTMLDivElement>("#menu")!;
@@ -10,8 +12,21 @@ export function setupMenu(onPauseChange: (paused: boolean) => void) {
   const fps = document.querySelector<HTMLDivElement>("#fps")!;
   const calibrate = document.querySelector<HTMLButtonElement>("#gyro-calibrate")!;
 
-  const applyFps = () => (fps.hidden = !settings.showFps);
+  const metrics = document.querySelector<HTMLDivElement>("#fluidez")!;
+  const range = menu.querySelector<HTMLSelectElement>("#steer-range")!;
+  const applyFps = () => {
+    fps.hidden = !settings.showFps;
+    metrics.hidden = !settings.showMetrics;
+  };
   applyFps();
+  // La sensibilidad guardada se aplica al arrancar; el panel de depuración (F1) puede seguir tocándola en vivo.
+  TOUCH.steerRange = settings.steerRange;
+  range.value = String(settings.steerRange);
+  range.addEventListener("change", () => {
+    settings.steerRange = Number(range.value);
+    TOUCH.steerRange = settings.steerRange;
+    saveSettings();
+  });
 
   const syncGyroUi = () => {
     calibrate.hidden = !settings.gyro;
@@ -19,7 +34,7 @@ export function setupMenu(onPauseChange: (paused: boolean) => void) {
   };
 
   for (const input of menu.querySelectorAll<HTMLInputElement>("input[data-setting]")) {
-    const key = input.dataset.setting as keyof Settings;
+    const key = input.dataset.setting as "gyro" | "showFps" | "showMetrics";
     input.checked = settings[key];
     input.addEventListener("change", async () => {
       if (key === "gyro") {
@@ -35,6 +50,7 @@ export function setupMenu(onPauseChange: (paused: boolean) => void) {
         }
       }
       settings[key] = input.checked;
+      if (key === "showMetrics" && input.checked) fluidez.reset();
       saveSettings();
       applyFps();
       syncGyroUi();

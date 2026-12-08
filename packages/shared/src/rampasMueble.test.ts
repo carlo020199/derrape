@@ -172,7 +172,7 @@ describe("rampas-mueble: turbo al aterrizar", () => {
     s.driftDir = 1;
     let saltado = false;
     for (let i = 0; i < 60 * 4; i++) {
-      stepKartOnTrack(s, { steer: 0, throttle: true, brake: false, drift: true }, PHYSICS_DT, track);
+      stepKartOnTrack(s, { steer: -1, throttle: true, brake: false, drift: true }, PHYSICS_DT, track);
       saltado ||= s.airborne;
     }
     expect(saltado).toBe(false);
