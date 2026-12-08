@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import * as THREE from "three";
 import { TRACKS, buildTrackFromDef, closestPoint, pointAt, surfaceY } from "@derrape/shared";
 import { createFences } from "./animasProps";
-import { ANIMAS_GROUND_Y, campanarioGeometry, flightCorridorMinY, jawLocalGeometry, lagoonDistance, lagoonPlan, lagoonWaterGeometry, terrainGrid, terrainHeightField, terrainMeshes, triangleCount } from "./animas";
+import { ANIMAS_GROUND_Y, campanarioGeometry, flightCorridorMinY, jawLocalGeometry, lagoonDistance, lagoonPlan, lagoonWaterGeometry, terrainGrid, terrainHeightField, terrainMeshHeight, terrainMeshes, triangleCount } from "./animas";
 import { THEMES } from "./themes";
 import { createKartModel } from "./kartModel";
 
@@ -35,8 +35,8 @@ function lowestVergeY(track: ReturnType<typeof buildTrackFromDef>) {
 }
 
 function animasLagoon(track: ReturnType<typeof buildTrackFromDef>) {
-  const { shape, waterY, towerFoot, big } = lagoonPlan(track)!;
-  return { shape, waterY, big, height: terrainHeightField(track, shape, waterY, ANIMAS_GROUND_Y, { x: towerFoot.x, z: towerFoot.z, top: waterY + 14 }) };
+  const { shape, waterY, towerFoot, big, hill } = lagoonPlan(track)!;
+  return { shape, waterY, big, towerFoot, height: terrainHeightField(track, shape, waterY, ANIMAS_GROUND_Y, hill ?? { x: towerFoot.x, z: towerFoot.z, top: waterY + 14 }) };
 }
 
 function animasHeight(track: ReturnType<typeof buildTrackFromDef>) {
@@ -187,5 +187,102 @@ describe("agua de la Laguna", () => {
     expect(neg).toBeGreaterThan(0);
     expect(triangleCount(geo)).toBeLessThan(6000);
     expect(triangleCount(geo)).toBeGreaterThan(500);
+  });
+
+  it("con la calzada, el agua no asoma sobre el asfalto ni el arcén (sin losa turquesa en la salida)", async () => {
+    const track = await lagunaTrack();
+    const { shape, waterY, height } = animasLagoon(track);
+    const geo = lagoonWaterGeometry(shape, terrainGrid(height), waterY, track);
+    const pos = geo.getAttribute("position");
+    for (let i = 0; i < pos.count; i++) {
+      const c = closestPoint(track, pos.getX(i), pos.getZ(i));
+      if (Math.abs(c.lateral) >= c.width / 2 + track.verge) continue;
+      const asfalto = surfaceY({ y: c.y, lateral: Math.sign(c.lateral) * Math.min(Math.abs(c.lateral), c.width / 2), bank: c.bank });
+      expect(pos.getY(i), `vértice ${i}`).toBeLessThanOrEqual(asfalto - 0.29);
+    }
+  });
+});
+
+/**
+ * Fracción de la pantalla (390×844) que ocupa el agua vista desde la cámara de carrera: rayos por la rejilla de la imagen contra la calzada, el terreno
+ * dibujado y el agua (mismo criterio de orilla que la malla del agua). Es un proxy sin WebGL de la métrica C3 de las capturas (que mide color).
+ */
+function aguaEnPantalla(track: ReturnType<typeof buildTrackFromDef>, dist: number, lateral: number, giroGrados: number) {
+  const { shape, waterY, height } = animasLagoon(track);
+  const grid = terrainGrid(height);
+  const kart = pointAt(track, dist, lateral);
+  const heading = kart.heading + (giroGrados * Math.PI) / 180;
+  const road = closestPoint(track, kart.x, kart.z);
+  const eyeY = surfaceY({ y: road.y, lateral: road.lateral, bank: road.bank }) + 4.7;
+  // Cámara de carrera en vertical: 76° de campo vertical, 8,7 m detrás del kart y con el horizonte al 40 % de la altura de la imagen.
+  const cam = new THREE.PerspectiveCamera(76, 390 / 844, 0.1, 1000);
+  cam.position.set(kart.x - Math.sin(heading) * 8.7, eyeY, kart.z - Math.cos(heading) * 8.7);
+  const pitch = Math.atan(0.1 * 2 * Math.tan((38 * Math.PI) / 180));
+  cam.lookAt(cam.position.x + Math.sin(heading) * Math.cos(pitch), eyeY - Math.sin(pitch), cam.position.z + Math.cos(heading) * Math.cos(pitch));
+  cam.updateMatrixWorld();
+  cam.updateProjectionMatrix();
+  let agua = 0;
+  let total = 0;
+  const dir = new THREE.Vector3();
+  const p = new THREE.Vector3();
+  for (let gy = 0; gy < 56; gy++) {
+    for (let gx = 0; gx < 26; gx++) {
+      total++;
+      dir.set(((gx + 0.5) / 26) * 2 - 1, 1 - ((gy + 0.5) / 56) * 2, 0.5).unproject(cam).sub(cam.position).normalize();
+      for (let t = 1; t < 360; t += t < 60 ? 1 : 3) {
+        p.copy(cam.position).addScaledVector(dir, t);
+        const c = closestPoint(track, p.x, p.z);
+        const edge = c.width / 2 + track.verge;
+        if (Math.abs(c.lateral) <= edge && p.y <= surfaceY({ y: c.y, lateral: c.lateral, bank: c.bank })) break;
+        const ground = terrainMeshHeight(grid, p.x, p.z);
+        const { d, lift } = lagoonDistance(shape, p.x, p.z);
+        if (d < 6 && ground < waterY + lift && p.y <= waterY + lift) {
+          agua++;
+          break;
+        }
+        if (p.y <= ground) break;
+      }
+    }
+  }
+  return agua / total;
+}
+
+describe("la laguna se ve desde la cámara de carrera (C3)", () => {
+  it("el terreno junto a la recta de meta no sube sobre el agua: el agua llega al arcén por la derecha (sin terraplén)", async () => {
+    const track = await lagunaTrack();
+    const { shape, waterY, height } = animasLagoon(track);
+    for (let d = 0; d <= 140; d += 20) {
+      for (const k of [15, 20, 28]) {
+        const q = pointAt(track, d, -(track.verge + 8 + k));
+        const { d: dist, lift } = lagoonDistance(shape, q.x, q.z);
+        expect(dist, `d=${d} k=${k}`).toBeLessThan(0);
+        expect(height(q.x, q.z), `d=${d} k=${k}`).toBeLessThan(waterY + lift);
+      }
+      // El agua queda bajo el asfalto (los karts no la tocan) pero a menos de 3 m de él.
+      const q = pointAt(track, d, -(track.verge + 8 + 20));
+      const { lift } = lagoonDistance(shape, q.x, q.z);
+      const drop = pointAt(track, d).y - (waterY + lift);
+      expect(drop, `d=${d}`).toBeGreaterThan(0.3);
+      expect(drop, `d=${d}`).toBeLessThan(3);
+    }
+  });
+
+  it("el campanario está en una isla del lago, a más de 25 m del borde de la calzada y por encima del agua", async () => {
+    const track = await lagunaTrack();
+    const { shape, waterY, height, towerFoot } = animasLagoon(track);
+    const c = closestPoint(track, towerFoot.x, towerFoot.z);
+    expect(Math.abs(c.lateral) - (c.width / 2 + track.verge)).toBeGreaterThan(25);
+    const { d, lift } = lagoonDistance(shape, towerFoot.x, towerFoot.z);
+    expect(d).toBeLessThan(-10); // isla dentro del lago
+    expect(height(towerFoot.x, towerFoot.z)).toBeGreaterThan(waterY + lift + 1.5);
+  });
+
+  // Desde un kart al borde derecho y girado 25° hacia el lago (como al entrar en una curva) el agua llena ≥ 6 % del cuadro; en el eje de una recta,
+  // por mucho que se haga, la calzada ocupa el centro y el agua solo asoma en cuñas: se pide que siga habiendo agua (la medida de color da ~1,5 %).
+  it("la cámara de carrera ve el agua: ≥ 6 % del cuadro en las tomas b y d (kart girado hacia el lago) y algo en el eje", async () => {
+    const track = await lagunaTrack();
+    expect(aguaEnPantalla(track, 80, -7, -18)).toBeGreaterThan(0.06);
+    expect(aguaEnPantalla(track, 230, 0, -25)).toBeGreaterThan(0.06);
+    expect(aguaEnPantalla(track, 60, 0, 0)).toBeGreaterThan(0.01);
   });
 });

@@ -127,9 +127,11 @@ const karts = [
 // Mismas posiciones que SHOTS_BASE y SHOTS_VUELTA de capturas-release.ts (metros, lateral, giro en grados).
 const TOMAS: [string, [number, number, number]][] = [
   ["a-salida", [-16, 0, 0]],
-  ["b-recta-campanario", [60, 0, 0]],
+  ["b-recta-campanario", [80, -7, -18]],
   ["c-curva-valla", [330, 0, 0]],
-  ["d-laguna", [230, 0, 0]],
+  ["d-laguna", [230, 0, -25]],
+  ["b-eje", [60, 0, 0]],
+  ["d-eje", [230, 0, 0]],
   ["vuelta-25", [471, 0, 0]],
   ["vuelta-55", [1037, 0, 0]],
   ["vuelta-82", [1546, 0, 0]],
@@ -153,6 +155,7 @@ async function one(id: string, toma?: [number, number, number]) {
   // Misma cámara que la carrera (ChaseCamera): centrada detrás del kart, en el plano de su rumbo.
   placeChase(cam, pose.x, pose.y, pose.z, pose.heading, track.relief);
   cam.updateProjectionMatrix();
+  const models: ReturnType<typeof createKartModel>[] = [];
   for (let i = 0; i < Math.min(karts.length, Number(process.env.KARTS ?? karts.length)); i++) {
     const [c, k, color] = karts[i] ?? karts[0]!;
     const model = createKartModel(color, c, k);
@@ -160,9 +163,15 @@ async function one(id: string, toma?: [number, number, number]) {
     const ahead = toma && i === 0 ? pose : pointAt(track, 8 + i * 6, (i % 2 === 0 ? 1 : -1) * 1.6);
     model.root.position.set(ahead.x, ahead.y, ahead.z);
     model.root.rotation.y = ahead.heading;
-    model.setDetail(cam.position.distanceTo(model.root.position) < 15);
     scene.add(model.root);
+    models.push(model);
   }
+  // Como en el juego (`isNearDetail` en raceSession.ts): el más cercano a < 15 m; los demás solo a < 8 m y hasta 3 en total.
+  const byDist = [...models].sort((p, q) => cam.position.distanceTo(p.root.position) - cam.position.distanceTo(q.root.position));
+  byDist.forEach((model, rank) => {
+    const d = cam.position.distanceTo(model.root.position);
+    model.setDetail(d < 15 && (rank === 0 || (d < 8 && rank < 3)));
+  });
   const fire = new Fire(scene);
   fire.begin();
   fire.end(0.016);
@@ -180,9 +189,11 @@ console.log(JSON.stringify(rows, null, 2));
 
 if (process.env.TOMAS === "1") {
   const tomas = [];
-  for (const [name, t] of TOMAS) {
-    const { calls, triangles, callKinds } = await one("laguna-de-las-animas", t);
-    tomas.push({ toma: name, calls, triangles, callKinds });
+  // METROS=-16,200,700 (con CIRCUITO=<id>) mide esas posiciones en el eje en vez de las tomas fijas de la Laguna.
+  const tomasAMedir: [string, [number, number, number]][] = process.env.METROS ? process.env.METROS.split(",").map((m) => [`m${m}`, [Number(m), 0, 0]]) : TOMAS;
+  for (const [name, t] of tomasAMedir) {
+    const { calls, triangles, callKinds, kinds } = await one(process.env.CIRCUITO ?? "laguna-de-las-animas", t);
+    tomas.push({ toma: name, calls, triangles, callKinds, kinds });
   }
   const peor = tomas.reduce((a, b) => (b.triangles > a.triangles ? b : a));
   console.log(JSON.stringify({ tomasLaguna: tomas, peorToma: peor }, null, 2));

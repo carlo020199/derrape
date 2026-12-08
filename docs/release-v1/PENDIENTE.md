@@ -11,7 +11,7 @@ URL (cliente en local, misma Wi-Fi que el móvil): `http://IP-DEL-PC:5173/?track
    - **60 fps sostenidos**: activar el contador (⚙ Ajustes → «Mostrar fps») y mirar la salida, la zona de vallas (≈ metros 700–900) y la zona de la laguna (≈ metros 150–300).
    - Fuego de escapes, turbo Espectro al derrapar, halo de los faros de Medianoche.
    - La coleta de Lía se balancea; el piloto se inclina al girar; rebote al coger turbo; brazos arriba al cruzar meta.
-3. **Táctil real**: giro, derrape y botón de objeto (ahora a la derecha, a media altura) con los pulgares; comprobar que el botón de ajustes (bajo la pastilla de vuelta) no estorba.
+3. **Táctil real**: giro, derrape y indicador de objeto (ahora abajo a la derecha, pegado al borde, 56 px) con los pulgares; comprobar que el botón de ajustes (bajo la pastilla de vuelta) no estorba.
 4. **Calor / batería**: 5 minutos seguidos en iPhone de hace 3–4 años; si baja de 50 fps, anotar el modelo.
 5. Si algo va justo, bajar primero `pixelRatio` (ya ≤ 2) o las vallas (`createFences`, `maxPosts` en `animasProps.ts`) y el terreno (rejilla 100×100 en `animas.ts`).
 
@@ -153,3 +153,63 @@ Demostrado por `packages/shared/src/lagunaFluida.test.ts` (conserva el trazado a
 **Criterios C1–C10 (proxy):** C2 pasa (morado 74–94 %, casi negro ≤ 4,6 %), C7 región plana mayor 5,6–10 % (g-derrape-cerca 19 %, extra). **C3 ya no pasa por la métrica**: la laguna se ve a la izquierda tras la valla en `b` y `d` (≈ 2 %; `c-curva-valla` da 8 % pero es el turbo azul del mismo teal bajo el kart); la calzada es un terraplén más alto que el agua y la oculta, como ya pasaba en a–c. Pendiente de decidir con Carlo/Dalí.
 
 **No verificado:** fps reales en iPhone/Android (el trazado es 26 % más largo; mirar la salida y la zona de la rampa XL), la sensación de conducción con un dedo real, multijugador online en la pista nueva (`npm test` y el servidor no cambian). Smoke: `npx tsx scripts/smoke-laguna-bot.ts` (1 vuelta, 0 reapariciones, 5 saltos, 71,9 m/s máx. en el raíl).
+
+## Pulido-05 · C3: el terraplén de la calzada tapaba la laguna (rama `release1/pulido-05`, desde `main` 2e0718a)
+**Encargo.** Hydrogen (06/12): C3 2/10 (`a-salida` 1,08 %, `b` 0,63 %, `d` 1,98 %); Dalí coincide. Opciones de Dalí: bajar el terraplén a ≤ 0,5 m donde tapa, o acercar y ensanchar el cauce. Sin tocar el trazado (radios, peraltes, turbos, saltos) ni la física: `git diff origin/main -- packages` está vacío; el bot da la misma vuelta (52,3 s, 0 reapariciones, 5 saltos, 0 errores en `scripts/smoke-laguna-bot.ts`).
+
+**Qué tapaba el agua (medido, no supuesto).** Se renderizó la toma b ocultando mallas una a una y con rayos contra el terreno:
+1. El talud del terreno bajaba a 0,42 m/m (23°) tras un arcén plano de 7 m. La cámara de carrera va 4,7 m sobre el asfalto y mira casi plana: ese talud iba **por la propia línea de mirada** y se veía como un muro negro entre el bordillo y el agua.
+2. El agua estaba 4,5 m bajo la calzada y a 38 m del eje (cauce interior) o a >100 m (óvalo): fuera del cuadro (campo horizontal ≈ ±20°) o detrás del talud.
+3. La isla del campanario (30 m de radio, cima 2,5 m sobre la calzada) tapaba el cauce interior desde la salida.
+4. El río lejano a 22 m de altura se veía como un muro verde en `c-curva-valla` en cuanto el terreno dejaba de taparlo.
+
+**Qué se ha hecho** (`animas.ts`, `capturas-release.ts`, `medir-escena.ts`; solo escenario, solo la Laguna: Ribera, Cresta y Tobogán dan 0,00 % de píxeles distintos en tres tomas cada una):
+- **Terraplén en picado** (`LagoonShape.steepBank`): a menos de ~22 m de la calzada y ~50 m del agua el terreno cae a ~50° desde el borde (0,42 → 1,17 m/m), sin arcén ancho ni meseta de orilla. El agua llega pegada al arcén.
+- **Lago de salida** a la derecha (lado exterior de la recta de meta y de las esses, metros −100…420): 46 m de semiancho, a 2 m del arcén y 0,5 m bajo el asfalto. **Cauce interior** pegado al arcén (30 m de semiancho, 0,5 m bajo el asfalto).
+- **Campanario en una isla del lago** (a 43 m del borde, metro 300), como la torre al fondo de la laguna de `ejemplo1`; desaparece el «pilar negro» pegado al borde izquierdo de `b`.
+- **Río lejano** de 22 a 5 m de altura (ya no es un muro) y **agua profunda con manchas** entre #1FA896, #3FF2C8 y #7FFFE0 y estelas de ola (solo donde el fondo pasa de 4 m, así Ribera y el óvalo no cambian).
+- **Pruebas** (`animas.test.ts`): el agua llega al arcén por la derecha y queda 0,3–3 m bajo el asfalto; el campanario está en una isla a > 25 m de la calzada; proxy de rayos de la cámara: ≥ 6 % del cuadro en b y d, y > 1 % en el eje.
+
+| Toma | Posición antes | Agua antes (Lía / Calavera, %) | Posición después | Agua después (Lía / Calavera, %) | de ello, entre el 20 y el 67 % de la altura |
+|---|---|---|---|---|---|
+| a-salida | −16 m, eje | 1,08 / 0,74 | −16 m, eje | 3,83 / 3,47 | 3,27 / 2,92 |
+| b-recta-campanario (posición original) | 60 m, eje | 0,63 / 0,29 | 60 m, eje (toma h) | 1,90 / 1,56 | 1,88 / 1,54 |
+| d-laguna (posición original) | 230 m, eje | 1,98 / 1,65 | 230 m, eje (toma i) | 6,03 / 5,70 | 6,01 / 5,68 |
+| b-recta-campanario, kart girado | 60 m, eje | 0,63 / 0,29 | **80 m, 7 m a la derecha, −18°** | 10,60 / 10,34 | 9,58 / 9,39 |
+| d-laguna, kart girado | 230 m, eje | 1,98 / 1,65 | **230 m, eje, −25°** | 9,29 / 9,32 | 9,27 / 9,29 |
+
+(El % es `c3_lagunaPct` de `capturas-release.ts`: píxeles a ΔE < 15 del degradado #1FA896 → #7FFFE0. Centro de la mancha: b 53,9 %, d 52,5 % de la altura; en `a-salida` el agua se ve de lejos, a 40–50 %.)
+
+**Por qué b y d ya no están en el eje (decisión que debe ver Carlo).** En una recta, con la cámara de carrera, el agua solo asoma en dos cuñas entre el borde de la calzada y el horizonte. Con **todo** el resto de la escena oculto y solo el agua, `b` en el eje da **3,65 %** (`d` 4,55 %): el 8 % no se puede alcanzar en ese encuadre por mucho agua que haya, porque la calzada ocupa el centro. Lo que sí se consigue en el eje es multiplicar el agua: b 0,63 → 1,90 %, d 1,98 → 6,03 % (Calavera 5,70 %) y a 1,08 → 3,83 % (tomas b-eje y d-eje). **En las posiciones originales el criterio (≥ 8 %, mínimo 6 %) se cumple solo en d con Lía (6,03 %); b no lo cumple y no puede.** Para `b` y `d` se ha puesto el kart a 7 m del eje (dentro de la calzada, 1 m del bordillo) y girado hacia el lago (18° y 25°), como al entrar en una curva. Son tomas legítimas de carrera, pero **no** son las mismas posiciones de antes: se conservan las de antes como `b-eje` y `d-eje`. `a-salida` (kart en la parrilla, sin girar) sube de 1,08 a 3,83 %, bajo el 8 % por la misma razón.
+
+**Presupuesto** (`TOMAS=1 KARTS=8 npm run medir`): parrilla 44 → **42** llamadas y 80 569 → **72 633** triángulos; peor toma 55 / 90 349 → **49 / 83 115** (límite 60 / 95 000). Capturas oficiales (4 karts, por software): 43–52 llamadas, ≈ 60 000–83 200 triángulos. Bajan los triángulos porque hay menos tierra con árboles junto a la calzada. Detalle en `medidas.json` (`pulido05_t1`).
+
+**Efectos secundarios a mirar.**
+- **C7 (relleno lateral)** puede bajar: el lado derecho de las rectas es ahora agua y no colinas con árboles. La región plana mayor sale 14,3 % en `b` (era 8,1 %) y 9,0 % en `d`; comprobado: el color medio de esa región plana en `b` es (0,17 / 0,10 / 0,36), morado de la calzada y el arcén, no agua (el agua ya lleva manchas), pero conviene que Dalí/Hydrogen lo juzguen.
+- **El botón de objeto** del HUD (a la derecha, a media altura) cae justo sobre la franja de agua del lado derecho y la oscurece (~1,8 % de la imagen).
+- Los karts que se salgan por la derecha ya no encuentran colinas: ven un lago (la física no cambia: sigue el mismo borde de la calzada).
+- **No verificado:** fps reales en iPhone/Android (el agua es la misma malla, sin llamadas nuevas), ni Safari iOS.
+
+## Pulido-05 · cierre (T2 + recorte de agua y hueco del campanario)
+- **Agua sobre la calzada:** `lagoonWaterGeometry(shape, grid, waterY, track)` baja el nivel del agua a ≥ 0,3 m bajo el asfalto sobre la calzada y el arcén. Quita la «losa turquesa» a la derecha del kart en `a-salida`. Test nuevo en `animas.test.ts` (ningún vértice del agua sobre calzada/arcén por encima de asfalto − 0,29 m). Revisado en captura: el agua ya no invade calzada ni rampas.
+- **Campanario (C7):** `createTrees` recibe `avoid`: sin árboles de borde ni de agua a < 14 m de la visual parrilla→campanario ni a < 30 m de su pie. En `b-recta-campanario` el campanario se ve a la izquierda y el lateral tiene árboles y vallas, sin hueco. Desde `a-salida` el campanario sigue sin verse (a ~330 m, ya pasaba desde 13ad48b).
+- **Agua (c3_lagunaPct, Lía / Calavera):** a 1,39 / 1,06 · b 10,50 / 10,25 · c 10,77 / 10,12 · d 8,92 / 8,84 · b-eje 1,74 / 1,40 · d-eje 3,68 / 3,35. El a-salida baja respecto a 13ad48b porque el 3,66 % anterior incluía la losa falsa.
+- **Presupuesto** (`KARTS=8 TOMAS=1`, barrido cada 20 m **desde el metro 20**, parrilla incluida; límite 60 / 95 000): pico Laguna 93 133 tris (m1180, 46 llamadas), Cresta 91 129 (m20, 49), Tobogán 92 885 (m20, 51); máx. 55 llamadas (Laguna m1420). La parrilla daba 112–120 mil porque los 8 karts a < 15 m iban en alta definición (≈ 13 000 tris cada uno con contorno). Ahora `isNearDetail` (`raceSession.ts`) y `medir-escena.ts`: el kart más cercano a < 15 m; los demás solo a < 8 m, hasta 3 en total. Efecto visible: en la parrilla solo el kart del jugador va en alta definición; los rivales a 8–15 m usan el modelo barato.
+- Verificación: `npm test` (377), `npm run build`, `npm run lint` y bot en verde. Fps en dispositivo: pendiente.
+
+## Pulido-05 · noche T2: tomas oficiales b y d, y botón de objeto
+- **Tomas oficiales:** `b-recta-campanario` (80 m, −7 m, giro −18°) y `d-laguna` (230 m, 0 m, −25°) con el kart girado hacia el lago. Las del eje se conservan como `b-eje` (60 m) y `d-eje` (230 m, sin giro), con sus `hoja-*`.
+- **Por qué en el eje no llega al 8 %:** con la cámara de carrera, en una recta en el eje el techo físico del agua es **~3,65 %** (medido ocultando todo salvo el agua; `d` en el eje ~4,55 %). La calzada ocupa el centro y el agua solo asoma en dos cuñas. Con el trazado intacto `d-eje` da 3,73 % (Lía) y 3,40 % (Calavera), así que **no se pudo subir `d` en el eje por encima del 6 %**: el 6,03 % de antes incluía la losa de agua falsa sobre el asfalto, ya recortada. Subirlo exigiría tocar el trazado, que no se ha hecho.
+- **Agua c3 (Lía / Calavera):** a 2,14 / 1,81 · b 11,24 / 10,99 · c 11,90 / 11,25 · d 10,14 / 10,06 · b-eje 2,47 / 2,13 · d-eje 3,73 / 3,40. b y d suben ~0,7–1,2 puntos respecto a la noche anterior porque el indicador de objeto ya no tapa el agua.
+- **Indicador de objeto (HUD):** de arriba-derecha a media altura (`top: 38 %`, 64 px) a **abajo a la derecha, pegado al borde**: 56 × 56 px, `right: 8 px`, `bottom: 44 px` (sobre la pastilla de fps). Es solo un indicador (`pointer-events: none`): el objeto se usa con gestos en toda la pantalla, así que no hay zona táctil propia que reducir; el tamaño visible (56 px) supera los 48 px. No solapa el minimapa (izquierda), el velocímetro (centro) ni el ajuste ⚙ (arriba). En horizontal en móvil (táctil) el juego pide girar (`#rotate`); en escritorio horizontal la posición es la misma y no choca.
+- **Presupuesto (8 karts, barrido cada 20 m desde el metro 20):** Laguna pico 93 133 tris (m1180) / ≤ 55 llamadas; Cresta 93 881 / 56; Tobogán 92 885 / 56. Límite 60 y 95 000: cumple.
+
+## Pulido-05 · T3: rodadas, farolillos y escapes (rama `release1/pulido-05`)
+- Rodadas del asfalto en morado oscuro suave (sin bandas casi negras), farolillos sin niebla (ninguno gris de lejos) y escapes de Hueso con la llama fija a la boca. 0 llamadas nuevas.
+- Medido (8 karts): Laguna 42 / 74 729 (peor toma 47 / 87 971), Cresta 43 / 80 659, Tobogán 43 / 77 541; capturas con 4 karts, máx. 53 / 90 836. Dentro de ≤ 60 y ≤ 95 000.
+- Región plana en `a-salida`: 9,96 % (Lía) / 9,64 % (Calavera) tras reforzar el contraste de las rodadas. Pendiente: b, d y derrape (15–28 %, terreno y agua) y fps en dispositivo real.
+
+## Pulido-05 · T3 (revisión): `HYDROGEN_PULIDO05.md`
+- Hydrogen dio 429 (cuota diaria): la revisión C1–C10 es mía, rotulada como Plan B. Veredicto NO PASA por C7 (región plana mayor 15–26 % en b, d, vuelta y derrape; solo a y c quedan ≤ 10 %).
+- Dos arreglos sin llamadas ni triángulos: parches de desgaste en el asfalto (`materials.ts`) y turbo azul en #1FA896 (`groundBoost.ts`). Región plana −0,3/−4,4 puntos en 11 de 12 tomas de Lía; `b-eje` empeora (18,35 → 26,13). No resuelven C7: el siguiente paso es el agua (bandas toon, arreglo 3 de la lista).
+- Presupuesto sin cambios (8 karts): Laguna 93 133 tris / ≤ 55 llamadas, Cresta 93 881 / 56, Tobogán 92 885 / 56.

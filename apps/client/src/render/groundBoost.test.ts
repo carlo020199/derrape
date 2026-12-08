@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildTrackFromDef, findTrack, isPadType, surfaceAt, closestPoint, type Track } from "@derrape/shared";
+import { buildTrackFromDef, findTrack, isPadType, surfaceAt, surfaceY, closestPoint, pointAt, type Track } from "@derrape/shared";
 import { CELL_LENGTH, CELL_WIDTH, groundBoostCells, padColor } from "./groundBoost";
 
 async function desvan(): Promise<Track> {
@@ -64,3 +64,19 @@ describe("turbos de suelo: celdas", () => {
     }
   });
 });
+
+describe("turbos de suelo: z-fighting con el bordillo", () => {
+  it("en la Laguna cada esquina queda ≥ 0,10 m sobre la calzada (con la tolerancia de closestPoint): por encima del bordillo peraltado (0,10) y de la línea de carrera", async () => {
+    const track = buildTrackFromDef(await findTrack("laguna-de-las-animas")!.load());
+    const cells = groundBoostCells(track);
+    expect(cells.length).toBeGreaterThan(0);
+    for (const cell of cells) {
+      for (const [x, y, z] of cell.corners) {
+        const c = closestPoint(track, x, z);
+        const p = pointAt(track, c.distance, c.lateral);
+        expect(y - surfaceY({ y: p.y, lateral: c.lateral, bank: p.bank })).toBeGreaterThanOrEqual(0.1);
+      }
+    }
+  });
+});
+

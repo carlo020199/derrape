@@ -832,7 +832,7 @@
       },
       "sonda_centrado": {
         "metodo": "scripts/sonda-centrado.ts: bot ~40 s por la Laguna, 398 muestras en marcha, 1067° de giro acumulado",
-        "peorDesvioPctAncho": 0.0,
+        "peorDesvioPctAncho": 0,
         "limitePctAncho": 3
       }
     },
@@ -2527,23 +2527,23 @@
     "modo": "?foto=…&fijo=1 (&fijo=N fotogramas, &pr=N resolución); scripts/capturas-release.ts lo añade por defecto (SIN_FIJO=1 lo quita)",
     "dosCapturasSeguidas_pctPixelesDistintos": {
       "lia": {
-        "a": 0.0,
-        "b": 0.0,
-        "c": 0.0,
-        "d": 0.0,
-        "e": 0.0
+        "a": 0,
+        "b": 0,
+        "c": 0,
+        "d": 0,
+        "e": 0
       },
       "calavera-chispas": {
-        "a": 0.0,
-        "b": 0.0,
-        "c": 0.0,
-        "d": 0.0,
-        "e": 0.0
+        "a": 0,
+        "b": 0,
+        "c": 0,
+        "d": 0,
+        "e": 0
       }
     },
     "arboles_celda150_vs_300_pctPixelesDistintos": {
-      "lia": 0.0,
-      "calavera-chispas": 0.0,
+      "lia": 0,
+      "calavera-chispas": 0,
       "tomas": "a-e"
     },
     "diferenciaFrenteAT1_pctMayor8_256": {
@@ -2619,7 +2619,7 @@
             86432
           ],
           "pct_pixeles_distintos": 0.0002,
-          "pct_mayor8_256": 0.0
+          "pct_mayor8_256": 0
         },
         "b-recta-campanario": {
           "llamadas_antes_despues": [
@@ -2630,8 +2630,8 @@
             80292,
             68160
           ],
-          "pct_pixeles_distintos": 0.0,
-          "pct_mayor8_256": 0.0
+          "pct_pixeles_distintos": 0,
+          "pct_mayor8_256": 0
         },
         "c-curva-valla": {
           "llamadas_antes_despues": [
@@ -2642,8 +2642,8 @@
             93036,
             79132
           ],
-          "pct_pixeles_distintos": 0.0,
-          "pct_mayor8_256": 0.0
+          "pct_pixeles_distintos": 0,
+          "pct_mayor8_256": 0
         },
         "d-laguna": {
           "llamadas_antes_despues": [
@@ -2654,8 +2654,8 @@
             68004,
             59632
           ],
-          "pct_pixeles_distintos": 0.0,
-          "pct_mayor8_256": 0.0
+          "pct_pixeles_distintos": 0,
+          "pct_mayor8_256": 0
         },
         "e-frontal": {
           "llamadas_antes_despues": [
@@ -2666,8 +2666,8 @@
             74178,
             64566
           ],
-          "pct_pixeles_distintos": 0.0,
-          "pct_mayor8_256": 0.0
+          "pct_pixeles_distintos": 0,
+          "pct_mayor8_256": 0
         },
         "f-derrape": {
           "llamadas_antes_despues": [
@@ -2678,8 +2678,8 @@
             90420,
             83112
           ],
-          "pct_pixeles_distintos": 0.0,
-          "pct_mayor8_256": 0.0
+          "pct_pixeles_distintos": 0,
+          "pct_mayor8_256": 0
         },
         "g-derrape-cerca": {
           "llamadas_antes_despues": [
@@ -2690,8 +2690,8 @@
             90418,
             82846
           ],
-          "pct_pixeles_distintos": 0.0,
-          "pct_mayor8_256": 0.0
+          "pct_pixeles_distintos": 0,
+          "pct_mayor8_256": 0
         }
       },
       "calavera-chispas": {
@@ -2705,7 +2705,7 @@
             84586
           ],
           "pct_pixeles_distintos": 0.0002,
-          "pct_mayor8_256": 0.0
+          "pct_mayor8_256": 0
         },
         "b-recta-campanario": {
           "llamadas_antes_despues": [
@@ -2716,8 +2716,8 @@
             78446,
             66314
           ],
-          "pct_pixeles_distintos": 0.0,
-          "pct_mayor8_256": 0.0
+          "pct_pixeles_distintos": 0,
+          "pct_mayor8_256": 0
         },
         "c-curva-valla": {
           "llamadas_antes_despues": [
@@ -2728,8 +2728,8 @@
             91190,
             77286
           ],
-          "pct_pixeles_distintos": 0.0,
-          "pct_mayor8_256": 0.0
+          "pct_pixeles_distintos": 0,
+          "pct_mayor8_256": 0
         },
         "d-laguna": {
           "llamadas_antes_despues": [
@@ -2740,8 +2740,8 @@
             66158,
             57786
           ],
-          "pct_pixeles_distintos": 0.0,
-          "pct_mayor8_256": 0.0
+          "pct_pixeles_distintos": 0,
+          "pct_mayor8_256": 0
         },
         "e-frontal": {
           "llamadas_antes_despues": [
@@ -2752,8 +2752,8 @@
             72320,
             62708
           ],
-          "pct_pixeles_distintos": 0.0,
-          "pct_mayor8_256": 0.0
+          "pct_pixeles_distintos": 0,
+          "pct_mayor8_256": 0
         },
         "f-derrape": {
           "llamadas_antes_despues": [
@@ -2764,8 +2764,8 @@
             88574,
             81266
           ],
-          "pct_pixeles_distintos": 0.0,
-          "pct_mayor8_256": 0.0
+          "pct_pixeles_distintos": 0,
+          "pct_mayor8_256": 0
         },
         "g-derrape-cerca": {
           "llamadas_antes_despues": [
@@ -2776,8 +2776,8 @@
             88572,
             81000
           ],
-          "pct_pixeles_distintos": 0.0,
-          "pct_mayor8_256": 0.0
+          "pct_pixeles_distintos": 0,
+          "pct_mayor8_256": 0
         }
       }
     },
@@ -3259,7 +3259,7 @@
             "calls": 58,
             "triangles": 89422
           },
-          "pct_pixeles_distintos_mayor8_256": 0.0
+          "pct_pixeles_distintos_mayor8_256": 0
         },
         "b-recta-campanario": {
           "con_extension_BatchedMesh": {
@@ -3274,7 +3274,7 @@
             "calls": 51,
             "triangles": 71150
           },
-          "pct_pixeles_distintos_mayor8_256": 0.0
+          "pct_pixeles_distintos_mayor8_256": 0
         },
         "c-curva-valla": {
           "con_extension_BatchedMesh": {
@@ -3289,7 +3289,7 @@
             "calls": 54,
             "triangles": 86762
           },
-          "pct_pixeles_distintos_mayor8_256": 0.0
+          "pct_pixeles_distintos_mayor8_256": 0
         },
         "d-laguna": {
           "con_extension_BatchedMesh": {
@@ -3304,7 +3304,7 @@
             "calls": 48,
             "triangles": 62622
           },
-          "pct_pixeles_distintos_mayor8_256": 0.0
+          "pct_pixeles_distintos_mayor8_256": 0
         },
         "e-frontal": {
           "con_extension_BatchedMesh": {
@@ -3319,7 +3319,7 @@
             "calls": 50,
             "triangles": 68084
           },
-          "pct_pixeles_distintos_mayor8_256": 0.0
+          "pct_pixeles_distintos_mayor8_256": 0
         },
         "vuelta-55": {
           "con_extension_BatchedMesh": {
@@ -3334,7 +3334,7 @@
             "calls": 53,
             "triangles": 87590
           },
-          "pct_pixeles_distintos_mayor8_256": 0.0
+          "pct_pixeles_distintos_mayor8_256": 0
         }
       },
       "calavera-chispas": {
@@ -3351,7 +3351,7 @@
             "calls": 55,
             "triangles": 87576
           },
-          "pct_pixeles_distintos_mayor8_256": 0.0
+          "pct_pixeles_distintos_mayor8_256": 0
         },
         "c-curva-valla": {
           "con_extension_BatchedMesh": {
@@ -3366,7 +3366,7 @@
             "calls": 51,
             "triangles": 84916
           },
-          "pct_pixeles_distintos_mayor8_256": 0.0
+          "pct_pixeles_distintos_mayor8_256": 0
         },
         "vuelta-55": {
           "con_extension_BatchedMesh": {
@@ -3381,7 +3381,7 @@
             "calls": 50,
             "triangles": 85744
           },
-          "pct_pixeles_distintos_mayor8_256": 0.0
+          "pct_pixeles_distintos_mayor8_256": 0
         }
       },
       "nota": "[llamadas, triángulos]; sin extensión con celdas superaba 95 000 triángulos en c-curva-valla (108 778), vuelta-55 (113 906), vuelta-82 (102 592), e-frontal (91 268 ok) y a-salida (97 226)"
@@ -3619,7 +3619,7 @@
       "largo": 1885,
       "radioMinimo": 29.4,
       "metrosConRadioMenorQue25": 0,
-      "peralteMax": 28.0,
+      "peralteMax": 28,
       "vminEnCurvaBotSinTurbos": 25.45,
       "vueltaBotSinTurbos_s": 71.3,
       "vueltaBotConTurbos_s": 53.2,
@@ -3651,10 +3651,6 @@
         "triangulos": 90315
       },
       "renderInfoFotos": {
-        "-16": [
-          51,
-          88998
-        ],
         "200": [
           49,
           76608
@@ -3674,11 +3670,15 @@
         "1480": [
           47,
           66418
+        ],
+        "-16": [
+          51,
+          88998
         ]
       },
       "largo": 1921,
       "radioMinimo": ">= 30",
-      "peralteMax": 28.0,
+      "peralteMax": 28,
       "desnivel": 18.2,
       "vminEnCurvaBotSinTurbos": ">= 90 % de la punta (test)",
       "vueltaBotSinTurbos_s": 73.1,
@@ -3717,18 +3717,175 @@
       "nota": "igual que la Cresta (72 / 106 267 en el mismo barrido); dentro de los límites duros 120 / 150 000, fuera del objetivo 60 / 95 000, que se mide en a-salida"
     },
     "renderInfoFotos": {
-      "-16": {
-        "llamadas": 54,
-        "triangulos": 93372
-      },
       "1090": {
         "llamadas": 52,
         "triangulos": 85676
+      },
+      "-16": {
+        "llamadas": 54,
+        "triangulos": 93372
       }
     },
     "limite_objetivo": {
       "llamadas": 60,
       "triangulos": 95000
     }
+  },
+  "pulido05_t1": {
+    "fecha": "2026-12-07",
+    "rama": "release1/pulido-05 (desde main 2e0718a)",
+    "metodo": "TOMAS=1 KARTS=8 npm run medir (sin WebGL, 8 karts, cámara vertical 390×844); renderInfo = renderer.info de las capturas oficiales (4 karts, por software). Agua = % de píxeles a ΔE < 15 del degradado #1FA896→#7FFFE0 (c3_lagunaPct de scripts/capturas-release.ts).",
+    "limites": {
+      "llamadas": 60,
+      "triangulos": 95000
+    },
+    "antes": {
+      "lagunaParrilla8karts": {
+        "llamadas": 44,
+        "triangulos": 80569
+      },
+      "peorToma8karts": {
+        "toma": "a-salida",
+        "llamadas": 55,
+        "triangulos": 90349
+      },
+      "aguaPctLia": {
+        "a-salida": 1.08,
+        "b-recta-campanario": 0.63,
+        "d-laguna": 1.98
+      },
+      "aguaPctCalavera": {
+        "a-salida": 0.74,
+        "b-recta-campanario": 0.29,
+        "d-laguna": 1.65
+      }
+    },
+    "despues": {
+      "lagunaParrilla8karts": {
+        "llamadas": 42,
+        "triangulos": 72633
+      },
+      "tomas8karts": {
+        "a-salida": [
+          53,
+          81773
+        ],
+        "b-recta-campanario": [
+          45,
+          73125
+        ],
+        "c-curva-valla": [
+          44,
+          70817
+        ],
+        "d-laguna": [
+          43,
+          69499
+        ],
+        "b-eje": [
+          49,
+          83115
+        ],
+        "d-eje": [
+          44,
+          68129
+        ],
+        "vuelta-25": [
+          46,
+          81775
+        ],
+        "vuelta-55": [
+          42,
+          69987
+        ],
+        "vuelta-82": [
+          44,
+          77503
+        ]
+      },
+      "peorToma8karts": {
+        "toma": "b-eje",
+        "llamadas": 49,
+        "triangulos": 83115
+      },
+      "capturas4karts": {
+        "a-salida": [
+          51,
+          81834
+        ],
+        "b-recta-campanario": [
+          47,
+          69236
+        ],
+        "c-curva-valla": [
+          46,
+          67348
+        ],
+        "d-laguna": [
+          45,
+          65050
+        ],
+        "e-frontal": [
+          43,
+          60596
+        ],
+        "b-eje": [
+          52,
+          83176
+        ],
+        "d-eje": [
+          47,
+          65082
+        ]
+      },
+      "aguaPctLia": {
+        "a-salida": 3.83,
+        "b-recta-campanario": 10.6,
+        "d-laguna": 9.29,
+        "b-eje": 1.9,
+        "d-eje": 6.03
+      },
+      "aguaPctCalavera": {
+        "a-salida": 3.47,
+        "b-recta-campanario": 10.34,
+        "d-laguna": 9.32,
+        "b-eje": 1.56,
+        "d-eje": 5.7
+      }
+    },
+    "nota": "Pulido-05 (C3): lago de salida por el lado exterior, terraplén en picado, isla del campanario. b y d se toman con el kart a 7 m del eje y girado hacia el lago (18° y 25°); h e i son las tomas de antes (en el eje). Los triángulos bajan porque hay menos tierra con árboles junto a la calzada. Pendiente de prueba en dispositivo."
+  },
+  "pulido05_t2": {
+    "barrido_8_karts": {
+      "laguna": {
+        "tri": 93133,
+        "calls": 55
+      },
+      "cresta": {
+        "tri": 93881,
+        "calls": 56
+      },
+      "tobogan": {
+        "tri": 92885,
+        "calls": 56
+      }
+    },
+    "c3_agua_lia": {
+      "a": 2.14,
+      "b": 11.24,
+      "c": 11.9,
+      "d": 10.14,
+      "b-eje": 2.47,
+      "d-eje": 3.73
+    },
+    "c3_agua_calavera": {
+      "a": 1.81,
+      "b": 10.99,
+      "c": 11.25,
+      "d": 10.06,
+      "b-eje": 2.13,
+      "d-eje": 3.4
+    },
+    "item_slot": "56px, bottom 44px, right 8px"
   }
 }

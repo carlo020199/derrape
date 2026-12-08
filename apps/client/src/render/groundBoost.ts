@@ -11,8 +11,8 @@ import { PALETTE } from "./materials";
 /** Largo de cada celda a lo largo de la pista y ancho máximo a lo ancho (m). */
 export const CELL_LENGTH = 2.5;
 export const CELL_WIDTH = 3;
-/** Altura sobre la calzada: por encima de la línea de borde (0,07) no hace falta; el polygonOffset hace el resto. */
-const LIFT = 0.05;
+/** Altura sobre la calzada: más que el bordillo de curva peraltada (0,10), si no sus franjas asomaban como cuñas por el turbo (z-fighting en c-curva-valla); el polygonOffset hace el resto. */
+const LIFT = 0.13;
 
 /** Celdas por segundo que corren las flechas (una celda mide `CELL_LENGTH` m): ~3,75 m/s en los turbos y ~7,5 m/s en el raíl. */
 export const SCROLL_SPEED = { pad: 1.5, tri: 3 } as const;
@@ -55,6 +55,9 @@ export function groundBoostCells(track: Track): PadCell[] {
   }
   return cells;
 }
+
+/** Espectro oscuro (#1FA896, la orilla del agua en DALI): base del turbo azul. El Espectro puro a pantalla casi llena se confundía con el agua en las métricas de C3 y deslumbraba. */
+const ESPECTRO_OSCURO = 0x1fa896;
 
 const hex = (c: number) => `#${c.toString(16).padStart(6, "0")}`;
 
@@ -107,7 +110,7 @@ function atlasTexture(): THREE.CanvasTexture {
       for (const wrap of [0, -TILE]) chevron(x0, 4 + i * step + wrap, color, 38, 12);
     });
   };
-  tile(TILE * TILE_COLUMN.blue, PALETTE.espectro);
+  tile(TILE * TILE_COLUMN.blue, ESPECTRO_OSCURO);
   tile(TILE * TILE_COLUMN.orange, PALETTE.brasa);
   rail(TILE * TILE_COLUMN.tri);
   const tex = new THREE.CanvasTexture(c);
