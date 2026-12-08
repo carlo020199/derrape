@@ -63,6 +63,8 @@ import {
 } from "@derrape/shared";
 import { sfx } from "../audio/sfx";
 import { readInput } from "../input";
+import { fluidez } from "../input/fluidez";
+import { settings } from "../ui/settings";
 import { readKeyboard } from "../input/keyboard";
 import { showTouchHint, takeItemAction, touch } from "../input/touch";
 import { INTERP_DELAY, ItemsBuffer, SnapshotBuffer } from "../net/interpolation";
@@ -366,6 +368,8 @@ export function createRaceSession(view: GameView, opts: SessionOptions): RaceSes
   const countdownEl = $<HTMLDivElement>("#countdown");
   const wrongWayEl = $<HTMLDivElement>("#wrong-way");
   const fpsLabel = $<HTMLDivElement>("#fps");
+  const metricsLabel = $<HTMLDivElement>("#fluidez");
+  fluidez.reset();
 
   function resetLocals() {
     locals.forEach((r) => {
@@ -1101,10 +1105,12 @@ export function createRaceSession(view: GameView, opts: SessionOptions): RaceSes
       return;
     }
     frames++;
+    fluidez.frame(now);
     if (now - fpsStart >= 500) {
       const fps = (frames * 1000) / (now - fpsStart);
       if (!(fotoPr > 0)) quality.report(fps, (now - fpsStart) / 1000);
       fpsLabel.textContent = `${Math.round(fps)} fps · x${quality.pixelRatio}`;
+      if (settings.showMetrics) metricsLabel.textContent = fluidez.text();
       frames = 0;
       fpsStart = now;
     }

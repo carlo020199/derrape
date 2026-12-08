@@ -88,6 +88,20 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
   z-index: 6;
 }
 
+#fluidez {
+  position: fixed;
+  left: calc(12px + var(--safe-l, 0px));
+  bottom: calc(16px + var(--safe-b));
+  max-width: 70vw;
+  padding: 2px 8px;
+  font: 700 11px/1.4 var(--font-body);
+  color: var(--tenue);
+  background: rgb(30 24 48 / 0.8);
+  border-radius: var(--r-pill);
+  pointer-events: none;
+  z-index: 6;
+}
+
 #btn-menu {
   position: fixed;
   top: calc(82px + var(--safe-t));

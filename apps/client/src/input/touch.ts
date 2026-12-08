@@ -5,6 +5,10 @@ import { TOUCH } from "@derrape/shared";
 import { DriftRequest, FingerGesture, type ItemAction } from "./gestures";
 
 export interface TouchState {
+  /** Giro sin filtrar ni derrape (zona muerta + curva), para las métricas. */
+  rawSteer: number;
+  /** Se descartó un derrape pedido desde la última lectura (métricas). */
+  discarded: boolean;
   /** Hay algún dedo en la pantalla (sirve de "acelerador" en la salida con turbo). */
   holding: boolean;
   steer: number;
@@ -18,7 +22,7 @@ export interface TouchState {
   trick: boolean;
 }
 
-export const touch: TouchState = { holding: false, steer: 0, drift: false, driftSide: 0, active: false, trick: false };
+export const touch: TouchState = { holding: false, rawSteer: 0, discarded: false, steer: 0, drift: false, driftSide: 0, active: false, trick: false };
 
 const itemQueue: ItemAction[] = [];
 const fingers = new Map<number, FingerGesture>();
@@ -38,6 +42,8 @@ export function updateTouch(now: number, kartDrifting: boolean) {
   touch.drift = driftRequest.update(now, wanted, kartDrifting);
   touch.driftSide = touch.drift && g ? g.driftSide : 0;
   // Si el derrape pedido se descartó, se gira como sin derrape (no con el contravolante remapeado).
+  touch.rawSteer = g?.plainSteer ?? 0;
+  if (driftRequest.takeDied()) touch.discarded = true;
   touch.steer = !g ? 0 : wanted && !touch.drift ? g.plainSteer : g.steer;
 }
 

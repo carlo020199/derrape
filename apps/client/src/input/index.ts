@@ -1,5 +1,6 @@
 import type { KartInput } from "@derrape/shared";
 import { settings } from "../ui/settings";
+import { fluidez } from "./fluidez";
 import { readGyroSteer } from "./gyro";
 import { readKeyboard } from "./keyboard";
 import { touch, updateTouch } from "./touch";
@@ -8,10 +9,14 @@ import { touch, updateTouch } from "./touch";
 export function readInput(kartDrifting = false): KartInput {
   const kb = readKeyboard();
   if (!touch.active) return kb;
-  updateTouch(performance.now(), kartDrifting);
+  const now = performance.now();
+  updateTouch(now, kartDrifting);
 
   // En móvil se acelera siempre (como en los juegos de karts para móvil).
   const steer = settings.gyro ? readGyroSteer() : touch.steer;
+  fluidez.steerSample(now, touch.rawSteer, touch.steer, touch.drift);
+  fluidez.driftSample(kartDrifting, touch.discarded);
+  touch.discarded = false;
   const trick = touch.trick;
   touch.trick = false;
   return {

@@ -126,6 +126,14 @@ export class DriftRequest {
   private since = -1;
   private started = false;
   private dead = false;
+  private died = false;
+
+  /** ¿Se descartó un derrape pedido desde la última vez que se preguntó? (para las métricas). */
+  takeDied(): boolean {
+    const d = this.died;
+    this.died = false;
+    return d;
+  }
 
   /** `wanted`: el dedo tiene el derrape armado. `kartDrifting`: el kart ya derrapa. Devuelve el `drift` a enviar. */
   update(nowMs: number, wanted: boolean, kartDrifting: boolean, bufferMs: number = TOUCH.driftBufferMs): boolean {
@@ -142,11 +150,13 @@ export class DriftRequest {
     }
     if (this.started) {
       this.dead = true;
+      this.died = true;
       return false;
     }
     if (this.since < 0) this.since = nowMs;
     if (nowMs - this.since > bufferMs) {
       this.dead = true;
+      this.died = true;
       return false;
     }
     return true;
