@@ -1,4 +1,6 @@
-ESTADO: COMPLETO
+ESTADO: PARCIAL
+
+Todo lo verificable desde el PC está hecho y en verde (F0–F6 en commits, PR #39 en borrador, 426 tests, typecheck, lint y build, piloto con derrapes en los 6 circuitos, humo de red del `slip`). Es PARCIAL solo porque las salidas de F3, F5 y F6 que dependen de un móvil real (tacto, métricas D1–D7, iOS, dos móviles) no se pueden comprobar desde aquí: las pasa Carlo con `docs/controles/PRUEBA_MOVIL.md`.
 
 Rama `release1/controles-01` (desde `release1/pulido-05` en 894b2d5), subida a origin. PR en borrador contra `release1/pulido-05`: https://github.com/carlo020199/derrape/pull/39 (sin fusionar). No se ha tocado `main`, ni `/workspace/derrape-release`, ni sus ramas. No se ha usado ninguna clave ni servicio de pago.
 
