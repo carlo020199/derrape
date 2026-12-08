@@ -3,7 +3,7 @@ ESTADO: PARCIAL
 Rama `release1/pulido-05`. `git fetch` hecho. No se tocó `main`, `desvan/*`, `/workspace/derrape-cc/repo` ni los stashes. `GEMINI_API_KEY` no se imprimió. La nota T3 anterior pasa a `NOCHE_T3_pulido05_2026-12-08_HECHO.md`.
 
 ## Qué se ha hecho
-- **Revisión C1–C10** en `docs/release-v1/HYDROGEN_PULIDO05.md`, con las 5 diferencias frente al 06/12 y una lista de 8 arreglos. **Hydrogen devolvió 429 (cuota diaria agotada), así que la nota es mía (Plan B) y está rotulada así.** Veredicto: NO PASA, solo por C7.
+- **Revisión C1–C10** en `docs/release-v1/HYDROGEN_PULIDO05.md`, con las 5 diferencias frente al 06/12 y una lista de 8 arreglos. **Hydrogen contestó** (a las 21:50; la primera llamada dio 429): su nota C1–C10 está íntegra en el documento, con mi lectura y el contraste. Hydrogen: NO PASA (fallan C1 5, C3 4, C7 4, C9 4; C10 sin datos). Mi lectura: NO PASA solo por C7.
 - **2 arreglos** sin tocar pista, física ni bot, 0 llamadas y 0 triángulos nuevos: parches de desgaste del asfalto (`materials.ts`) y turbo azul en #1FA896 (`groundBoost.ts`).
 - Efecto medido (región plana mayor, Lía, antes → después): a 9,96 → 9,02 · b 15,55 → 15,24 · d 16,80 → 14,93 · f 28,62 → 24,27 · vuelta-55 19,60 → 17,42 · vuelta-82 21,15 → 17,73; **b-eje empeora 18,35 → 26,13**. Mejora modesta, no resuelve C7.
 - Se probó limitar el tamaño de los farolillos cercanos (para que no tapen el HUD en c): sin efecto, descartado y revertido.
@@ -20,16 +20,16 @@ Rama `release1/pulido-05`. `git fetch` hecho. No se tocó `main`, `desvan/*`, `/
 
 ## Qué falta
 - C7: región plana mayor > 10 % en b, d, vuelta y derrape (calzada cercana y agua lisa). Siguiente paso: bandas toon en el agua.
-- Segunda opinión de Hydrogen cuando haya cuota (prompt en `/tmp/hyd5/prompt.txt`).
+- Hydrogen vio las capturas de ANTES de los dos arreglos; no se le han pasado las nuevas (cuota). Sus arreglos 3 (árboles en los márgenes) y 4 (cara en los postes) son los siguientes baratos.
 - fps reales en iPhone/Android: pendiente de prueba en dispositivo.
 
 ## Cómo comprobarlo
 `npm test`, `npm run lint`, `npm run build`, `npx vitest run packages/shared/src/race.test.ts -t "piloto automático"`; `BARRIDO=laguna-de-las-animas KARTS=8 DESDE=20 npx tsx scripts/medir-escena.ts`; `npm run capturas -- http://localhost:5173 docs/release-v1/capturas lia` (y `.../capturas/calavera-chispas calavera-chispas`).
 
 ## Bloqueos
-Hydrogen: 429 por cuota diaria del nivel gratuito. Sin otro bloqueo.
+Ninguno. Hydrogen dio 429 y 503 en los primeros intentos y contestó en el siguiente.
 
 ## Decisiones para Carlo
-- ¿Vale una nota de Plan B (mía) en lugar de la de Hydrogen? Conviene repasarla con Hydrogen o con Dalí cuando haya cuota.
+- Hydrogen suspende C1 y C3 y yo los apruebo con las cifras medidas; conviene que Dalí arbitre (los motivos están en el documento).
 - C7 no se cierra con parches de shader: ¿se acepta bajar la región plana con agua con ondas (arreglo 3) y, si no basta, relleno de colinas en el lado del lago?
 - El criterio del 10 % de región plana se mide con bloques de 16 px; con 4 px da más. Conviene fijar cuál vale.
