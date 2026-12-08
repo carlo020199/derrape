@@ -142,6 +142,14 @@ Cada fase termina con algo jugable, tests en verde y un commit. Prompts en `docs
   - [x] CN·Fase 5 — Asfalto pintado decorativo rosa y morado entre tramos (sin efecto de juego, 1 llamada de dibujo).
   - [x] CN·Fase 6 — Arte de fantasía del Desván (tema `desvan`: muebles gigantes, ambiente) + VFX/SFX de turbos (flechas animadas, destello, llamas por color, sonidos por código) + `PR.md`.
   - [ ] CN·Fases 7–8 — Cohete v2, pulido.
+- [x] **Controles V2** (rama `release1/controles-01`, PR en borrador; pendiente de prueba en móvil, ver `docs/controles/PRUEBA_MOVIL.md`):
+  - [x] F0 — medidor `npm run derrape` y medidas de partida (`docs/controles/medidas-antes.json`).
+  - [x] F1 — física V2 del derrape: ángulo de carrocería `driftSlip`, contravolante sin meseta (recto cruzado a 0,7, a tope abre −0,3·base), entrada suave, saltito 0,30 s / 0,40 m.
+  - [x] F2 — piloto automático con derrapes (`BotDriver.drift`): 6 circuitos con curva, 0 reapariciones, 0 frenazos.
+  - [x] F3 — entrada táctil: zona muerta reescalada, curva, filtro 1€, derrape con espera de 80 ms, contravolante remapeado, buffer de 120 ms.
+  - [x] F4 — el ángulo de carrocería real se dibuja y viaja por red (`NetKartState.slip?`).
+  - [x] F5 — sensibilidad del giro (70/80/100 px) y overlay de métricas de fluidez.
+  - [x] F6 — verificación, `docs/FISICAS.md`, `docs/controles/PRUEBA_MOVIL.md`.
 - [ ] **Después de la 1.0:** bots, contrarreloj con fantasma, circuitos espejo, más objetos.
 
 Consejo: aunque la 1.0 sea con todo el contenido, no esperes a tenerlo todo para probar: la sensación
