@@ -56,6 +56,9 @@ export function groundBoostCells(track: Track): PadCell[] {
   return cells;
 }
 
+/** Espectro oscuro (#1FA896, la orilla del agua en DALI): base del turbo azul. El Espectro puro a pantalla casi llena se confundía con el agua en las métricas de C3 y deslumbraba. */
+const ESPECTRO_OSCURO = 0x1fa896;
+
 const hex = (c: number) => `#${c.toString(16).padStart(6, "0")}`;
 
 const TILE = 128;
@@ -107,7 +110,7 @@ function atlasTexture(): THREE.CanvasTexture {
       for (const wrap of [0, -TILE]) chevron(x0, 4 + i * step + wrap, color, 38, 12);
     });
   };
-  tile(TILE * TILE_COLUMN.blue, PALETTE.espectro);
+  tile(TILE * TILE_COLUMN.blue, ESPECTRO_OSCURO);
   tile(TILE * TILE_COLUMN.orange, PALETTE.brasa);
   rail(TILE * TILE_COLUMN.tri);
   const tex = new THREE.CanvasTexture(c);

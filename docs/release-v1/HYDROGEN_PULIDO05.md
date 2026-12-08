@@ -1,0 +1,47 @@
+# Revisión C1–C10 · pulido-05 T3 (08/12/2026)
+
+**Quién responde: yo (Plan B), NO Hydrogen.** Se lanzó `gemini -m gemini-4-hydrogen` con las capturas de `docs/release-v1/capturas/` (Lía y Calavera Chispas, `ejemplo1`, `ejemplo2`, `DALI_direccion_arte.md`) y devolvió `429` (cuota diaria agotada en el nivel gratuito, «retry in ~11h49m»). Sin reintento. Las notas son mías sobre las capturas generadas desde `a5a8551` (antes de los dos arreglos) y las cifras salen de `metricas.json` y de `npm run medir`. Para relanzar a Hydrogen de día: `/tmp/hyd5/prompt.txt` (copias de las capturas incluidas; si `/tmp` se limpia, repetir con el prompt «tabla C1-C10 + 8 arreglos con impacto y coste»).
+
+## Nota C1–C10 (Lía; Calavera Chispas da lo mismo ±0,5)
+
+| Criterio | Nota | Pasa | Evidencia |
+|---|---:|---|---|
+| C1 Encuadre | 8 | Sí | Kart ≈ 33 % del ancho, centro ≈ 64 % de la altura, horizonte ≈ 35–39 % en a, b, c, d y Cresta. En a, b y vuelta solo se ve la nuca. |
+| C2 Color | 9 | Sí | Morado 72–94 % en carrera; casi negro 0,6–1,0 % (e-frontal 4,4 %, bajo el 5 %). |
+| C3 Laguna | 7 | Sí (b y d) | Agua: b 11,2 %, d 10,1 % (kart girado hacia el lago), c 11,9 % (incluye el turbo azul, no es toda agua); a 2,1 %, b-eje 2,5 %, d-eje 3,7 % (techo físico en el eje, ver `PENDIENTE.md`). La mancha llega al tercio medio (b: 10,5 % en tercio medio-superior). |
+| C4 Cielo | 7 | Sí | Luna de 13 % del ancho en a; degradado limpio; nubes con borde superior claro. En Cresta-700 la luna sale cortada por el borde. |
+| C5 Cálidos | 7,5 | Sí | a: 14 farolillos grandes (b: 4, d: 4); ninguno gris de lejos; escapes de Hueso con llama fija. |
+| C6 Bordes | 7 | Sí | En c se leen ≈ 12 postes-calavera con cuerda, bordillo bicolor y línea Espectro; el turbo ya no tiene cuñas moradas. Postes de tamaño pequeño. |
+| C7 Relleno lateral | 5,5 | **No** | Laterales con árboles, colinas o valla en todas. Pero la región plana mayor sale 9,0–9,6 % en a (bien), 7,2 % en c, y **14,9–15,2 % en b, 14,9 % en d, 17–19 % en vuelta y 22–26 % en derrape** (medida de 16 px; es la calzada cercana entre rodadas más el agua). |
+| C8 Pilotos | 8 | Sí | `seleccion-lia`: cabeza grande, ojos Llama, coleta Espectro, kart Hueso con morro de calavera; Calavera Chispas con kart oscuro y faros Llama; outline Noche. |
+| C9 Legibilidad | 5,5 | No | HUD con buen contraste. En carrera solo se ve la nuca; cuencas y dientes solo en selección y en `e-frontal`. |
+| C10 Técnico | 8 (provisional) | Sí | Peor encuadre con 8 karts: Laguna 93 133 tris (≤ 55 llamadas), Cresta 93 881 / 56, Tobogán 92 885 / 56 (límite 95 000 / 60). Tests, build, lint y bot en verde. Fps en iPhone: pendiente de Carlo. |
+
+**Veredicto: NO PASA.** Falla el obligatorio **C7** (región plana > 10 % en b, d, vuelta y derrape) y C9 no llega; cumplen C1, C2, C3, C8, C10. Opcionales: C4, C5, C6 sí, C9 no (3 de 4).
+
+## Las 5 diferencias principales frente a la revisión del 06/12 (C3 2, C6 4, C7 5)
+1. **C3 2 → 7.** El agua pasa de 0,6 % (b) y 1,9 % (d) a 11,2 % y 10,1 %, porque las tomas oficiales b y d miran con el kart girado hacia el lago y el terraplén ya no la tapa. En el eje (b-eje, d-eje) sigue en 2,5–3,7 %: no se arregló sin tocar el trazado.
+2. **C6 4 → 7.** En c hay ≈ 12 postes con cuerda (el 06/12: 0) y el turbo ya no hace z-fighting con el bordillo (`LIFT` 0,13 m + polygonOffset).
+3. **C7 5 → 5,5, con matiz.** Los laterales ya no están pelados (árboles en a, b, c, d), pero la región plana mayor **empeora** en b y d (14,9–15,2 % frente a 8,1 % y 9,0 %), porque el lado derecho pasó de colinas a agua lisa. Con los arreglos de esta noche baja 0,3–4,4 puntos en 11 de 12 tomas de Lía; sigue por encima del 10 %.
+4. **C5 6,5 → 7,5.** Los escapes de Lía llevan llama (el 06/12 eran dos puntos), los farolillos lejanos ya no se ven grises (sin niebla) y a tiene 14 grandes.
+5. **Asfalto / C2: rodadas.** El 06/12 eran 4–5 bandas casi Noche que dominaban el suelo; ahora son dos bandas anchas por carril, en morado oscuro suave, con casi negro ≤ 1 %. Morado en d: 83,9 % (era 88,9 %: más rodada, algo menos de morado puro; sigue ≫ 55 %).
+
+## Lista de arreglos (de esta revisión), por impacto/coste
+| # | Arreglo | Impacto | Coste | Triángulos / llamadas |
+|---|---|---|---|---|
+| 1 | Parches de desgaste en la calzada cercana para romper la región plana (C7), en el shader | Medio | Bajo | 0 / 0 |
+| 2 | Turbo azul en Espectro oscuro #1FA896: menos deslumbre y menos confusión con el agua | Bajo | Bajo | 0 / 0 |
+| 3 | Agua con bandas toon de ondas (C7 en b y d, a la derecha del kart) | Medio | Medio | 0 / 0 |
+| 4 | Giro de cabeza del piloto de 10–12° en recta (C9) | Bajo: de espaldas el giro no enseña la cara; haría falta un 3/4 de cámara | Medio | 0 / 0 |
+| 5 | Luna entera en Cresta-700 (fijar la luna al rumbo de la cámara) | Bajo | Medio | 0 / 0 |
+| 6 | Más farolillos en las curvas de Cresta | Bajo | Medio | + (instancias) |
+| 7 | Arco de `vuelta-25` con textura y cuencas | Bajo | Medio | + |
+| 8 | Quitar o mover los farolillos grandes que quedan detrás de «VUELTA» (c) | Bajo | Bajo-medio | 0 / 0 |
+
+**Elegidos: 1 y 2** (los más baratos sin tocar pista, física ni bot y sin subir llamadas ni triángulos). Se probó también limitar el tamaño de los farolillos cercanos (arreglo 8): sin efecto (los de c no están cerca, solo son grandes en pantalla), se descartó y no está en el código.
+
+## Qué se cambió y cuánto sirvió
+- `materials.ts` (asfalto de Ánimas): parches alargados de desgaste (+18 % / −14 % de luminosidad, ≈ 20 m × 2 m, borde corto, se desvanecen de 40 a 70 m). Región plana mayor, Lía, antes → después: a 9,96 → 9,02 · b 15,55 → 15,24 · c 7,47 → 7,16 · d 16,80 → 14,93 · e 14,62 → 13,38 · f 28,62 → 24,27 · g 26,13 → 23,64 · d-eje 19,91 → 19,60 · vuelta-25 19,91 → 18,98 · vuelta-55 19,60 → 17,42 · vuelta-82 21,15 → 17,73; **b-eje empeora, 18,35 → 26,13** (la región plana pasa a ser otra zona de la calzada). Mejora modesta: **no resuelve C7**.
+- `groundBoost.ts`: base del turbo azul en #1FA896. El agua medida en c baja solo 0,3 puntos (11,86 → 11,59) porque el detector usa también ese tono; el cambio es visual.
+- Calavera Chispas: región plana a −0,3/−5 puntos (a 9,64 → 9,02, d 15,87 → 13,69, f 28,31 → 23,33), b-eje 18,35 → 25,82.
+- Morado, casi negro, agua, llamadas y triángulos de las capturas: sin cambios apreciables (agua ±0,3).

@@ -192,6 +192,10 @@ float edgeW = smoothstep(0.5, 1.8, vRoad.z - abs(vRoad.x));
   float dot_ = (1.0 - smoothstep(rad - aa, rad + aa, length(fract(cell) - off))) * step(0.66, mh(ci + 8.8));
   mottle *= 1.0 + 0.04 * (mh(ci + 5.5) < 0.5 ? -1.0 : 1.0) * dot_ * smoothstep(6.0, 12.0, cam) * (1.0 - smoothstep(34.0, 56.0, cam)) * edgeW;
 }
+// Desgaste alargado: parches de asfalto pulido (+18 %) y más gastado (−14 %) estirados a lo largo de la pista (≈ 20 m × 2 m), con el borde corto
+// (toon, no degradado): rompen la calzada cercana en regiones de distinto tono (C7) sin grano fino. Se desvanecen a partir de 40 m.
+float wear = mn(vec2(vRoad.y * 0.05, vRoad.x * 0.45 + 17.0));
+mottle *= 1.0 + (0.18 * smoothstep(0.55, 0.58, wear) - 0.14 * (1.0 - smoothstep(0.34, 0.37, wear))) * (1.0 - smoothstep(40.0, 70.0, cam)) * edgeW;
 diffuseColor.rgb *= mottle;
 // Rodadas: dos bandas por carril (cada mitad de la calzada), anchas, con el borde suavizado, en morado oscuro suave
 // y baja opacidad (antes casi negras, hacia Noche #120F1E). Sin ruido: rompen el plano del asfalto cercano (C7) sin subir los lunares de ±4 %.

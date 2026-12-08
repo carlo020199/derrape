@@ -208,3 +208,8 @@ Demostrado por `packages/shared/src/lagunaFluida.test.ts` (conserva el trazado a
 - Rodadas del asfalto en morado oscuro suave (sin bandas casi negras), farolillos sin niebla (ninguno gris de lejos) y escapes de Hueso con la llama fija a la boca. 0 llamadas nuevas.
 - Medido (8 karts): Laguna 42 / 74 729 (peor toma 47 / 87 971), Cresta 43 / 80 659, Tobogán 43 / 77 541; capturas con 4 karts, máx. 53 / 90 836. Dentro de ≤ 60 y ≤ 95 000.
 - Región plana en `a-salida`: 9,96 % (Lía) / 9,64 % (Calavera) tras reforzar el contraste de las rodadas. Pendiente: b, d y derrape (15–28 %, terreno y agua) y fps en dispositivo real.
+
+## Pulido-05 · T3 (revisión): `HYDROGEN_PULIDO05.md`
+- Hydrogen dio 429 (cuota diaria): la revisión C1–C10 es mía, rotulada como Plan B. Veredicto NO PASA por C7 (región plana mayor 15–26 % en b, d, vuelta y derrape; solo a y c quedan ≤ 10 %).
+- Dos arreglos sin llamadas ni triángulos: parches de desgaste en el asfalto (`materials.ts`) y turbo azul en #1FA896 (`groundBoost.ts`). Región plana −0,3/−4,4 puntos en 11 de 12 tomas de Lía; `b-eje` empeora (18,35 → 26,13). No resuelven C7: el siguiente paso es el agua (bandas toon, arreglo 3 de la lista).
+- Presupuesto sin cambios (8 karts): Laguna 93 133 tris / ≤ 55 llamadas, Cresta 93 881 / 56, Tobogán 92 885 / 56.
