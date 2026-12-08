@@ -261,6 +261,23 @@ describe("carrera", () => {
     expect(room.snapshot(sim.now).karts.find((k) => k.id === "a")!.position).toBe(2);
   });
 
+  it("el ángulo de carrocería `slip` es opcional y se acota a [-1, 1]; un valor no numérico descarta el estado", async () => {
+    const { room, now } = await racingRoom();
+    const kartA = () => room.snapshot(now).karts.find((k) => k.id === "a");
+    room.onState("a", net(0, 0), now);
+    expect(kartA()!.s.slip).toBeUndefined(); // cliente antiguo: sin slip
+    room.onState("a", { ...net(0, 0), slip: 0.5 }, now);
+    expect(kartA()!.s.slip).toBe(0.5);
+    room.onState("a", { ...net(0, 0), slip: 9 }, now);
+    expect(kartA()!.s.slip).toBe(1);
+    room.onState("a", { ...net(0, 0), slip: -9 }, now);
+    expect(kartA()!.s.slip).toBe(-1);
+    room.onState("a", { ...net(0, 0), slip: 0.2 }, now);
+    room.onState("a", { ...net(0, 0), slip: Number.NaN }, now);
+    room.onState("a", { ...net(0, 0), slip: "mucho" as unknown as number }, now);
+    expect(kartA()!.s.slip).toBe(0.2); // los dos últimos se ignoran
+  });
+
   it("ignora estados con datos basura", async () => {
     const { room, now } = await racingRoom();
     room.onState("a", { ...net(0, 0), x: Number.NaN }, now);

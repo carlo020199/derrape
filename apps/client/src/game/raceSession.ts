@@ -639,6 +639,7 @@ export function createRaceSession(view: GameView, opts: SessionOptions): RaceSes
       hop: hopHeight(s),
       y: player.y,
       vy: s.vy,
+      slip: Math.round(s.driftSlip * 1000) / 1000,
       boosting: isBoosting(s),
       spinning: s.spinTime > 0,
       shield: s.shieldTime > 0,
@@ -801,6 +802,9 @@ export function createRaceSession(view: GameView, opts: SessionOptions): RaceSes
     view: {
       driftDir: number;
       driftSteer?: number;
+      /** Ángulo real de la carrocería (rad). Si falta, el ángulo fijo de siempre. `slipSmooth`: llega ya suavizado (jugador local). */
+      slip?: number;
+      slipSmooth?: boolean;
       level: number;
       spinning: boolean;
       boosting: boolean;
@@ -818,8 +822,9 @@ export function createRaceSession(view: GameView, opts: SessionOptions): RaceSes
     // Orientación final del kart ANTES de pintar el fuego: si no, las llamas salen con la pose sin
     // suavizar ni peraltar y barren alrededor del escape en cada curva.
     orientKart(m.root, r, heading, tilt.pitch, tilt.bank, dt);
-    const slip = driftVisualSlip({ driftDir: view.driftDir, driftSteer: view.driftSteer ?? 0 });
-    r.driftVisual += (slip - r.driftVisual) * Math.min(1, dt * 10);
+    // El ángulo real viene del modelo (jugador local: ya suavizado) o de la red; sin él, el ángulo fijo de siempre.
+    const slip = view.slip ?? driftVisualSlip({ driftDir: view.driftDir, driftSteer: view.driftSteer ?? 0 });
+    r.driftVisual = view.slipSmooth ? slip : r.driftVisual + (slip - r.driftVisual) * Math.min(1, dt * 10);
     // Trompo: dos vueltas completas mientras dura.
     r.spinVisual = view.spinning ? r.spinVisual + dt * Math.PI * 4 : 0;
     m.body.rotation.y = r.driftVisual + r.spinVisual;
@@ -875,7 +880,7 @@ export function createRaceSession(view: GameView, opts: SessionOptions): RaceSes
         s.z,
         s.heading,
         { pitch, bank: air ? 0 : (rem.bank * Math.PI) / 180 },
-        { driftDir: s.driftDir, level: s.driftLevel, spinning: s.spinning, boosting: s.boosting, shield: s.shield, shieldLeft: 8, finished: rem.finished },
+        { driftDir: s.driftDir, slip: s.slip, level: s.driftLevel, spinning: s.spinning, boosting: s.boosting, shield: s.shield, shieldLeft: 8, finished: rem.finished },
         dt,
         time,
       );
@@ -1000,6 +1005,9 @@ export function createRaceSession(view: GameView, opts: SessionOptions): RaceSes
           : {
               driftDir: s.driftDir,
               driftSteer: s.driftSteer,
+              slip: s.driftSlip,
+              // El modelo ya lo suaviza (constante de tiempo propia): no se suaviza otra vez al dibujar.
+              slipSmooth: true,
               level: driftLevel(s),
               spinning: s.spinTime > 0,
               boosting: isBoosting(s),

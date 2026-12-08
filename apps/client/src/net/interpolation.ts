@@ -52,6 +52,8 @@ export class SnapshotBuffer {
           hop: a.s.hop + (b.s.hop - a.s.hop) * u,
           y: (a.s.y ?? 0) + ((b.s.y ?? 0) - (a.s.y ?? 0)) * u,
           vy: (a.s.vy ?? 0) + ((b.s.vy ?? 0) - (a.s.vy ?? 0)) * u,
+          // Sin `slip` en alguno de los dos (cliente antiguo), se queda como venga en el más nuevo.
+          slip: a.s.slip !== undefined && b.s.slip !== undefined ? a.s.slip + (b.s.slip - a.s.slip) * u : b.s.slip,
         };
       }
     }

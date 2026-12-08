@@ -278,7 +278,8 @@ export class RaceLogic {
   onState(id: string, s: NetKartState, now: number): void {
     const p = this.players.get(id);
     if (!p || !p.racing || !isValidState(s)) return;
-    p.state = s;
+    // El ángulo de la carrocería solo se dibuja: se acota para que un cliente raro no mande rarezas a los demás.
+    p.state = typeof s.slip === "number" ? { ...s, slip: Math.max(-1, Math.min(1, s.slip)) } : s;
     if (p.kart) {
       const k = p.kart.state;
       k.x = s.x;
@@ -479,6 +480,7 @@ function isValidState(s: unknown): s is NetKartState {
     ["x", "z", "heading", "speed", "driftDir", "driftLevel", "hop", "respawns"].every(finite) &&
     optional("y") &&
     optional("vy") &&
+    optional("slip") &&
     Math.abs(o.speed as number) < 200 &&
     Math.abs((o.y as number) ?? 0) < 500 &&
     Math.abs((o.vy as number) ?? 0) < 80
