@@ -150,7 +150,6 @@ export function deriveTuning(base: KartTuning, stats: KartStats, driftChargeMult
     turnRate: base.turnRate * turn,
     driftTurnBase: base.driftTurnBase * turn,
     driftTurnClose: base.driftTurnClose * turn,
-    driftTurnOpen: base.driftTurnOpen * turn,
     driftChargeMult: base.driftChargeMult * driftChargeMult,
   };
 }
