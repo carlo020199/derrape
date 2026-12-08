@@ -207,4 +207,4 @@ Demostrado por `packages/shared/src/lagunaFluida.test.ts` (conserva el trazado a
 ## Pulido-05 · T3: rodadas, farolillos y escapes (rama `release1/pulido-05`)
 - Rodadas del asfalto en morado oscuro suave (sin bandas casi negras), farolillos sin niebla (ninguno gris de lejos) y escapes de Hueso con la llama fija a la boca. 0 llamadas nuevas.
 - Medido (8 karts): Laguna 42 / 74 729 (peor toma 47 / 87 971), Cresta 43 / 80 659, Tobogán 43 / 77 541; capturas con 4 karts, máx. 53 / 90 836. Dentro de ≤ 60 y ≤ 95 000.
-- Pendiente: región plana de 10,3–10,6 % en `a-salida` (objetivo ≤ 10 %), y fps en dispositivo real.
+- Región plana en `a-salida`: 9,96 % (Lía) / 9,64 % (Calavera) tras reforzar el contraste de las rodadas. Pendiente: b, d y derrape (15–28 %, terreno y agua) y fps en dispositivo real.

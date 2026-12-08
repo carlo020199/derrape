@@ -13,7 +13,7 @@ ESTADO: PARCIAL
 - Batería: `npm test` 377 en verde, `npm run build`, `npm run lint` y test del bot en verde.
 - `KARTS=8 TOMAS=1 npm run medir` (llamadas / triángulos): Laguna parrilla 42 / 74 729; peor toma `vuelta-25` 47 / 87 971; Cresta 43 / 80 659; Tobogán 43 / 77 541. Todos ≤ 60 y ≤ 95 000. Pareja máxima de cerca 9 978 (≤ 10 000), lejos 586.
 - `renderer.info` en las capturas (4 karts): máx. 53 llamadas / 90 836 triángulos (Lía `b-eje`); Calavera máx. 50 / 88 208.
-- Región plana mayor (C7 aproximado): Lía `a-salida` 10,58 %, Calavera 10,27 %, `c-curva-valla` 7,47 %; en `b-recta-campanario` 16,8 % y en tomas de eje/derrape 22–31 %.
+- Región plana mayor (C7 aproximado): Lía `a-salida` 9,96 %, Calavera 9,64 %, `c-curva-valla` 7,47 %; `b-recta-campanario` 15,5 %, `d-laguna` 16,8 %, derrape 28 %.
 
 ## Archivos producidos (rutas absolutas)
 - /workspace/derrape-release/apps/client/src/render/materials.ts, animasProps.ts, kartSkins.ts
@@ -22,12 +22,15 @@ ESTADO: PARCIAL
 - /workspace/derrape-release/NOCHE_T3_HECHO.md, NOCHE_T3_pulido04_HECHO.md
 
 ## Qué falta
-- La región plana ≤ 10 % no se cumple en todas las tomas: `a-salida` roza (10,58 / 10,27 %) y las tomas de eje y derrape quedan en 22–31 %. No viene de las rodadas sino del terreno morado liso y del agua; no lo he tocado para no gastar triángulos (el pico está en 90 836 de 95 000).
+- Región plana ≤ 10 % solo en `a-salida` (9,96 / 9,64 %); b, d, e, f, g y tomas de eje/vuelta siguen en 15–28 % (terreno liso y agua).
 - fps reales en iPhone/Android: pendiente de prueba en dispositivo.
 
-## Intentos fallidos con la región plana (segunda pasada)
-- Diagnóstico: en `a-salida` (cámara a −16 m, detrás de la salida) la región plana es el suelo ancho a los dos lados de la tira de chevrones: bloques de 64 px con σ ≈ 0,00 (píxel constante 47,26,97). Cambiar `RUTS.dark/core`, el color de las rodadas, la densidad de manchas de aceite y añadir una ondulación de ±7–15 % en `mottle` (con y sin `edgeW`) dejó la métrica en 10,27–10,58 %: esa zona no responde a las variables del shader de asfalto que toqué. Todo revertido; el estado commiteado es el de antes.
-- Siguiente paso sugerido: identificar con `__escena` qué malla pinta ese suelo (ocultando mallas por nombre) y variarle el color por vértice.
+## Región plana: resuelta en `a-salida` (segunda pasada)
+- Causa: las rodadas existían, pero casi no se notaban: el color del asfalto lo da sobre todo el emisivo y solo bajaba a la mitad bajo la rodada (8 % más oscuro), así que los bloques de 64 px quedaban con σ < 0,03 y la región plana a los lados de la tira de chevrones medía 10,58 %.
+- Cambio (solo shader de `materials.ts`, 0 llamadas): rodadas con borde más nítido (`soft` 0,03, `fwidth × 0,8`), tercera banda lateral (`RUTS.edge` 0,8, `half` 0,25), `dark` 0,5 / `core` 0,15, color #1C1042 aprox. y el emisivo baja con `1 − 0,8·rodada`. Siguen moradas, sin negro (casi negro 0,94 % en `a-salida`, igual que antes).
+- Resultado: `a-salida` **9,96 %** (Lía) y **9,64 %** (Calavera), ≤ 10 %. También mejoran: b 16,8 → 15,5, d 22,4 → 16,8, b-eje 27,1 → 18,4, d-eje 24,9 → 19,9, f-derrape 31,1 → 28,6.
+- Siguen por encima de 10 % las tomas b, d, e, f, g y las de eje/vuelta (15–28 %): ahí la región plana grande es terreno liso o agua, no asfalto, y no la he tocado.
+- Batería en verde (377 tests, build, lint, bot); `KARTS=8 TOMAS=1 npm run medir` sin cambios: Laguna 42 / 74 729 (peor toma 47 / 87 971), Cresta 43 / 80 659, Tobogán 43 / 77 541.
 
 ## Cómo comprobarlo
 - `npm test && npm run build && npm run lint && npx vitest run packages/shared/src/race.test.ts -t "piloto automático"`
@@ -38,5 +41,5 @@ ESTADO: PARCIAL
 - Ninguno.
 
 ## Decisiones para Carlo
-- ¿Aceptas la región plana de 10–11 % en `a-salida` (resto de tomas en 7–31 %)? Bajarla pide más detalle en terreno/agua, que cuesta triángulos.
+- ¿Quieres que lleve también las tomas b, d y de derrape a ≤ 10 %? Pide variar el color del terreno liso y del agua cerca de la cámara (solo shader, sin triángulos).
 - Hay un `docs/release-v1/NOCHE_T3_HECHO_pulido05_previo.md` sin seguimiento (copia de la nota de pulido-04); no lo he commiteado, bórralo si sobra.

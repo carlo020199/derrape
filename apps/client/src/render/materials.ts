@@ -120,7 +120,7 @@ function animasAsphaltGradient(): THREE.DataTexture {
  * Rodadas oscuras del asfalto de Ánimas, dos por carril: centro de cada banda como fracción del semiancho de la calzada,
  * semiancho de la banda (m), borde suavizado (m), oscuro en el borde (fracción hacia Noche) y cuánto más oscuro es el centro.
  */
-export const RUTS = { inner: 0.1, outer: 0.45, half: 0.35, soft: 0.08, dark: 0.42, core: 0.1 };
+export const RUTS = { inner: 0.1, outer: 0.45, edge: 0.8, half: 0.25, soft: 0.03, dark: 0.5, core: 0.15 };
 
 /**
  * Asfalto de Ánimas, todo en el shader y sin triángulos extra:
@@ -142,6 +142,7 @@ function mottle(mat: THREE.MeshToonMaterial) {
         `#include <common>
 #define RUT_IN ${RUTS.inner.toFixed(3)}
 #define RUT_OUT ${RUTS.outer.toFixed(3)}
+#define RUT_EDGE ${RUTS.edge.toFixed(3)}
 #define RUT_HALF ${RUTS.half.toFixed(3)}
 #define RUT_SOFT ${RUTS.soft.toFixed(3)}
 #define RUT_DARK ${RUTS.dark.toFixed(3)}
@@ -196,14 +197,14 @@ diffuseColor.rgb *= mottle;
 // y baja opacidad (antes casi negras, hacia Noche #120F1E). Sin ruido: rompen el plano del asfalto cercano (C7) sin subir los lunares de ±4 %.
 // Lateral en mundo desde el eje del anillo (no vRoad.x interpolado, que se quiebra en la Ese).
 float laneX = abs(dot(vWP.xz - vAxis.xy, normalize(vAxis.zw)));
-float rutSoft = max(RUT_SOFT, fwidth(laneX) * 1.5);
+float rutSoft = max(RUT_SOFT, fwidth(laneX) * 0.8);
 float ruts = 0.0;
-for (int r = 0; r < 2; r++) {
-  float bd = abs(laneX - (r == 0 ? RUT_IN : RUT_OUT) * vRoad.z);
+for (int r = 0; r < 3; r++) {
+  float bd = abs(laneX - (r == 0 ? RUT_IN : r == 1 ? RUT_OUT : RUT_EDGE) * vRoad.z);
   ruts = max(ruts, (1.0 - smoothstep(max(RUT_HALF - rutSoft, 0.0), RUT_HALF, bd)) * (RUT_DARK + RUT_CORE * (1.0 - bd / RUT_HALF)));
 }
 ruts *= step(0.3, vRoad.z);
-diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.0090, 0.0060, 0.0370), ruts);
+diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.0070, 0.0045, 0.0260), ruts);
 // Línea guía Espectro #3FF2C8 a ~0,5 m del borde (ejemplo1): fina, nítida, y más ancha de lo que mide un píxel para que no desaparezca lejos.
 float edgeD = vRoad.z - abs(vRoad.x);
 float lineW = max(0.1, fwidth(edgeD) * 1.1);
@@ -211,7 +212,7 @@ float guide = (1.0 - smoothstep(lineW, lineW * 1.5, abs(edgeD - 0.55))) * step(0
 diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.05, 0.88, 0.58) * 0.5, guide);`,
       )
       // El emisivo aporta casi toda la luz del asfalto: también lleva las manchas.
-      .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance *= mottle * (1.0 - 0.5 * ruts);\ntotalEmissiveRadiance = mix(totalEmissiveRadiance, vec3(0.05, 0.88, 0.58) * 0.85, guide);");
+      .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance *= mottle * (1.0 - 0.8 * ruts);\ntotalEmissiveRadiance = mix(totalEmissiveRadiance, vec3(0.05, 0.88, 0.58) * 0.85, guide);");
   };
   return mat;
 }
