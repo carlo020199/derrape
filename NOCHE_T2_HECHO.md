@@ -9,7 +9,9 @@ Rama `release1/pulido-06` (encima de T1). No se tocó `main`, `/workspace/derrap
   - **dos capas finas solo cerca de la cámara**: damero de 1,25 m (fuera a 9–16 m) y de 0,4 m (fuera a 4–8 m). Sin ellas el asfalto bajo el kart seguía en regiones de 200+ px (tomas e, f, g).
   - Desviación respecto a lo pedido: el contraste se aplica como **luz emisiva aditiva**, no multiplicando el color. Multiplicar daba una diferencia de ~0,03 en luminancia y la métrica (σ absoluta < 0,03 por bloque de 64 px) no bajaba; los tonos renderizados no son literalmente los hex.
 - **Toma b con giro −10°** (`foto: "80,-7,-10"` en `scripts/capturas-release.ts`; antes −18°).
-- **Hydrogen**: una llamada (`gemini -m gemini-4-hydrogen`, con `GEMINI_CLI_TRUST_WORKSPACE=true`): 503 y luego cuota diaria agotada. **No hay revisión de Hydrogen.** Revisión propia (Plan B, no es de Hydrogen) abajo.
+- **Calavera Chispas** regenerada en `docs/screenshots/release1/calavera-chispas/`: región plana a 0,93 · 5,29 · 1,24 · 2,80 · 5,60 (e) · 3,11 (f) · 1,24 (g) % (máx. 5,6 %).
+- **Base:** `release1/pulido-05` es ancestro de HEAD (verificado con `git merge-base`), con T1 debajo.
+- **Hydrogen** (2 intentos, ambos 503/429) (`gemini -m gemini-4-hydrogen`, con `GEMINI_CLI_TRUST_WORKSPACE=true`): 503 y luego cuota diaria agotada. **No hay revisión de Hydrogen.** Revisión propia (Plan B, no es de Hydrogen) abajo.
 
 ## Medidas antes/después (Lía, región plana contigua mayor, bloques de 64 px, % de pantalla)
 "Antes" = HEAD de pulido-06 con la toma b ya a −10° (en −18° daba 4,98 % en b).
@@ -40,13 +42,13 @@ Todas ≤ 5,3 % (objetivo ≤ 9 %). Bloques planos totales (σ < 0,03): a 12,5�
 
 ## Qué falta
 - fps reales en iPhone/Android (pendiente de prueba en dispositivo). Coste añadido: unas decenas de ALU en el fragmento de la calzada, solo en el asfalto.
-- Las capturas solo de Lía; Calavera no se regeneró en este turno.
 
 ## Cómo comprobarlo
 `npm run dev -w @derrape/client` y `VUELTA=0 npm run capturas -- http://localhost:5173 docs/screenshots/release1 lia`; leer `c7_regionPlanaMayorPctPantalla` en `metricas.json`. `npm test` (378), `npm run lint`, `npm run build` y el bot «piloto automático» en verde.
 
 ## Bloqueos
-- Hydrogen no disponible (503 / cuota diaria).
+- Hydrogen no disponible (503 / cuota diaria) en dos intentos: criterio no cumplible esta noche.
+- fps en móvil: solo proxy (`renderer.info`, `npm run medir`, ms/fotograma por software); falta prueba en iPhone.
 
 ## Decisiones para Carlo
 - ¿Te vale el damero fino cerca de la cámara (1,25 m y 0,4 m), que no es «cada 2–3 m» literal? Sin él, e/f/g no bajaban de 9 %. Si lo quitas, basta con borrar los dos bloques `fq`/`gq` de `BANDAS_GLSL`.
