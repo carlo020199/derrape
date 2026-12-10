@@ -25,7 +25,8 @@ Rama `release1/pulido-06`. No se tocó `main`, `/workspace/derrape-cc/repo` ni h
 ## Qué falta
 - **Reparto exacto de la orilla (8-10 %) y del centro (30-40 %) no conseguido.** En la vista solo se ve la franja cercana a la orilla, y la malla del terreno es gruesa (7,6 m), así que `aEdge` salta a escalones. Umbrales (0,05 y 0,2) calibrados a ojo: la orilla sale ~15 % en d-laguna pero casi 0 en b-recta y b-eje, y el centro sale entre 24 y 53 %. Hace falta una malla de agua más fina o una distancia a la orilla por píxel.
 - Pruebas de fps en iPhone/Android: pendiente de prueba en dispositivo.
-- **Revisión de Hydrogen: no hecha.** No encontré el script ni una forma de llamarlo sin clave en este turno. Queda sin contrastar.
+- **Revisión de Hydrogen: intentada y no obtenida.** `gemini -m gemini-4-hydrogen` (con `GEMINI_CLI_TRUST_WORKSPACE=true`, capturas en `/tmp/hyd6/`) dio 503 y después 429: cuota diaria del plan gratuito agotada (20 peticiones/día; reintento en ~15 h). No se usó ningún servicio de pago. Queda sin contrastar; hay que repetirla con cuota.
+- Intento extra de ajustar la orilla con la distancia exacta al arcén (`roadD`): empeoró d-laguna (orilla 40-60 %) porque la malla de 7,6 m interpola de 0 a s en toda una celda, y la perspectiva multiplica la franja cercana. Revertido. Con la malla actual los porcentajes por captura no se pueden fijar; hace falta malla más fina.
 - La espuma de 2,5 px no se midió en píxeles sobre las capturas.
 - `medidas.json` no se actualizó (no cambian llamadas ni triángulos).
 
