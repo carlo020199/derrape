@@ -1,5 +1,7 @@
-ESTADO: COMPLETO
+ESTADO: PARCIAL
 
+
+Motivo de PARCIAL: sin revisión de Hydrogen (503/429), sin fps medidos en dispositivo y tonos aplicados como luz aditiva con capas finas cerca de la cámara (no literal #3A3352/#2A2440 cada 2–3 m). La región plana (≤ 5,6 %), la toma b a −10°, los tests, el lint, el build y el bot sí cumplen.
 Rama `release1/pulido-06` (encima de T1). No se tocó `main`, `/workspace/derrape-cc/repo` ni hubo merges. No se imprimió `GEMINI_API_KEY`.
 
 ## Qué se ha hecho
