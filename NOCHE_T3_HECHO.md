@@ -11,8 +11,8 @@ Rama `release1/pulido-06`. No se tocó `main`, `/workspace/derrape-cc/repo` ni h
 - Verde: `npm test` (378), `npm run lint`, `npm run build` y el bot «piloto automático».
 
 ## Medidas
-- Reparto del agua en las capturas (clasificación por color, franja 38-78 % de alto sin el kart). Antes: toda el agua visible en #3FF2C8. Después (orilla / medio / centro): b-recta 0,2 / 62 / 38 % · d-laguna 15,5 / 60 / 24 % · b-eje 0,8 / 46 / 53 %.
-- C7 (región plana mayor, Lía): a 0,93 · b 5,29 · c 1,24 · d 2,18 · f 3,11 · b-eje 1,24 · d-eje 1,24 · vuelta 0,93-1,56 %. Todas ≤ 10 % (antes en pulido-05: b 15,2, d 14,9, f 24,3). Calavera: máx 5,6 % (e-frontal).
+- Reparto del agua en las capturas (clasificación por color, franja 38-78 % de alto sin el kart; orilla / medio / centro). Antes: todo #3FF2C8. Después (ancho local con ventana ±10 celdas, umbrales s 0,08 y 0,18): b-eje **9,1 / 54 / 37 % (cumple)** · b-recta 22 / 52 / 26 · c-curva 41 / 28 / 32 · d-laguna 58 / 28 / 14 · d-eje 57 / 34 / 9.
+- C7 (región plana mayor, Lía): a 0,93 · b 5,29 · c 1,24 · d 1,87 · f 3,11 · b-eje 1,24 · d-eje 1,24 · vuelta 0,93-1,56 %. Todas ≤ 10 % (antes en pulido-05: b 15,2, d 14,9, f 24,3). Calavera: máx 5,6 % (e-frontal).
 - Escena: llamadas y triángulos iguales que antes (a-salida 51 / 89 606; Calavera 48 / 87 760). Laguna ≤ 93 133 triángulos según `medir-escena`, igual que en pulido-05.
 
 ## Archivos producidos (rutas absolutas)
@@ -23,10 +23,10 @@ Rama `release1/pulido-06`. No se tocó `main`, `/workspace/derrape-cc/repo` ni h
 - /workspace/derrape-release/NOCHE_T3_HECHO.md y NOCHE_T3_pulido05_final_HECHO.md
 
 ## Qué falta
-- **Reparto exacto de la orilla (8-10 %) y del centro (30-40 %) no conseguido.** En la vista solo se ve la franja cercana a la orilla, y la malla del terreno es gruesa (7,6 m), así que `aEdge` salta a escalones. Umbrales (0,05 y 0,2) calibrados a ojo: la orilla sale ~15 % en d-laguna pero casi 0 en b-recta y b-eje, y el centro sale entre 24 y 53 %. Hace falta una malla de agua más fina o una distancia a la orilla por píxel.
+- **Reparto del agua solo cumple en b-eje.** En las tomas con el agua pegada a la calzada (d, c) la franja cercana domina la pantalla por la perspectiva y la orilla sale 40-58 % del agua visible; con los umbrales «puros» (0,18 / 0,65) la orilla ocupaba 47-83 %. Hace falta malla más fina o umbrales por toma. Umbrales actuales en `animas.ts`.
 - Pruebas de fps en iPhone/Android: pendiente de prueba en dispositivo.
 - **Revisión de Hydrogen: intentada y no obtenida.** `gemini -m gemini-4-hydrogen` (con `GEMINI_CLI_TRUST_WORKSPACE=true`, capturas en `/tmp/hyd6/`) dio 503 y después 429: cuota diaria del plan gratuito agotada (20 peticiones/día; reintento en ~15 h). No se usó ningún servicio de pago. Queda sin contrastar; hay que repetirla con cuota.
-- Intento extra de ajustar la orilla con la distancia exacta al arcén (`roadD`): empeoró d-laguna (orilla 40-60 %) porque la malla de 7,6 m interpola de 0 a s en toda una celda, y la perspectiva multiplica la franja cercana. Revertido. Con la malla actual los porcentajes por captura no se pueden fijar; hace falta malla más fina.
+- Probé también la distancia exacta al arcén: empeoró d-laguna y lo revertí.
 - La espuma de 2,5 px no se midió en píxeles sobre las capturas.
 - `medidas.json` no se actualizó (no cambian llamadas ni triángulos).
 

@@ -434,7 +434,7 @@ export function lagoonWaterGeometry(shape: LagoonShape, grid: Float32Array, wate
     }
   }
   // Posición a lo ancho del agua (0 en la orilla, 1 a mitad del ancho local): distancia a la orilla en metros (con la fracción exacta del cruce en las
-  // aristas con tierra, y propagada en dos pasadas) dividida por su máximo en una ventana de ±3 celdas (≈ la mitad del ancho del agua en esa zona).
+  // aristas con tierra, y propagada en dos pasadas) dividida por su máximo en una ventana de ±10 celdas (≈ la mitad del ancho del agua en esa zona).
   const dist = new Float32Array(W * W).fill(1e9);
   const dirs: [number, number, number][] = [[1, 0, step], [0, 1, stepZ], [1, 1, Math.hypot(step, stepZ)], [1, -1, Math.hypot(step, stepZ)]];
   for (let j = 0; j <= n; j++) {
@@ -468,7 +468,7 @@ export function lagoonWaterGeometry(shape: LagoonShape, grid: Float32Array, wate
     }
   }
   const edge = new Float32Array(W * W);
-  const R = 3;
+  const R = 10;
   for (let j = 0; j <= n; j++) {
     for (let i = 0; i <= n; i++) {
       const k = j * W + i;
@@ -750,17 +750,17 @@ void main() {
   if (vDepth < 0.0) discard;
   vec2 q = vXZ * 0.16;
   float n = vnoise(q + vec2(uTime * 0.12, uTime * 0.07)) * 0.6 + vnoise(q * 2.3 - vec2(uTime * 0.18, -uTime * 0.1)) * 0.4;
-  // Reparto por ancho de agua (pulido-06): s = vEdge (0 en la orilla, 1 a mitad del ancho local del agua). Umbrales calibrados con las capturas 390×844: #1FA896 en s < 0,05 y #7FFFE0 en s ≥ 0,2,
-  // lo que da en vista ~9-15 % de orilla y ~25-40 % de centro (la vista solo ve la franja cercana a la orilla, no el ancho entero); #3FF2C8 entre medias.
+  // Reparto por ancho de agua (pulido-06): s = vEdge (0 en la orilla, 1 a mitad del ancho local del agua), w = s / 2 es la fracción del ancho desde la orilla.
+  // Umbrales calibrados con las capturas: #1FA896 en s < 0,08, #7FFFE0 en s ≥ 0,18 (la vista solo ve la franja cercana a la orilla) y #3FF2C8 entre medias.
   float s = clamp(vEdge + (n - 0.5) * 0.04, 0.0, 1.0);
   vec3 shore = vec3(0.122, 0.659, 0.588);
   vec3 mid = vec3(0.247, 0.949, 0.784);
   vec3 deep = vec3(0.498, 1.0, 0.878);
-  vec3 col = mix(shore, mid, step(0.05, s));
-  col = mix(col, deep, step(0.2, s));
+  vec3 col = mix(shore, mid, step(0.08, s));
+  col = mix(col, deep, step(0.18, s));
   // Una sola onda de #3FF2C8 dentro del centro, cortada en escalón (toon), para que el lago ancho no sea una losa lisa sin salir de la paleta.
   float w = sin((vXZ.x * 0.35 + vXZ.y * 0.28) + n * 6.0 - uTime * 1.3);
-  col = mix(col, mid, step(0.8, w * 0.5 + 0.5) * step(0.2, s));
+  col = mix(col, mid, step(0.8, w * 0.5 + 0.5) * step(0.18, s));
   // Espuma en la línea de contacto con la tierra: 2,5 píxeles de pantalla, medidos con la pendiente de la profundidad.
   col = mix(col, deep, 1.0 - step(2.5 * fwidth(vDepth), vDepth));
   gl_FragColor = vec4(col, 1.0);
