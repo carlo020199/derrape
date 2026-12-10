@@ -415,6 +415,7 @@ export function lagoonWaterGeometry(shape: LagoonShape, grid: Float32Array, wate
   const depth = new Float32Array(W * W);
   const level = new Float32Array(W * W);
   const near = new Uint8Array(W * W);
+  const wet = new Float32Array(W * W); // como `depth`, pero la calzada y el arcén cuentan como tierra (orilla de la pista)
   for (let j = 0; j <= n; j++) {
     for (let i = 0; i <= n; i++) {
       const k = j * W + i;
@@ -427,12 +428,62 @@ export function lagoonWaterGeometry(shape: LagoonShape, grid: Float32Array, wate
         if (Math.abs(c.lateral) < c.width / 2 + track.verge) level[k] = Math.min(level[k]!, surfaceY({ y: c.y, lateral: Math.sign(c.lateral) * Math.min(Math.abs(c.lateral), c.width / 2), bank: c.bank }) - 0.3);
       }
       depth[k] = level[k]! - grid[k]!;
+      wet[k] = depth[k]!;
+      if (track && Math.abs(closestPoint(track, x0 + i * step, z0 + j * stepZ).lateral) < closestPoint(track, x0 + i * step, z0 + j * stepZ).width / 2 + track.verge) wet[k] = -0.5;
       near[k] = d < 6 ? 1 : 0;
+    }
+  }
+  // Posición a lo ancho del agua (0 en la orilla, 1 a mitad del ancho local): distancia a la orilla en metros (con la fracción exacta del cruce en las
+  // aristas con tierra, y propagada en dos pasadas) dividida por su máximo en una ventana de ±3 celdas (≈ la mitad del ancho del agua en esa zona).
+  const dist = new Float32Array(W * W).fill(1e9);
+  const dirs: [number, number, number][] = [[1, 0, step], [0, 1, stepZ], [1, 1, Math.hypot(step, stepZ)], [1, -1, Math.hypot(step, stepZ)]];
+  for (let j = 0; j <= n; j++) {
+    for (let i = 0; i <= n; i++) {
+      const k = j * W + i;
+      if (wet[k]! <= 0) {
+        dist[k] = 0;
+        continue;
+      }
+      for (const [di, dj, len] of [[1, 0, step], [-1, 0, step], [0, 1, stepZ], [0, -1, stepZ]] as const) {
+        const ii = i + di;
+        const jj = j + dj;
+        if (ii < 0 || jj < 0 || ii > n || jj > n) continue;
+        const m = wet[jj * W + ii]!;
+        if (m <= 0) dist[k] = Math.min(dist[k]!, (len * wet[k]!) / (wet[k]! - m));
+      }
+    }
+  }
+  for (let pass = 0; pass < 2; pass++) {
+    for (let t = 0; t < W * W; t++) {
+      const k = pass === 0 ? t : W * W - 1 - t;
+      const i = k % W;
+      const j = (k - i) / W;
+      for (const [di, dj, len] of dirs) {
+        const sg = pass === 0 ? -1 : 1;
+        const ii = i + sg * di;
+        const jj = j + sg * dj;
+        if (ii < 0 || jj < 0 || ii > n || jj > n) continue;
+        if (wet[k]! > 0 && dist[jj * W + ii]! + len < dist[k]!) dist[k] = dist[jj * W + ii]! + len;
+      }
+    }
+  }
+  const edge = new Float32Array(W * W);
+  const R = 3;
+  for (let j = 0; j <= n; j++) {
+    for (let i = 0; i <= n; i++) {
+      const k = j * W + i;
+      if (wet[k]! <= 0) continue;
+      let m = 4;
+      for (let b = Math.max(0, j - R); b <= Math.min(n, j + R); b++) {
+        for (let a = Math.max(0, i - R); a <= Math.min(n, i + R); a++) if (wet[b * W + a]! > 0) m = Math.max(m, dist[b * W + a]!);
+      }
+      edge[k] = Math.min(1, dist[k]! / m);
     }
   }
   const remap = new Int32Array(W * W).fill(-1);
   const pos: number[] = [];
   const dep: number[] = [];
+  const edg: number[] = [];
   const idx: number[] = [];
   const vertex = (i: number, j: number) => {
     const k = j * W + i;
@@ -440,6 +491,7 @@ export function lagoonWaterGeometry(shape: LagoonShape, grid: Float32Array, wate
       remap[k] = pos.length / 3;
       pos.push(x0 + i * step, level[k]!, z0 + j * stepZ);
       dep.push(depth[k]!);
+      edg.push(edge[k]!);
     }
     return remap[k]!;
   };
@@ -457,6 +509,7 @@ export function lagoonWaterGeometry(shape: LagoonShape, grid: Float32Array, wate
   const geo = new THREE.BufferGeometry();
   geo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(pos), 3));
   geo.setAttribute("aDepth", new THREE.BufferAttribute(new Float32Array(dep), 1));
+  geo.setAttribute("aEdge", new THREE.BufferAttribute(new Float32Array(edg), 1));
   geo.setIndex(idx);
   return geo;
 }
@@ -660,12 +713,15 @@ export function terrainMeshes(height: (x: number, z: number) => number, groundY:
 
 const WATER_VERT = /* glsl */ `
 attribute float aDepth;
+attribute float aEdge;
 uniform float uTime;
 varying float vDepth;
+varying float vEdge;
 varying vec2 vXZ;
 #include <fog_pars_vertex>
 void main() {
   vDepth = aDepth;
+  vEdge = aEdge;
   vXZ = position.xz;
   // Ondulación barata: dos senos cruzados, amplitud máxima 2,5 cm.
   vec3 p = position;
@@ -680,6 +736,7 @@ void main() {
 const WATER_FRAG = /* glsl */ `
 uniform float uTime;
 varying float vDepth;
+varying float vEdge;
 varying vec2 vXZ;
 #include <fog_pars_fragment>
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -693,24 +750,19 @@ void main() {
   if (vDepth < 0.0) discard;
   vec2 q = vXZ * 0.16;
   float n = vnoise(q + vec2(uTime * 0.12, uTime * 0.07)) * 0.6 + vnoise(q * 2.3 - vec2(uTime * 0.18, -uTime * 0.1)) * 0.4;
-  float t = clamp(smoothstep(0.0, 4.0, vDepth) + (n - 0.5) * 0.12, 0.0, 1.0);
+  // Reparto por ancho de agua (pulido-06): s = vEdge (0 en la orilla, 1 a mitad del ancho local del agua). Umbrales calibrados con las capturas 390×844: #1FA896 en s < 0,05 y #7FFFE0 en s ≥ 0,2,
+  // lo que da en vista ~9-15 % de orilla y ~25-40 % de centro (la vista solo ve la franja cercana a la orilla, no el ancho entero); #3FF2C8 entre medias.
+  float s = clamp(vEdge + (n - 0.5) * 0.04, 0.0, 1.0);
   vec3 shore = vec3(0.122, 0.659, 0.588);
+  vec3 mid = vec3(0.247, 0.949, 0.784);
   vec3 deep = vec3(0.498, 1.0, 0.878);
-  vec3 col = mix(shore, deep, t);
-  // Ondas: bandas de espuma que se desplazan, cortadas en escalones (toon). La espuma es el claro de la paleta del agua
-  // (#7FFFE0), no un blanco verdoso fuera de ella: así sigue dentro del degradado Espectro que mide C3.
+  vec3 col = mix(shore, mid, step(0.05, s));
+  col = mix(col, deep, step(0.2, s));
+  // Una sola onda de #3FF2C8 dentro del centro, cortada en escalón (toon), para que el lago ancho no sea una losa lisa sin salir de la paleta.
   float w = sin((vXZ.x * 0.35 + vXZ.y * 0.28) + n * 6.0 - uTime * 1.3);
-  col = mix(col, deep, step(0.82, w * 0.5 + 0.5) * smoothstep(0.4, 1.2, vDepth) * 0.6);
-  // Lo hondo de verdad (más de 4 m, solo junto a la calzada de la Laguna rediseñada): manchas grandes entre #1FA896, #3FF2C8 y #7FFFE0 y estelas de ola
-  // que se desplazan, para que un lago ancho no sea una losa lisa. Con menos de 4 m no cambia nada (Ribera y el óvalo salen igual).
-  float big = vnoise(vXZ * 0.04 + vec2(uTime * 0.03, -uTime * 0.02));
-  float stripe = step(0.72, sin(vXZ.x * 0.21 - vXZ.y * 0.17 + n * 5.0 + uTime * 0.9) * 0.5 + 0.5);
-  float field = big * 0.7 + n * 0.3;
-  vec3 tone = mix(shore, vec3(0.247, 0.949, 0.784), smoothstep(0.22, 0.5, field));
-  tone = mix(tone, deep, clamp(smoothstep(0.5, 0.8, field) + stripe * 0.5, 0.0, 1.0));
-  col = mix(col, tone, smoothstep(4.0, 7.0, vDepth));
-  // Espuma en la línea de contacto con la tierra (ancho irregular).
-  col = mix(col, deep, (1.0 - smoothstep(0.25, 0.75 + 0.35 * n, vDepth)) * 0.95);
+  col = mix(col, mid, step(0.8, w * 0.5 + 0.5) * step(0.2, s));
+  // Espuma en la línea de contacto con la tierra: 2,5 píxeles de pantalla, medidos con la pendiente de la profundidad.
+  col = mix(col, deep, 1.0 - step(2.5 * fwidth(vDepth), vDepth));
   gl_FragColor = vec4(col, 1.0);
   // La niebla solo apaga el agua a medias: el río lejano tiene que seguir brillando como un camino de luz.
   #ifdef USE_FOG
@@ -1033,7 +1085,8 @@ export function decorateAnimas(scene: THREE.Object3D, track: Track, def: TrackDe
     const { waterY, shape } = plan;
     const height = terrainHeightField(track, shape, waterY, GROUND_Y, (plan as { hill?: { x: number; z: number; top: number; radius?: number } }).hill ?? { x: spot.x, z: spot.z, top: waterY + 14 });
     const grid = terrainGrid(height);
-    const lagoon = new THREE.Mesh(lagoonWaterGeometry(shape, grid, waterY, track), lagoonMaterial());
+    const waterGeo = lagoonWaterGeometry(shape, grid, waterY, track);
+    const lagoon = new THREE.Mesh(waterGeo, lagoonMaterial());
     for (const chunk of terrainMeshes(height, GROUND_Y, animasTerrainMaterial(), grid)) scene.add(chunk);
     placeTower(height(towerFoot.x, towerFoot.z));
     towerPlaced = true;

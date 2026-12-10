@@ -460,6 +460,11 @@ body.in-menu #touch-help,
   color: var(--texto);
   paint-order: stroke fill;
   -webkit-text-stroke: 3px var(--noche);
+  /* C9 (pulido-06): fondo Ciruela #1E1830 al 70 % detrás del temporizador para que se lea sobre el cielo y el agua. */
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: rgba(30, 24, 48, 0.7);
 }
 
 #countdown {

@@ -21,6 +21,9 @@ import {
 
 /** Giro de la cabeza (rad) al mirar a la cámara en la cuenta atrás. */
 const GLANCE_YAW = 1.95;
+// C9 (pulido-06): la cabeza va girada hacia la cámara 3/4 (que va a la izquierda): 11° en recta y 22,5° en derrape, sin pasar de 25°.
+const HEAD_YAW_STRAIGHT = (11 * Math.PI) / 180;
+const HEAD_YAW_DRIFT = (22.5 * Math.PI) / 180;
 
 export type Mood = "idle" | "celebrate" | "angry" | "glance";
 
@@ -744,7 +747,8 @@ export function createKartModel(color: number = BRASA, characterId: string = DEF
       const bounce = bounceT < 1 ? Math.sin(Math.PI * bounceT) * 0.08 : 0;
       // Mirada por encima del hombro hacia la cámara (que va a la izquierda del kart): enseña cuencas y dientes.
       glanceYaw += ((next === "glance" ? GLANCE_YAW : 0) - glanceYaw) * Math.min(1, dt * 6);
-      head.rotation.y = steer * 0.4 + glanceYaw;
+      const drift = THREE.MathUtils.smoothstep(Math.abs(steer), 0.35, 0.8);
+      head.rotation.y = HEAD_YAW_STRAIGHT + (HEAD_YAW_DRIFT - HEAD_YAW_STRAIGHT) * drift + glanceYaw;
       if (next === "celebrate") {
         driver.position.y = baseY + Math.abs(Math.sin(time * 8)) * 0.12 + bounce;
         driver.rotation.set(0, Math.sin(time * 6) * 0.35, 0);
