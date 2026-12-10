@@ -735,6 +735,7 @@ void main() {
 // Degradado por profundidad: #1FA896 en la orilla → #7FFFE0 en lo más hondo (4 m). Espuma en la línea de contacto.
 const WATER_FRAG = /* glsl */ `
 uniform float uTime;
+uniform vec2 uBandPx;
 varying float vDepth;
 varying float vEdge;
 varying vec2 vXZ;
@@ -751,16 +752,18 @@ void main() {
   vec2 q = vXZ * 0.16;
   float n = vnoise(q + vec2(uTime * 0.12, uTime * 0.07)) * 0.6 + vnoise(q * 2.3 - vec2(uTime * 0.18, -uTime * 0.1)) * 0.4;
   // Reparto por ancho de agua (pulido-06): s = vEdge (0 en la orilla, 1 a mitad del ancho local del agua), w = s / 2 es la fracción del ancho desde la orilla.
-  // Umbrales calibrados con las capturas: #1FA896 en s < 0,08, #7FFFE0 en s ≥ 0,18 (la vista solo ve la franja cercana a la orilla) y #3FF2C8 entre medias.
+  // Bandas medidas en píxeles de pantalla desde la orilla (px = s / fwidth(s)): #1FA896 en los primeros 16 px, #7FFFE0 a partir de 80 px; así el reparto no depende de la perspectiva y #3FF2C8 entre medias.
   float s = clamp(vEdge + (n - 0.5) * 0.04, 0.0, 1.0);
   vec3 shore = vec3(0.122, 0.659, 0.588);
   vec3 mid = vec3(0.247, 0.949, 0.784);
   vec3 deep = vec3(0.498, 1.0, 0.878);
-  vec3 col = mix(shore, mid, step(0.08, s));
-  col = mix(col, deep, step(0.18, s));
+  // En píxeles de pantalla desde la orilla (s / pendiente de s): así el reparto no depende de la perspectiva ni de la toma.
+  float px = s / max(fwidth(s), 1e-5);
+  vec3 col = mix(shore, mid, step(uBandPx.x, px));
+  col = mix(col, deep, step(uBandPx.y, px));
   // Una sola onda de #3FF2C8 dentro del centro, cortada en escalón (toon), para que el lago ancho no sea una losa lisa sin salir de la paleta.
   float w = sin((vXZ.x * 0.35 + vXZ.y * 0.28) + n * 6.0 - uTime * 1.3);
-  col = mix(col, mid, step(0.8, w * 0.5 + 0.5) * step(0.18, s));
+  col = mix(col, mid, step(0.8, w * 0.5 + 0.5) * step(uBandPx.y, px));
   // Espuma en la línea de contacto con la tierra: 2,5 píxeles de pantalla, medidos con la pendiente de la profundidad.
   col = mix(col, deep, 1.0 - step(2.5 * fwidth(vDepth), vDepth));
   gl_FragColor = vec4(col, 1.0);
@@ -773,7 +776,7 @@ void main() {
 
 function lagoonMaterial() {
   return new THREE.ShaderMaterial({
-    uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uTime: { value: 0 } }]),
+    uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uTime: { value: 0 }, uBandPx: { value: new THREE.Vector2(16, 80) } }]),
     vertexShader: WATER_VERT,
     fragmentShader: WATER_FRAG,
     fog: true,
