@@ -230,7 +230,8 @@ export function createRaceSession(view: GameView, opts: SessionOptions): RaceSes
   ground.rotation.x = -Math.PI / 2;
   ground.position.y = theme.track.groundY;
   scene.add(ground);
-  scene.add(createTrackMesh(track, theme.track));
+  // Juntas de losa (C7 de pulido-06): solo en la Laguna; Ribera comparte el tema `animas` y se queda como estaba.
+  scene.add(createTrackMesh(track, def.id === "laguna-de-las-animas" ? { ...theme.track, asphaltJoints: true } : theme.track));
   theme.decorate(scene, track, def);
   const blobs = new BlobShadows(scene);
 

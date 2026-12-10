@@ -123,6 +123,32 @@ function animasAsphaltGradient(): THREE.DataTexture {
 export const RUTS = { inner: 0.1, outer: 0.45, edge: 0.8, half: 0.25, soft: 0.03, dark: 0.5, core: 0.15 };
 
 /**
+ * Juntas de la calzada de la Laguna (C7, pulido-06): losas de 2,4 m de largo con una junta transversal oscura cada una y cinco juntas longitudinales (eje y ±⅓, ±⅔ del semiancho). Con la rodada y el desgaste, la calzada cercana seguía dando regiones planas contiguas de más del 10 % de la pantalla (b 14 %, f 24 %);
+ * una línea fina y oscura corta esa región en losas sin añadir grano. Se desvanece entre 24 y 48 m (lejos mediría menos de un píxel) y en el borde.
+ * `vRoad.y` es la distancia recorrida; el lateral va en mundo (el interpolado se quiebra en las eses).
+ */
+export const JUNTAS = { largo: 2.4, ancho: 0.1, oscuro: 0.55, grieta: 0.4 };
+const JUNTAS_GLSL = `{
+  float jy = vRoad.y / ${JUNTAS.largo.toFixed(2)};
+  float jT = abs(fract(jy) - 0.5);
+  float jTd = 0.5 - jT; // 0 en la junta
+  float jTw = ${(JUNTAS.ancho / JUNTAS.largo).toFixed(4)};
+  float jaaT = max(fwidth(jy), 1e-4);
+  float seamT = 1.0 - smoothstep(jTw, jTw + jaaT * 1.2, jTd);
+  float jTh = abs(fract(jy + 0.5) - 0.5);
+  float seamH = 1.0 - smoothstep(jTw * 0.8, jTw * 0.8 + jaaT * 1.2, 0.5 - jTh); // grieta a media losa, más tenue
+  float jx = dot(vWP.xz - vAxis.xy, normalize(vAxis.zw));
+  float seamL = 0.0;
+  for (int k = -2; k <= 2; k++) {
+    float d = abs(jx - float(k) * 0.34 * vRoad.z);
+    seamL = max(seamL, 1.0 - smoothstep(${JUNTAS.ancho.toFixed(3)}, ${JUNTAS.ancho.toFixed(3)} + max(fwidth(jx), 1e-4) * 1.2, d));
+  }
+  float jfade = (1.0 - smoothstep(24.0, 48.0, cam)) * smoothstep(0.5, 1.8, vRoad.z - abs(vRoad.x)) * step(0.3, vRoad.z);
+  mottle *= 1.0 - (${JUNTAS.oscuro.toFixed(2)} * max(seamT, seamL) + ${JUNTAS.grieta.toFixed(2)} * seamH) * jfade;
+}
+`;
+
+/**
  * Asfalto de Ánimas, todo en el shader y sin triángulos extra:
  * - manchas grandes y suaves en Sombra #2E2547 (×1,5 de luminosidad), con ruido de valor en mundo (4–14 m);
  * - dos rodadas pulidas, algo más claras, a ±30 % del semiancho y rotas a lo largo (ruido sobre la distancia recorrida);
@@ -131,7 +157,7 @@ export const RUTS = { inner: 0.1, outer: 0.45, edge: 0.8, half: 0.25, soft: 0.03
  * - borde oscuro (hacia Noche #120F1E) en el último metro y medio de cada lado.
  * Sin ruido fino: el grano de alta frecuencia se leía como estática gris. `aRoad` = (metros desde el eje, distancia, semiancho).
  */
-function mottle(mat: THREE.MeshToonMaterial) {
+function mottle(mat: THREE.MeshToonMaterial, joints = false) {
   mat.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
       .replace("#include <common>", "#include <common>\nvarying vec3 vWP;\nattribute vec3 aRoad;\nvarying vec3 vRoad;\nattribute vec4 aAxis;\nvarying vec4 vAxis;")
@@ -196,7 +222,7 @@ float edgeW = smoothstep(0.5, 1.8, vRoad.z - abs(vRoad.x));
 // (toon, no degradado): rompen la calzada cercana en regiones de distinto tono (C7) sin grano fino. Se desvanecen a partir de 40 m.
 float wear = mn(vec2(vRoad.y * 0.05, vRoad.x * 0.45 + 17.0));
 mottle *= 1.0 + (0.18 * smoothstep(0.55, 0.58, wear) - 0.14 * (1.0 - smoothstep(0.34, 0.37, wear))) * (1.0 - smoothstep(40.0, 70.0, cam)) * edgeW;
-diffuseColor.rgb *= mottle;
+${joints ? JUNTAS_GLSL : ""}diffuseColor.rgb *= mottle;
 // Rodadas: dos bandas por carril (cada mitad de la calzada), anchas, con el borde suavizado, en morado oscuro suave
 // y baja opacidad (antes casi negras, hacia Noche #120F1E). Sin ruido: rompen el plano del asfalto cercano (C7) sin subir los lunares de ±4 %.
 // Lateral en mundo desde el eje del anillo (no vRoad.x interpolado, que se quiebra en la Ese).
@@ -221,10 +247,11 @@ diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.05, 0.88, 0.58) * 0.5, guide);`,
   return mat;
 }
 
-const animasRoads = new Map<number, THREE.MeshToonMaterial>();
+const animasRoads = new Map<string, THREE.MeshToonMaterial>();
 /** Asfalto de Ánimas: Ciruela #1E1830 con un emisivo bajo para no fundirse con el cielo. Uno por intensidad de emisivo. */
-export function animasAsphaltMaterial(glow = 0.2): THREE.MeshToonMaterial {
-  let mat = animasRoads.get(glow);
+export function animasAsphaltMaterial(glow = 0.2, joints = false): THREE.MeshToonMaterial {
+  const key = `${glow}${joints ? "|juntas" : ""}`;
+  let mat = animasRoads.get(key);
   if (!mat) {
     mat = markShared(
       mottle(
@@ -236,9 +263,10 @@ export function animasAsphaltMaterial(glow = 0.2): THREE.MeshToonMaterial {
           gradientMap: animasAsphaltGradient(),
           side: THREE.DoubleSide,
         }),
+        joints,
       ),
     );
-    animasRoads.set(glow, mat);
+    animasRoads.set(key, mat);
   }
   return mat;
 }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import * as THREE from "three";
 import { TRACKS, buildTrackFromDef, closestPoint, pointAt, surfaceY } from "@derrape/shared";
-import { createFences } from "./animasProps";
+import { ORILLA_LAGUNA, createFences } from "./animasProps";
 import { ANIMAS_GROUND_Y, campanarioGeometry, flightCorridorMinY, jawLocalGeometry, lagoonDistance, lagoonPlan, lagoonWaterGeometry, terrainGrid, terrainHeightField, terrainMeshHeight, terrainMeshes, triangleCount } from "./animas";
 import { THEMES } from "./themes";
 import { createKartModel } from "./kartModel";
@@ -284,5 +284,27 @@ describe("la laguna se ve desde la cámara de carrera (C3)", () => {
     expect(aguaEnPantalla(track, 80, -7, -18)).toBeGreaterThan(0.06);
     expect(aguaEnPantalla(track, 230, 0, -25)).toBeGreaterThan(0.06);
     expect(aguaEnPantalla(track, 60, 0, 0)).toBeGreaterThan(0.01);
+  });
+});
+
+describe("árboles de orilla de la Laguna (C7, pulido-06)", () => {
+  it("están en el agua, fuera de la calzada y su arcén, y no cubren el centro del lago", async () => {
+    const track = await lagunaTrack();
+    const def = await TRACKS.find((t) => t.id === "laguna-de-las-animas")!.load();
+    const plan = lagoonPlan(track)!;
+    expect(ORILLA_LAGUNA.length).toBeGreaterThanOrEqual(10);
+    for (const [d, lateral, model, s] of ORILLA_LAGUNA) {
+      const at = pointAt(track, d, lateral);
+      const c = closestPoint(track, at.x, at.z);
+      // Lado derecho (lateral negativo) salvo los dos de la orilla lejana de b, y siempre fuera del arcén.
+      expect(Math.abs(c.lateral)).toBeGreaterThan(c.width / 2 + track.verge + 1);
+      expect(model).toBeGreaterThanOrEqual(0);
+      expect(model).toBeLessThanOrEqual(2);
+      expect(s).toBeLessThanOrEqual(3.3);
+      // A más de 8 m del eje del óvalo de la laguna no hay obstáculo: el centro del agua queda libre.
+      const centro = Math.hypot(at.x - plan.shape.mid.x, at.z - plan.shape.mid.z);
+      expect(centro).toBeGreaterThan(12);
+    }
+    expect(def.theme).toBe("animas");
   });
 });

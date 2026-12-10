@@ -162,6 +162,34 @@ async function metricas(page: Page, png: Buffer) {
         mayor = Math.max(mayor, n);
       }
       const regionMayor = (mayor * bs * bs) / (W * H);
+      // C7 laterales (pulido-06): los bloques de 64 px cuyo centro cae en el 15 % izquierdo / derecho. `planosPct`: bloques planos (σ < 0,03) entre el 40 % y el
+      // 100 % de alto; `planosBandaPct`: igual en la banda 40–60 %; `aguaBandaPct`: píxeles de la banda 40–60 % de ese lado que son agua (misma tolerancia que C3).
+      const lateral = (lado: "izq" | "der") => {
+        let n = 0, planosN = 0, nBanda = 0, planosBanda = 0, aguaBanda = 0, pixBanda = 0;
+        for (let by = by0; by < Math.floor(H / bs); by++) {
+          for (let bx = 0; bx < Math.floor(W / bs); bx++) {
+            const cx = (bx + 0.5) * bs, cy = (by + 0.5) * bs;
+            if (!(lado === "izq" ? cx <= W * 0.15 : cx >= W * 0.85)) continue;
+            const plano = flatGrid[(by - by0) * colsN + bx]!;
+            n++;
+            if (plano) planosN++;
+            if (cy >= H * 0.4 && cy <= H * 0.6) {
+              nBanda++;
+              if (plano) planosBanda++;
+            }
+          }
+        }
+        for (let y = Math.floor(H * 0.4); y < Math.floor(H * 0.6); y++) {
+          for (let x = lado === "izq" ? 0 : Math.ceil(W * 0.85); x < (lado === "izq" ? Math.floor(W * 0.15) : W); x++) {
+            const i = (y * W + x) * 4;
+            const L = lab([data[i]!, data[i + 1]!, data[i + 2]!]);
+            pixBanda++;
+            if (lag.some((m) => dE(L, m) < 15)) aguaBanda++;
+          }
+        }
+        const r = (a: number, b: number) => Math.round((a / Math.max(1, b)) * 10000) / 100;
+        return { bloques: n, planosPct: r(planosN, n), bloquesBanda: nBanda, planosBandaPct: r(planosBanda, nBanda), aguaBandaPct: r(aguaBanda, pixBanda) };
+      };
       const pct = (n: number) => Math.round((n / (W * H)) * 10000) / 100;
       return {
         c2_moradoPct: pct(morado),
@@ -173,6 +201,8 @@ async function metricas(page: Page, png: Buffer) {
         // Región plana contigua mayor (σ absoluta < 0,03) como % del área de la pantalla: DALI C7 pide ≤ 10 %.
         c7_regionPlanaMayorPctPantalla: Math.round(regionMayor * 10000) / 100,
         c7_bloquesPlanosRelativoPct: Math.round(planosR * 10000) / 100,
+        c7_lateralIzq: lateral("izq"),
+        c7_lateralDer: lateral("der"),
         ancho: W,
         alto: H,
       };
@@ -205,6 +235,60 @@ async function farolillos(page: Page) {
       r.grandesEnPantalla++;
       if (yPant >= 0.2 && yPant <= 0.67) r.grandesEnBanda20a67++;
       if (yPant < 1 / 3) r.grandesEnTercioSuperior++;
+    }
+    return r;
+  });
+}
+
+/**
+ * Árboles Ánima que cruzan el 15 % lateral de la captura (C7 de pulido-06): proyecta el eje de cada árbol (pie → copa, cada 0,5 m) con la cámara del
+ * último fotograma. `der`: x ≥ 85 %, y 40–60 %; `izq`: x ≤ 15 %, y 40–60 % y, aparte, y 20–60 % (la calzada ocupa abajo el lado izquierdo de b).
+ * No descuenta oclusiones (la copa que tapa el kart o el HUD cuenta); las capturas se miran además a ojo.
+ */
+async function arbolesLaterales(page: Page) {
+  return page.evaluate(() => {
+    type Mat = { elements: number[] };
+    type Tree = { isBatchedMesh?: boolean; isInstancedMesh?: boolean; instanceCount?: number; count: number; getMatrixAt(i: number, m: unknown): void; getGeometryIdAt?(i: number): number; getVisibleAt?(i: number): boolean; matrixWorld: Mat; userData: { recortados?: { all: Float32Array } } };
+    const e = (window as unknown as { __escena: { scene: { getObjectByName(n: string): Tree | undefined; traverse(f: (o: Tree & { name: string }) => void): void }; camera: { projectionMatrix: Mat; matrixWorldInverse: Mat } } }).__escena;
+    const ALTO = [11, 8.3, 5.1];
+    const v = e.camera.matrixWorldInverse.elements, p = e.camera.projectionMatrix.elements;
+    const matrices: { m: number[]; model: number }[] = [];
+    e.scene.traverse((o) => {
+      if (!/^arboles/.test(o.name)) return;
+      if (o.isBatchedMesh) {
+        // La BatchedMesh añade las geometrías en orden de modelo (id = modelo); getMatrixAt escribe en una Matrix4, que sale de matrixWorld.
+        const Mat4 = o.matrixWorld.constructor as unknown as new () => Mat;
+        for (let i = 0; i < (o.instanceCount ?? 0); i++) {
+          const mx = new Mat4();
+          o.getMatrixAt(i, mx);
+          matrices.push({ m: [...mx.elements], model: o.getGeometryIdAt!(i) });
+        }
+      } else if (o.userData.recortados) {
+        const all = o.userData.recortados.all;
+        const model = Number(/arboles-(\d)/.exec(o.name)?.[1] ?? 1) - 1;
+        for (let i = 0; i < all.length / 16; i++) matrices.push({ m: [...all.subarray(i * 16, i * 16 + 16)], model });
+      }
+    });
+    const proyecta = (m: number[], y: number) => {
+      const x = m[4]! * y + m[12]!, yy = m[5]! * y + m[13]!, z = m[6]! * y + m[14]!;
+      const vx = v[0]! * x + v[4]! * yy + v[8]! * z + v[12]!, vy = v[1]! * x + v[5]! * yy + v[9]! * z + v[13]!, vz = v[2]! * x + v[6]! * yy + v[10]! * z + v[14]!;
+      const cw = -vz;
+      if (cw <= 0.1) return null;
+      return { x: (p[0]! * vx + p[8]! * vz) / cw / 2 + 0.5, y: 0.5 - (p[5]! * vy + p[9]! * vz) / cw / 2 };
+    };
+    const r = { arbolesEnEscena: matrices.length, der: 0, izq40a60: 0, izq20a60: 0 };
+    for (const { m, model } of matrices) {
+      let der = false, izq4 = false, izq2 = false;
+      for (let h = 0; h <= ALTO[model % 3]! + 1; h += 0.5) {
+        const q = proyecta(m, h);
+        if (!q) continue;
+        if (q.x >= 0.85 && q.x <= 1.05 && q.y >= 0.4 && q.y <= 0.6) der = true;
+        if (q.x <= 0.15 && q.x >= -0.05 && q.y >= 0.4 && q.y <= 0.6) izq4 = true;
+        if (q.x <= 0.15 && q.x >= -0.05 && q.y >= 0.2 && q.y <= 0.6) izq2 = true;
+      }
+      if (der) r.der++;
+      if (izq4) r.izq40a60++;
+      if (izq2) r.izq20a60++;
     }
     return r;
   });
@@ -275,7 +359,7 @@ for (const s of todas) {
     const e = (window as unknown as { __escena: { renderer: { info: { render: { calls: number; triangles: number } } } } }).__escena;
     return { calls: e.renderer.info.render.calls, triangles: e.renderer.info.render.triangles };
   });
-  resultado[s.name] = { ...(await metricas(page, png)), farolillos: await farolillos(page), renderInfo: info, msPorFotogramaSoftware: Math.round(ms * 10) / 10 };
+  resultado[s.name] = { ...(await metricas(page, png)), farolillos: await farolillos(page), arbolesLaterales: await arbolesLaterales(page), renderInfo: info, msPorFotogramaSoftware: Math.round(ms * 10) / 10 };
 }
 
 // Selección de piloto (pantalla «Piloto y coche»).

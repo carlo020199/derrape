@@ -6,7 +6,7 @@ import { PALETTE, sharedBoneToon, toonMaterial } from "./materials";
 // Props de la Laguna de las Ánimas: árboles retorcidos (3 modelos), farolillos con halo y vallas de hueso.
 // Todo instanciado o fusionado: cada familia es una llamada de dibujo. Sin luces reales ni sombras.
 
-const { hueso: HUESO, huesoSombra: HUESO_SOMBRA, noche: NOCHE, sombra: SOMBRA, anima: ANIMA, animaProfunda: ANIMA_PROF } = PALETTE;
+const { hueso: HUESO, huesoSombra: HUESO_SOMBRA, noche: NOCHE, sombra: SOMBRA, ciruela: CIRUELA, anima: ANIMA, animaProfunda: ANIMA_PROF } = PALETTE;
 const LLAMA = PALETTE.llama;
 const BRASA = PALETTE.brasa;
 
@@ -90,7 +90,7 @@ export function treeGeometries(): THREE.BufferGeometry[] {
       [0.6, 6.4, 0.2],
     ],
     0.5,
-    NOCHE,
+    CIRUELA,
     a,
   );
   trunk(
@@ -99,7 +99,7 @@ export function treeGeometries(): THREE.BufferGeometry[] {
       [2.2, 5.2, 0.6],
     ],
     0.26,
-    SOMBRA,
+    CIRUELA,
     a,
   );
   crown(
@@ -122,7 +122,7 @@ export function treeGeometries(): THREE.BufferGeometry[] {
       [-0.2, 4.8, 0],
     ],
     0.34,
-    SOMBRA,
+    CIRUELA,
     b,
   );
   crown(
@@ -143,7 +143,7 @@ export function treeGeometries(): THREE.BufferGeometry[] {
       [-0.2, 2.2, 0],
     ],
     0.3,
-    NOCHE,
+    CIRUELA,
     c,
   );
   crown(
@@ -470,8 +470,34 @@ function batchedTrees(geos: THREE.BufferGeometry[], matrices: THREE.Matrix4[][],
   return mesh;
 }
 
+/**
+ * Árboles de orilla de la Laguna (C7, pulido-06): en las tomas a, b, d y f el 15 % derecho de la pantalla, a media altura, era agua lisa
+ * (la calzada va elevada y el lago llena todo el lado derecho). Cada fila es [metro de pista, lateral desde el eje (− = derecha), modelo, escala]:
+ * árboles Ánima en el agua, con el pie bajo la superficie, a 12–28 m del eje, lejos del centro del lago. Mismos modelos y misma BatchedMesh:
+ * no suman llamadas de dibujo, y los que quedan fuera de cámara no se dibujan.
+ */
+export type OrillaArbol = readonly [d: number, lateral: number, model: number, s: number];
+export const ORILLA_LAGUNA: readonly OrillaArbol[] = [
+  // a-salida (cámara a −16 m) y f-derrape (a 14 m): lago a la derecha de la recta de salida.
+  [5, -12.5, 1, 1.7],
+  [26, -17, 0, 1.4],
+  [44, -15, 1, 2],
+  [62, -22, 0, 1.5],
+  [78, -26, 2, 3],
+  // b-recta-campanario (80 m, 7 m a la derecha, girada 18°): el lago a la derecha y, a la izquierda, la orilla lejana tras la calzada.
+  [93, -18.5, 1, 1.8],
+  [100, -25, 1, 2.2],
+  [108, -31, 0, 1.9],
+  [160, -13, 0, 2.4],
+  [178, -17, 1, 3.2],
+  // d-laguna (230 m, girada 25°).
+  [244, -14, 1, 1.9],
+  [255, -21, 1, 2.2],
+  [268, -31, 0, 1.6],
+];
+
 /** Grupo de árboles: una BatchedMesh con los tres modelos (o, sin multi-draw, una InstancedMesh recortada por modelo; antes, por modelo y celda). `height` da el suelo en cada punto. */
-export function createTrees(track: Track, height: (x: number, z: number) => number, lagoonClear: (x: number, z: number) => boolean, target = 66, frameClear: (x: number, z: number) => boolean = lagoonClear, edgeStep = 0, waterLevel: ((x: number, z: number) => number | null) | null = null, avoid: ((x: number, z: number) => boolean) | null = null): (THREE.InstancedMesh | THREE.BatchedMesh)[] {
+export function createTrees(track: Track, height: (x: number, z: number) => number, lagoonClear: (x: number, z: number) => boolean, target = 66, frameClear: (x: number, z: number) => boolean = lagoonClear, edgeStep = 0, waterLevel: ((x: number, z: number) => number | null) | null = null, avoid: ((x: number, z: number) => boolean) | null = null, orilla: readonly OrillaArbol[] = []): (THREE.InstancedMesh | THREE.BatchedMesh)[] {
   const geos = treeGeometries();
   const mat = toonMaterial({ vertexColors: true });
   const slots: TreeSlot[] = [];
@@ -543,6 +569,11 @@ export function createTrees(track: Track, height: (x: number, z: number) => numb
   // `avoid`: puntos donde no se plantan los árboles nuevos (la línea de visión de la parrilla al campanario).
   if (edgeStep > 0) slots.push(...edgeTreeSlots(track, height, (x, z) => lagoonClear(x, z) && !avoid?.(x, z), edgeStep));
   if (edgeStep > 0 && waterLevel) slots.push(...wadingTreeSlots(track, (x, z) => (avoid?.(x, z) ? null : waterLevel(x, z))));
+  for (const [d, lateral, model, s] of orilla) {
+    const at = pointAt(track, d, lateral);
+    const water = waterLevel?.(at.x, at.z);
+    slots.push({ x: at.x, y: water != null ? water - 0.5 : height(at.x, at.z) - 0.15, z: at.z, model, s, rot: d * 0.7 });
+  }
   const m = new THREE.Matrix4();
   const up = new THREE.Vector3(0, 1, 0);
   const byModel = geos.map((_, model) =>

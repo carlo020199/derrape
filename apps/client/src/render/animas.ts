@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { closestPoint, pointAt, RAMP, surfaceNormal, surfaceY, type Track, type TrackDef } from "@derrape/shared";
 import { createAnimasMoon, createClouds, createHaze, createHills } from "./sky";
 import { PALETTE, animasTerrainMaterial, sharedBoneToon, toonMaterial } from "./materials";
-import { createFences, createFireflies, distanceToSegment, createLanterns, createRocks, createTrees } from "./animasProps";
+import { createFences, createFireflies, distanceToSegment, createLanterns, createRocks, createTrees, ORILLA_LAGUNA } from "./animasProps";
 import { DESVAN_GROUND_Y, desvanScenery } from "./desvanProps";
 import { desvanLuz } from "./desvanLuz";
 import { groundBoostMesh } from "./groundBoost";
@@ -1056,6 +1056,7 @@ export function decorateAnimas(scene: THREE.Object3D, track: Track, def: TrackDe
     }, (x, z) =>
       // El campanario se tiene que ver desde la parrilla y desde la recta de salida: ni árboles de borde ni de agua a < 14 m de esas visuales (ni a < 30 m del pie).
       Math.hypot(x - towerFoot.x, z - towerFoot.z) < 30 || [-16, 20, 60, 100].some((d) => distanceToSegment(x, z, pointAt(track, d), towerFoot) < 14),
+      def.id === "laguna-de-las-animas" ? ORILLA_LAGUNA : [],
     )) scene.add(mesh);
     for (const mesh of createRocks(track, height, (x, z) => lagoonDistance(shape, x, z).d > 8)) scene.add(mesh);
     const lanterns = createLanterns(track, height, { x: shape.mid.x, z: shape.mid.z, y: waterY, rx: shape.rx, rz: shape.rz });
