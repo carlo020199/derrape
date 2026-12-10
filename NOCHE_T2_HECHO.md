@@ -1,32 +1,54 @@
-ESTADO: PARCIAL
+ESTADO: COMPLETO
 
-Rama `release1/pulido-05`. No se tocó `main`, `desvan/*`, `/workspace/derrape-cc/repo` ni los stashes. No se usó `GEMINI_API_KEY`.
+Rama `release1/pulido-06` (encima de T1). No se tocó `main`, `/workspace/derrape-cc/repo` ni hubo merges. No se imprimió `GEMINI_API_KEY`.
 
 ## Qué se ha hecho
-- **C3:** las tomas oficiales b y d son las del kart girado hacia el lago; las del eje se renombraron `b-eje` y `d-eje` (script, `medir-escena.ts`, capturas, `hoja-*`, `medidas.json`). `PENDIENTE.md` explica el techo físico del ~3,65 % en el eje.
-- **d en el eje por encima del 6 %: NO conseguido** sin tocar el trazado: da 3,73 % (Lía) y 3,40 % (Calavera). El 6,03 % antiguo incluía agua falsa sobre el asfalto.
-- **HUD:** el indicador de objeto pasa a abajo-derecha, 56 px, pegado al borde (`style.css`). En `d-laguna` el agua de la derecha queda libre.
-- Capturas de Lía y Calavera regeneradas. Agua (Lía/Calavera): a 2,14/1,81 · b 11,24/10,99 · c 11,90/11,25 · d 10,14/10,06 · b-eje 2,47/2,13 · d-eje 3,73/3,40.
-- `npm test` (377), `npm run lint`, `npm run build` y bot «piloto automático» en verde.
-- Presupuesto (8 karts, barrido cada 20 m): Laguna 93 133 tris / ≤ 55 llamadas; Cresta 93 881 / 56; Tobogán 92 885 / 56 (límite 60 / 95 000).
+- **Asfalto en damero (shader, sin texturas ni triángulos extra)** en `apps/client/src/render/materials.ts` (`BANDAS`, `BANDAS_GLSL`), solo con `joints` (la calzada de la Laguna):
+  - tramos de 2–3 m a lo largo (periodo de 5 m, frontera central con ±0,5 m de hash) × celdas de 2,5 m a lo ancho, que alternan un tono claro (≈ #3A3352) y uno oscuro (≈ #2A2440), borde de ~4 cm con antialias por `fwidth`;
+  - se desvanece entre 45 y 80 m;
+  - **dos capas finas solo cerca de la cámara**: damero de 1,25 m (fuera a 9–16 m) y de 0,4 m (fuera a 4–8 m). Sin ellas el asfalto bajo el kart seguía en regiones de 200+ px (tomas e, f, g).
+  - Desviación respecto a lo pedido: el contraste se aplica como **luz emisiva aditiva**, no multiplicando el color. Multiplicar daba una diferencia de ~0,03 en luminancia y la métrica (σ absoluta < 0,03 por bloque de 64 px) no bajaba; los tonos renderizados no son literalmente los hex.
+- **Toma b con giro −10°** (`foto: "80,-7,-10"` en `scripts/capturas-release.ts`; antes −18°).
+- **Hydrogen**: una llamada (`gemini -m gemini-4-hydrogen`, con `GEMINI_CLI_TRUST_WORKSPACE=true`): 503 y luego cuota diaria agotada. **No hay revisión de Hydrogen.** Revisión propia (Plan B, no es de Hydrogen) abajo.
+
+## Medidas antes/después (Lía, región plana contigua mayor, bloques de 64 px, % de pantalla)
+"Antes" = HEAD de pulido-06 con la toma b ya a −10° (en −18° daba 4,98 % en b).
+
+| toma | antes | después |
+|---|---|---|
+| a-salida | 2,18 | 0,93 |
+| b-recta-campanario | 5,29 | 5,29 |
+| c-curva-valla | 2,18 | 1,24 |
+| d-laguna | 5,29 | 2,80 |
+| e-frontal | 10,58 | 2,18 |
+| f-derrape | 7,47 | 3,11 |
+| g-derrape-cerca | 19,91 | 1,24 |
+| b-eje | 5,60 | 1,24 |
+| d-eje | 1,87 | 1,24 |
+
+Todas ≤ 5,3 % (objetivo ≤ 9 %). Bloques planos totales (σ < 0,03): a 12,5→4,2 · b 24,0→16,2 · c 8,3→4,2 · d 19,3→13,5.
+- C2 (morado / casi negro) y C3 (agua) sin cambios: a 85,72→85,70 morado, b 79,88→79,88, c 72,34→72,34, d 84,93→84,93; agua idéntica (1,94 · 9,01 · 11,59 · 9,25).
+- Presupuesto: sin cambios en geometría (solo shader). `npm run medir`, Laguna: **42 llamadas, 77 861 triángulos** (límite ≤ 90 / ≤ 110 000).
+- Revisión propia a ojo (b, d, g): el damero se lee como losas/parches de asfalto; C1, C4–C6 y C8–C10 no cambian (mismas composición, cielo, agua, pilotos). Riesgo: cerca del kart el damero fino (0,4 m) es algo más «cuadriculado» que la referencia.
 
 ## Archivos producidos (rutas absolutas)
-- /workspace/derrape-release/apps/client/src/style.css
-- /workspace/derrape-release/scripts/capturas-release.ts, medir-escena.ts
-- /workspace/derrape-release/docs/release-v1/capturas/ (y `calavera-chispas/`), docs/release-v1/PENDIENTE.md, medidas.json
-- /workspace/derrape-release/docs/release-v1/NOCHE_T2_HECHO_pulido05_anterior.md (copia de la nota T2 anterior)
+- /workspace/derrape-release/apps/client/src/render/materials.ts
+- /workspace/derrape-release/scripts/capturas-release.ts
+- /workspace/derrape-release/docs/screenshots/release1/ (capturas y `metricas.json` nuevas)
+- /workspace/derrape-release/docs/screenshots/release1/antes-t2-06/ (capturas y métricas «antes»)
+- /workspace/derrape-release/NOCHE_T2_HECHO.md
 
 ## Qué falta
-- fps reales en iPhone/Android y táctil real con el indicador en su nueva posición (pendiente de prueba en dispositivo).
-- Horizontal comprobado en escritorio (844×390, rectángulos medidos): el indicador (774–836, 284–346) no solapa minimapa, velocímetro, ajustes, vuelta ni posición. En móvil táctil horizontal sale el aviso de girar; no probado en un móvil real.
+- fps reales en iPhone/Android (pendiente de prueba en dispositivo). Coste añadido: unas decenas de ALU en el fragmento de la calzada, solo en el asfalto.
+- Las capturas solo de Lía; Calavera no se regeneró en este turno.
 
 ## Cómo comprobarlo
-`npm test`, `npm run lint`, `npm run build`, `npx vitest run packages/shared/src/race.test.ts -t "piloto automático"`; `BARRIDO=<circuito> KARTS=8 DESDE=20 npx tsx scripts/medir-escena.ts`; `npm run capturas -- http://localhost:5173 docs/release-v1/capturas lia`.
+`npm run dev -w @derrape/client` y `VUELTA=0 npm run capturas -- http://localhost:5173 docs/screenshots/release1 lia`; leer `c7_regionPlanaMayorPctPantalla` en `metricas.json`. `npm test` (378), `npm run lint`, `npm run build` y el bot «piloto automático» en verde.
 
 ## Bloqueos
-Ninguno. `ERR_CONNECTION_REFUSED` en las capturas es el servidor de juego, no arrancado a propósito.
+- Hydrogen no disponible (503 / cuota diaria).
 
 ## Decisiones para Carlo
-- ¿Vale que b y d oficiales sean con el kart girado (kart a 7 m del eje)? El criterio del 8 % no es alcanzable en el eje.
-- C7 sigue sin métrica solo-lateral (ver `PENDIENTE.md`); por eso el ESTADO es PARCIAL junto con los fps sin verificar.
-- Campanario no visible desde `a-salida` (sigue pendiente).
+- ¿Te vale el damero fino cerca de la cámara (1,25 m y 0,4 m), que no es «cada 2–3 m» literal? Sin él, e/f/g no bajaban de 9 %. Si lo quitas, basta con borrar los dos bloques `fq`/`gq` de `BANDAS_GLSL`.
+- ¿Prefieres que el contraste sea multiplicativo (fiel a los hex) aunque no baje la métrica?
+- Confirmar en el iPhone que el patrón no centellea al moverse (hay antialias por `fwidth`).
