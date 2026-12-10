@@ -27,7 +27,7 @@ Rama `release1/pulido-06`. No se tocó `main`, `/workspace/derrape-cc/repo` ni h
 - Pruebas de fps en iPhone/Android: pendiente de prueba en dispositivo.
 - **Revisión de Hydrogen: intentada y no obtenida.** `gemini -m gemini-4-hydrogen` (con `GEMINI_CLI_TRUST_WORKSPACE=true`, capturas en `/tmp/hyd6/`) dio 503 y después 429: cuota diaria del plan gratuito agotada (20 peticiones/día; reintento en ~15 h). No se usó ningún servicio de pago. Queda sin contrastar; hay que repetirla con cuota.
 - Probé también la distancia exacta al arcén: empeoró d-laguna y lo revertí.
-- La espuma de 2,5 px no se midió en píxeles sobre las capturas.
+- Espuma: 2,5 px por construcción (`fwidth`). En d-laguna solo 18 de 204 tramos de #7FFFE0 por fila miden 1-4 px, el resto son el centro; la medida por color no aísla la línea de espuma (antialiasing y niebla).
 - `medidas.json` no se actualizó (no cambian llamadas ni triángulos).
 
 ## Cómo comprobarlo
