@@ -3986,5 +3986,175 @@
       }
     },
     "nota": "Sin llamadas nuevas: 13 arboles de orilla en la misma BatchedMesh; las juntas de calzada son shader. fps en iPhone: pendiente de prueba en dispositivo."
+  },
+  "pulido07_asfalto_lago": {
+    "fecha": "2026-12-11",
+    "fuente": "docs/screenshots/release1/metricas.json (tanda de 2026-12-11T22:52:29.597Z, código del commit de la rama release1/pulido-07) frente a docs/screenshots/release1/antes-07/metricas.json (pulido-06, 2026-12-10 17:04Z)",
+    "c7_regionPlanaMayorPctPantalla_64px": {
+      "antes": {
+        "a-salida": 0.93,
+        "b-recta-campanario": 5.29,
+        "c-curva-valla": 1.24,
+        "d-laguna": 1.87,
+        "e-frontal": 2.18,
+        "f-derrape": 3.11,
+        "g-derrape-cerca": 1.24,
+        "b-eje": 1.24,
+        "d-eje": 1.24
+      },
+      "despues": {
+        "a-salida": 1.24,
+        "b-recta-campanario": 5.29,
+        "c-curva-valla": 3.11,
+        "d-laguna": 1.24,
+        "e-frontal": 4.67,
+        "f-derrape": 3.11,
+        "g-derrape-cerca": 5.29,
+        "b-eje": 2.49,
+        "d-eje": 2.49
+      }
+    },
+    "arbolesEn15pctDerecho_40a60": {
+      "antes": {
+        "a-salida": 3,
+        "b-recta-campanario": 1,
+        "c-curva-valla": 0,
+        "d-laguna": 3,
+        "e-frontal": 2,
+        "f-derrape": 6,
+        "g-derrape-cerca": 1,
+        "b-eje": 0,
+        "d-eje": 0
+      },
+      "despues": {
+        "a-salida": 3,
+        "b-recta-campanario": 3,
+        "c-curva-valla": 0,
+        "d-laguna": 5,
+        "e-frontal": 2,
+        "f-derrape": 6,
+        "g-derrape-cerca": 1,
+        "b-eje": 1,
+        "d-eje": 0
+      }
+    },
+    "aguaEnBandaDerecha_pct": {
+      "antes": {
+        "a-salida": 18.07,
+        "b-recta-campanario": 84.82,
+        "c-curva-valla": 25.33,
+        "d-laguna": 70.43,
+        "e-frontal": 1.06,
+        "f-derrape": 25.82,
+        "g-derrape-cerca": 6.66,
+        "b-eje": 29.41,
+        "d-eje": 13.32
+      },
+      "despues": {
+        "a-salida": 18.07,
+        "b-recta-campanario": 61.66,
+        "c-curva-valla": 25.33,
+        "d-laguna": 58.08,
+        "e-frontal": 1.06,
+        "f-derrape": 25.82,
+        "g-derrape-cerca": 6.66,
+        "b-eje": 29.41,
+        "d-eje": 13.32
+      }
+    },
+    "renderInfo_lia_1kart": {
+      "antes": {
+        "a-salida": [
+          51,
+          89606
+        ],
+        "b-recta-campanario": [
+          51,
+          80796
+        ],
+        "c-curva-valla": [
+          47,
+          73584
+        ],
+        "d-laguna": [
+          47,
+          69630
+        ],
+        "e-frontal": [
+          44,
+          62848
+        ],
+        "f-derrape": [
+          53,
+          93186
+        ],
+        "g-derrape-cerca": [
+          52,
+          92940
+        ],
+        "b-eje": [
+          52,
+          93176
+        ],
+        "d-eje": [
+          48,
+          74334
+        ]
+      },
+      "despues": {
+        "a-salida": [
+          51,
+          90510
+        ],
+        "b-recta-campanario": [
+          51,
+          81700
+        ],
+        "c-curva-valla": [
+          47,
+          73584
+        ],
+        "d-laguna": [
+          47,
+          70006
+        ],
+        "e-frontal": [
+          44,
+          62848
+        ],
+        "f-derrape": [
+          53,
+          94090
+        ],
+        "g-derrape-cerca": [
+          52,
+          93844
+        ],
+        "b-eje": [
+          52,
+          94080
+        ],
+        "d-eje": [
+          48,
+          74334
+        ]
+      }
+    },
+    "medir_8_karts_laguna": {
+      "antes": [
+        42,
+        77861
+      ],
+      "despues": [
+        42,
+        78765
+      ],
+      "limiteRelease1": [
+        90,
+        110000
+      ],
+      "nota": "npm run medir (8 karts, cámara vertical 390×844). +904 triángulos por los 4 árboles de orilla nuevos; 0 llamadas nuevas."
+    },
+    "nota": "0 llamadas nuevas. Árboles de orilla en la misma BatchedMesh (+4 respecto a pulido-06: 322 → 326). Asfalto: sin las capas fq/gq (damero de 1,25 m y 0,4 m), juntas en los bordes del damero, patrón BANDAS.luz 0,04→0,01 con desvanecido 40–70 m, vetas de pincel (VETAS) en lugar del damero fino. fps en iPhone: pendiente de prueba en dispositivo."
   }
 }
