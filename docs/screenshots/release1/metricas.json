@@ -1,5 +1,5 @@
 {
-  "fecha": "2026-12-11T22:42:52.408Z",
+  "fecha": "2026-12-11T22:47:32.705Z",
   "personaje": "lia",
   "kart": "hueso",
   "a-salida": {
@@ -43,7 +43,7 @@
       "calls": 51,
       "triangles": 90134
     },
-    "msPorFotogramaSoftware": 145.7
+    "msPorFotogramaSoftware": 116.2
   },
   "b-recta-campanario": {
     "c2_moradoPct": 80.27,
@@ -86,7 +86,7 @@
       "calls": 51,
       "triangles": 81324
     },
-    "msPorFotogramaSoftware": 110.9
+    "msPorFotogramaSoftware": 93.8
   },
   "c-curva-valla": {
     "c2_moradoPct": 72.41,
@@ -129,7 +129,7 @@
       "calls": 47,
       "triangles": 73584
     },
-    "msPorFotogramaSoftware": 114.7
+    "msPorFotogramaSoftware": 106.7
   },
   "d-laguna": {
     "c2_moradoPct": 84.92,
@@ -172,7 +172,7 @@
       "calls": 47,
       "triangles": 69630
     },
-    "msPorFotogramaSoftware": 102.6
+    "msPorFotogramaSoftware": 93.2
   },
   "e-frontal": {
     "c2_moradoPct": 80.51,
@@ -215,7 +215,7 @@
       "calls": 44,
       "triangles": 62848
     },
-    "msPorFotogramaSoftware": 83.1
+    "msPorFotogramaSoftware": 100.4
   },
   "f-derrape": {
     "c2_moradoPct": 87.35,
@@ -258,7 +258,7 @@
       "calls": 53,
       "triangles": 93714
     },
-    "msPorFotogramaSoftware": 111.8
+    "msPorFotogramaSoftware": 119.1
   },
   "g-derrape-cerca": {
     "c2_moradoPct": 83.88,
@@ -301,7 +301,7 @@
       "calls": 52,
       "triangles": 93468
     },
-    "msPorFotogramaSoftware": 117.1
+    "msPorFotogramaSoftware": 109.6
   },
   "b-eje": {
     "c2_moradoPct": 89.79,
@@ -344,7 +344,7 @@
       "calls": 52,
       "triangles": 93704
     },
-    "msPorFotogramaSoftware": 101.9
+    "msPorFotogramaSoftware": 100.5
   },
   "d-eje": {
     "c2_moradoPct": 88.66,
@@ -387,7 +387,7 @@
       "calls": 48,
       "triangles": 74334
     },
-    "msPorFotogramaSoftware": 94.8
+    "msPorFotogramaSoftware": 103.6
   },
   "vuelta-25": {
     "c2_moradoPct": 72.78,
@@ -430,7 +430,7 @@
       "calls": 49,
       "triangles": 87102
     },
-    "msPorFotogramaSoftware": 90.9
+    "msPorFotogramaSoftware": 90.8
   },
   "vuelta-55": {
     "c2_moradoPct": 93.54,
@@ -473,7 +473,7 @@
       "calls": 45,
       "triangles": 71710
     },
-    "msPorFotogramaSoftware": 95.9
+    "msPorFotogramaSoftware": 89.8
   },
   "vuelta-82": {
     "c2_moradoPct": 93.53,
@@ -516,10 +516,9 @@
       "calls": 46,
       "triangles": 76050
     },
-    "msPorFotogramaSoftware": 106.8
+    "msPorFotogramaSoftware": 101.4
   },
   "erroresDeConsola": [
-    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
     "Failed to load resource: net::ERR_CONNECTION_REFUSED",
     "Failed to load resource: net::ERR_CONNECTION_REFUSED",
     "Failed to load resource: net::ERR_CONNECTION_REFUSED",

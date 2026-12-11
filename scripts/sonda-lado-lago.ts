@@ -98,6 +98,7 @@ for (const [name, t] of TOMAS) {
       }
     }
     const base = scr(0), top = scr(ALTO[model]!);
+    if (process.env.TODOS && !lado) dentro.push(`·:d${d}/${lat} m${model} s${s} base(${base.x.toFixed(2)},${base.y.toFixed(2)}) copa(${top.x.toFixed(2)},${top.y.toFixed(2)})`);
     if (lado) dentro.push(`${lado}:d${d}/${lat} m${model} s${s} base(${base.x.toFixed(2)},${base.y.toFixed(2)}) copa(${top.x.toFixed(2)},${top.y.toFixed(2)})`);
   }
   console.log(`## ${name}: ${dentro.length} árboles cruzan la banda\n   ` + dentro.join("\n   "));

@@ -497,6 +497,8 @@ export const ORILLA_LAGUNA: readonly OrillaArbol[] = [
   [244, -14, 1, 1.9],
   [255, -21, 1, 2.2],
   [268, -31, 0, 1.6],
+  [250, -16, 2, 1.4],
+  [259, -23, 2, 1.7],
 ];
 
 /** Grupo de árboles: una BatchedMesh con los tres modelos (o, sin multi-draw, una InstancedMesh recortada por modelo; antes, por modelo y celda). `height` da el suelo en cada punto. */
