@@ -485,7 +485,10 @@ export const ORILLA_LAGUNA: readonly OrillaArbol[] = [
   [62, -22, 0, 1.5],
   [78, -26, 2, 3],
   // b-recta-campanario (80 m, 7 m a la derecha, girada 18°): el lago a la derecha y, a la izquierda, la orilla lejana tras la calzada.
-  [93, -18.5, 1, 1.8],
+  // Pulido-07: el árbol de borde (escala 1,8) 1,5 m hacia dentro (−18,5 → −17) para que el tronco entre entero y no tape el farolillo del borde; y tres más en el 15 % derecho.
+  [93, -17, 1, 1.8],
+  [112, -24, 2, 2.2],
+  [103, -21, 0, 1.6],
   [100, -25, 1, 2.2],
   [108, -31, 0, 1.9],
   [160, -13, 0, 2.4],
@@ -948,7 +951,7 @@ function lanternMaterial() {
 const LANTERN_SCALE = 2.3;
 
 /** Grandes y altos de la recta de salida (toma a): [distancia en la pista, lateral a la izquierda, altura sobre la calzada, escala]. */
-const SKY_START: [number, number, number, number][] = [
+export const SKY_START: [number, number, number, number][] = [
   [27, 17, 11, 4.5],
   [60, 12, 10, 7.2],
   [44, -12, 15, 6],
@@ -989,6 +992,12 @@ export const LAP = {
   skip: [[1390, 1492], [0, 60]] as [number, number][],
 };
 
+/**
+ * Ajustes a mano de farolillos de la vuelta (índice en `lapLanterns` → desplazamiento en mundo, m). Pulido-07: el 142 (tangente, a 46 m en la toma b, escala 4,6)
+ * quedaba arriba a la derecha, cortado por la copa del árbol de borde y encima del botón de ajustes; 4,5 m hacia la izquierda de la pantalla de b (a esa distancia 2 m son solo un 6 % del ancho) lo dejan en x ≈ 0,80.
+ */
+const LAP_MOVER: Record<number, [number, number]> = { 142: [4.45, 0.7] };
+
 /** Cuántos farolillos se dibujan como máximo en un fotograma: los más cercanos dentro del frustum (el resto no se ve). */
 const LANTERN_DRAW_MAX = 48;
 
@@ -1017,6 +1026,10 @@ export function lapLanterns(track: Track, height: (x: number, z: number) => numb
     const fx = Math.sin(at.heading), fz = Math.cos(at.heading);
     put(at.x + fx * ahead + fz * across, at.z + fz * ahead - fx * across, at.y, k + 3, cfg.farScale[0] + ((ahead - cfg.tanMin) / (cfg.tanMax - cfg.tanMin)) * (cfg.farScale[1] - cfg.farScale[0]));
   }
+  for (const [i, [dx, dz]] of Object.entries(LAP_MOVER)) {
+    out[Number(i)]!.x += dx;
+    out[Number(i)]!.z += dz;
+  }
   return out;
 }
 
@@ -1031,8 +1044,11 @@ export interface Lanterns {
  * Farolillos: 15–30, flotando junto a la pista (oscilan ±0,15 m y ±4°), algunos colgados de postes de Sombra en las curvas.
  * Cada farolillo lleva un halo aditivo (sprite instanciado, un solo dibujo). Sin luces reales.
  */
-export function createLanterns(track: Track, height: (x: number, z: number) => number, over: { x: number; z: number; y: number; rx: number; rz: number } | null, count = 30): Lanterns {
-  const spots: { x: number; y: number; z: number; pole: boolean; heading: number; scale: number }[] = [];
+export type FarolilloSpot = { x: number; y: number; z: number; pole: boolean; heading: number; scale: number; src: string };
+
+/** Posiciones de todos los farolillos (cuerpos y colgados de poste), con la familia de la que salen (`src`) para poder localizar uno desde las sondas. */
+export function lanternSpots(track: Track, height: (x: number, z: number) => number, over: { x: number; z: number; y: number; rx: number; rz: number } | null, count = 30): FarolilloSpot[] {
+  const spots: FarolilloSpot[] = [];
   // 8 farolillos en los primeros 120 m (se ven desde la salida) y el resto repartido por la vuelta.
   const near = 8;
   // Farolillos grandes y altos, en el tercio medio-superior del encuadre: 5 sobre la laguna, vistos desde la Ese del
@@ -1051,16 +1067,21 @@ export function createLanterns(track: Track, height: (x: number, z: number) => n
     const at = pointAt(track, d, lat);
     const ground = Math.max(height(at.x, at.z), at.y - 1.5);
     const pole = curve !== 0;
-    spots.push({ x: at.x, y: pole ? at.y + 3.6 : Math.max(ground + 2.6, at.y + 3.4) + (i % 3) * 0.6, z: at.z, pole, heading: p.heading, scale: LANTERN_SCALE });
+    spots.push({ x: at.x, y: pole ? at.y + 3.6 : Math.max(ground + 2.6, at.y + 3.4) + (i % 3) * 0.6, z: at.z, pole, heading: p.heading, scale: LANTERN_SCALE, src: `pista/${i}` });
   }
   for (const [d, lat, h, scale] of SKY_START) {
     const at = pointAt(track, d, lat);
-    spots.push({ x: at.x, y: at.y + h, z: at.z, pole: false, heading: at.heading, scale });
+    spots.push({ x: at.x, y: at.y + h, z: at.z, pole: false, heading: at.heading, scale, src: `SKY_START/${d}/${lat}` });
   }
   if (over) {
-    for (const [dx, dz, h, scale] of SKY_LAKE) spots.push({ x: over.x + dx, y: over.y + h, z: over.z + dz, pole: false, heading: 0, scale });
+    for (const [dx, dz, h, scale] of SKY_LAKE) spots.push({ x: over.x + dx, y: over.y + h, z: over.z + dz, pole: false, heading: 0, scale, src: `SKY_LAKE/${dx}/${dz}` });
   }
-  for (const l of lapLanterns(track, height)) spots.push({ ...l, pole: false, heading: 0 });
+  lapLanterns(track, height).forEach((l, k) => spots.push({ ...l, pole: false, heading: 0, src: `LAP/${k}` }));
+  return spots;
+}
+
+export function createLanterns(track: Track, height: (x: number, z: number) => number, over: { x: number; z: number; y: number; rx: number; rz: number } | null, count = 30): Lanterns {
+  const spots = lanternSpots(track, height, over, count);
   const total = spots.length;
   const shown = Math.min(total, LANTERN_DRAW_MAX);
   const allMat = new Float32Array(total * 16);
@@ -1077,6 +1098,7 @@ export function createLanterns(track: Track, height: (x: number, z: number) => n
   bodies.count = shown;
   bodies.frustumCulled = false;
   bodies.name = "farolillos";
+  bodies.userData.spots = spots; // para las sondas (scripts/sonda-lado-lago.ts)
   // Cada fotograma se copian al buffer solo los más cercanos dentro del frustum (el InstancedMesh no descarta instancias
   // sueltas: sin esto, cada farolillo de la vuelta sumaría ~140 triángulos a todas las tomas).
   const order = new Uint16Array(total);

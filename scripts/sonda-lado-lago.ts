@@ -26,7 +26,7 @@ if (!g.document) {
 }
 const TOMAS: [string, [number, number, number]][] = [
   ["a-salida", [-16, 0, 0]],
-  ["b-recta-campanario", [80, -7, -18]],
+  ["b-recta-campanario", [80, -7, -10]],
   ["d-laguna", [230, 0, -25]],
   ["f-derrape", [14, 0, 0]],
 ];
@@ -101,4 +101,31 @@ for (const [name, t] of TOMAS) {
     if (lado) dentro.push(`${lado}:d${d}/${lat} m${model} s${s} base(${base.x.toFixed(2)},${base.y.toFixed(2)}) copa(${top.x.toFixed(2)},${top.y.toFixed(2)})`);
   }
   console.log(`## ${name}: ${dentro.length} árboles cruzan la banda\n   ` + dentro.join("\n   "));
+}
+
+// Farolillos grandes (escala ≥ 4) en pantalla, con la familia de la que salen (`src`), para moverlos sin que la copa de un árbol de orilla los corte.
+const farolillos = scene.getObjectByName("farolillos") as THREE.Object3D & { userData: { spots: { x: number; y: number; z: number; scale: number; src: string }[] } };
+for (const [name, t] of TOMAS) {
+  const p = pointAt(track, t[0], t[1]);
+  const cam = new THREE.PerspectiveCamera(CAMERA.baseFov + (track.relief ? CAMERA.reliefPortraitExtraFov : CAMERA.portraitExtraFov), 390 / 844, 0.1, 260);
+  placeChase(cam, p.x, p.y, p.z, p.heading + (t[2] * Math.PI) / 180, track.relief);
+  cam.updateProjectionMatrix();
+  cam.updateMatrixWorld(true);
+  const f: string[] = [];
+  for (const s of farolillos.userData.spots) {
+    if (s.scale < (process.env.ESC ? Number(process.env.ESC) : 4)) continue;
+    const v = new THREE.Vector3(s.x, s.y, s.z).project(cam);
+    if (v.z < 1 && v.z > -1 && v.x > -1.2 && v.x < 1.2 && v.y > -1 && v.y < 1.2) f.push(`${s.src} s${s.scale.toFixed(1)} a ${cam.position.distanceTo(new THREE.Vector3(s.x, s.y, s.z)).toFixed(0)} m → x ${((v.x + 1) / 2).toFixed(2)} y ${((1 - v.y) / 2).toFixed(2)}`);
+  }
+  console.log(`## farolillos grandes en ${name}\n   ` + f.join("\n   "));
+}
+
+// Vector mundo (x, z) de «1 m hacia la izquierda de la pantalla» de cada toma (para desplazar un farolillo hacia el centro).
+for (const [name, t] of TOMAS) {
+  const p = pointAt(track, t[0], t[1]);
+  const cam = new THREE.PerspectiveCamera(CAMERA.baseFov + (track.relief ? CAMERA.reliefPortraitExtraFov : CAMERA.portraitExtraFov), 390 / 844, 0.1, 260);
+  placeChase(cam, p.x, p.y, p.z, p.heading + (t[2] * Math.PI) / 180, track.relief);
+  cam.updateMatrixWorld(true);
+  const r = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0);
+  console.log(`izquierda ${name}: dx ${(-r.x).toFixed(3)} dz ${(-r.z).toFixed(3)}`);
 }

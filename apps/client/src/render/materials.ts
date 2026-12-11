@@ -122,38 +122,34 @@ function animasAsphaltGradient(): THREE.DataTexture {
  */
 export const RUTS = { inner: 0.1, outer: 0.45, edge: 0.8, half: 0.25, soft: 0.03, dark: 0.5, core: 0.15 };
 
+const BANDAS_PERIODO = 5;
+/** Vetas de pincel (pulido-07): sustituyen al damero fino de cerca de cámara para que la calzada próxima no quede lisa en bloques de 32 px (C7). */
+export const VETAS = { ancho: 0.25, largo: 7, luz: 0.9, desde: 20, hasta: 40 };
 /**
- * Juntas de la calzada de la Laguna (C7, pulido-06): losas de 2,4 m de largo con una junta transversal oscura cada una y cinco juntas longitudinales (eje y ±⅓, ±⅔ del semiancho). Con la rodada y el desgaste, la calzada cercana seguía dando regiones planas contiguas de más del 10 % de la pantalla (b 14 %, f 24 %);
- * una línea fina y oscura corta esa región en losas sin añadir grano. Se desvanece entre 24 y 48 m (lejos mediría menos de un píxel) y en el borde.
+ * Juntas de la calzada de la Laguna (C7, pulido-07): una sola retícula. Las juntas son los bordes del damero de `BANDAS` (transversales en los cambios de tramo,
+ * longitudinales cada 2,5 m a lo ancho), en #2A2440 duro, de ~1,5 px de ancho en pantalla (no en metros) y sin aditivo. Se desvanecen entre 40 y 65 m y en el borde.
+ * Antes eran otras juntas (cada 2,4 m y ±⅓ del semiancho) que no coincidían con el damero, más dos damero finos cerca de cámara: «patchwork de depuración» (Dalí, 10/12).
  * `vRoad.y` es la distancia recorrida; el lateral va en mundo (el interpolado se quiebra en las eses).
  */
-export const JUNTAS = { largo: 2.4, ancho: 0.1, oscuro: 0.55, grieta: 0.4 };
-const JUNTAS_GLSL = `{
-  float jy = vRoad.y / ${JUNTAS.largo.toFixed(2)};
-  float jT = abs(fract(jy) - 0.5);
-  float jTd = 0.5 - jT; // 0 en la junta
-  float jTw = ${(JUNTAS.ancho / JUNTAS.largo).toFixed(4)};
-  float jaaT = max(fwidth(jy), 1e-4);
-  float seamT = 1.0 - smoothstep(jTw, jTw + jaaT * 1.2, jTd);
-  float jTh = abs(fract(jy + 0.5) - 0.5);
-  float seamH = 1.0 - smoothstep(jTw * 0.8, jTw * 0.8 + jaaT * 1.2, 0.5 - jTh); // grieta a media losa, más tenue
-  float jx = dot(vWP.xz - vAxis.xy, normalize(vAxis.zw));
-  float seamL = 0.0;
-  for (int k = -2; k <= 2; k++) {
-    float d = abs(jx - float(k) * 0.34 * vRoad.z);
-    seamL = max(seamL, 1.0 - smoothstep(${JUNTAS.ancho.toFixed(3)}, ${JUNTAS.ancho.toFixed(3)} + max(fwidth(jx), 1e-4) * 1.2, d));
-  }
-  float jfade = (1.0 - smoothstep(24.0, 48.0, cam)) * smoothstep(0.5, 1.8, vRoad.z - abs(vRoad.x)) * step(0.3, vRoad.z);
-  mottle *= 1.0 - (${JUNTAS.oscuro.toFixed(2)} * max(seamT, seamL) + ${JUNTAS.grieta.toFixed(2)} * seamH) * jfade;
-}
+export const JUNTAS = { pixeles: 1.5, desde: 40, hasta: 65 };
+/** #2A2440 en el diffuse y el emisivo del material (ajustado para que el píxel final salga #2A2440 con el tono toon de la sombra). */
+const JUNTA_DIFUSO = "vec3(0.0290, 0.0310, 0.0540)";
+const JUNTA_EMISIVO = "vec3(0.0160, 0.0164, 0.0340)";
+/** Cuerpo GLSL de las juntas: usa `bf`/`bm` (tramo longitudinal) y `bl` (lateral) de `BANDAS_GLSL`; deja el resultado en `jointM`. */
+const JUNTAS_GLSL = `
+  float jdY = min(min(bf, abs(bf - bm)), ${BANDAS_PERIODO.toFixed(1)} - bf) / max(fwidth(vRoad.y), 1e-4);
+  float jdX = min(min(bl, abs(bl - 2.5)), 5.0 - bl) / max(fwidth(bx_) * 5.0, 1e-4);
+  float jpx = min(jdY, jdX);
+  jointM = clamp(${(JUNTAS.pixeles / 2 + 0.5).toFixed(2)} - jpx, 0.0, 1.0) * (1.0 - smoothstep(${JUNTAS.desde.toFixed(1)}, ${JUNTAS.hasta.toFixed(1)}, cam)) * smoothstep(0.5, 1.8, vRoad.z - abs(vRoad.x)) * step(0.3, vRoad.z);
 `;
 
 /**
- * Bandas alternas de la calzada de la Laguna (C7, pulido-06 T2): tramos de 2–3 m que alternan #3A3352 y #2A2440 con borde suave
- * (≈ 0,04 m). Periodo de 5 m con la frontera central movida ±0,5 m por celda (hash), así cada tramo mide entre 2 y 3 m. Se desvanecen entre 45 y 80 m
- * (lejos el tramo mide menos de un píxel). En damero (a lo ancho, celdas de 2,5 m). Solo en la calzada (`step(0.3, vRoad.z)`), sin texturas.
+ * Bandas alternas de la calzada de la Laguna (C7, pulido-06 T2; pulido-07): tramos de 2–3 m que alternan #3A3352 y #2A2440 con borde suave
+ * (≈ 0,04 m). Periodo de 5 m con la frontera central movida ±0,5 m por celda (hash), así cada tramo mide entre 2 y 3 m. En damero (a lo ancho, celdas de 2,5 m).
+ * Pulido-07: sin los dos damero finos de cerca de cámara (1,25 m y 0,4 m), amplitud al 25 % de la de pulido-06 (`luz` 0,04 → 0,01) y desvanecido entre 40 y 70 m
+ * (antes 45–80). Solo en la calzada (`step(0.3, vRoad.z)`), sin texturas.
  */
-export const BANDAS = { periodo: 5, luz: 0.04, suave: 0.04 };
+export const BANDAS = { periodo: BANDAS_PERIODO, luz: 0.01, suave: 0.04, desde: 40, hasta: 70 };
 const BANDAS_GLSL = `{
   float by_ = vRoad.y / ${BANDAS.periodo.toFixed(1)};
   float bc = floor(by_);
@@ -167,22 +163,13 @@ const BANDAS_GLSL = `{
   float blw = max(${BANDAS.suave.toFixed(2)}, fwidth(bx_) * 5.0 * 1.2);
   float bLat = smoothstep(-blw, blw, bl) - smoothstep(2.5 - blw, 2.5 + blw, bl) + smoothstep(5.0 - blw, 5.0 + blw, bl);
   bTone = abs(clamp(bTone, 0.0, 1.0) - clamp(bLat, 0.0, 1.0)); // damero: un tono y otro cada 2–3 m a lo largo y 2,5 m a lo ancho
-  float bFade = (1.0 - smoothstep(45.0, 80.0, cam)) * step(0.3, vRoad.z);
+  float bFade = (1.0 - smoothstep(${BANDAS.desde.toFixed(1)}, ${BANDAS.hasta.toFixed(1)}, cam)) * step(0.3, vRoad.z);
   bandAdd = (1.0 - clamp(bTone, 0.0, 1.0)) * bFade;
-  // Cerca de la cámara (< ~12 m) un tramo de 2–3 m ocupa más de media pantalla: un damero más fino (1,25 m) rompe también esa región.
-  vec2 fq = vec2(vRoad.y, dot(vWP.xz - vAxis.xy, normalize(vAxis.zw))) / 1.25;
-  vec2 fa = abs(fract(fq * 0.5) - 0.5) * 2.0; // onda triangular 0..1 con periodo de 2,5 m
-  vec2 fw = max(fwidth(fq) * 0.5 * 2.4, vec2(0.02));
-  vec2 fs = smoothstep(0.5 - fw, 0.5 + fw, fa);
-  float fine = abs(fs.x - fs.y);
-  bandAdd += 1.0 * (fine - 0.5) * (1.0 - smoothstep(9.0, 16.0, cam)) * step(0.3, vRoad.z);
-  // Y a menos de ~7 m (el asfalto bajo el kart y el morro) otro de 0,4 m, desfasado.
-  vec2 gq = fq * 3.0 + 0.5;
-  vec2 ga = abs(fract(gq * 0.5) - 0.5) * 2.0;
-  vec2 gw = max(fwidth(gq) * 0.5 * 2.4, vec2(0.02));
-  vec2 gs = smoothstep(0.5 - gw, 0.5 + gw, ga);
-  bandAdd += 1.0 * (abs(gs.x - gs.y) - 0.5) * (1.0 - smoothstep(4.0, 8.0, cam)) * step(0.3, vRoad.z);
-}
+  // Vetas de pincel a lo largo de la pista (0,45 m de ancho, ~7 m de largo): un solo tono más, de borde nítido, que desaparece a 40 m.
+  vec2 vp = vec2(dot(vWP.xz - vAxis.xy, normalize(vAxis.zw)) / ${VETAS.ancho.toFixed(2)}, vRoad.y / ${VETAS.largo.toFixed(1)});
+  float vaa = max(fwidth(vp.x) * 0.8, 0.02);
+  vetaAdd = smoothstep(0.5 - vaa, 0.5 + vaa, mn(vp + vec2(3.7, 11.3))) * (1.0 - smoothstep(${VETAS.desde.toFixed(1)}, ${VETAS.hasta.toFixed(1)}, cam)) * step(0.3, vRoad.z);
+${JUNTAS_GLSL}}
 `;
 
 /**
@@ -224,6 +211,8 @@ float mn(vec2 p) {
         `#include <color_fragment>
 float blot = mn(vWP.xz * 0.07) * 0.65 + mn(vWP.xz * 0.19) * 0.35;
 float bandAdd = 0.0;
+float jointM = 0.0;
+float vetaAdd = 0.0;
 float mottle = 1.0 + 0.25 * smoothstep(0.52, 0.6, blot) + 0.25 * smoothstep(0.64, 0.72, blot);
 float side = vRoad.x < 0.0 ? 0.0 : 1.0;
 float rutD = abs(abs(vRoad.x) - vRoad.z * 0.3);
@@ -260,7 +249,8 @@ float edgeW = smoothstep(0.5, 1.8, vRoad.z - abs(vRoad.x));
 // (toon, no degradado): rompen la calzada cercana en regiones de distinto tono (C7) sin grano fino. Se desvanecen a partir de 40 m.
 float wear = mn(vec2(vRoad.y * 0.05, vRoad.x * 0.45 + 17.0));
 mottle *= 1.0 + (0.18 * smoothstep(0.55, 0.58, wear) - 0.14 * (1.0 - smoothstep(0.34, 0.37, wear))) * (1.0 - smoothstep(40.0, 70.0, cam)) * edgeW;
-${joints ? JUNTAS_GLSL : ""}${joints ? BANDAS_GLSL : ""}diffuseColor.rgb *= mottle;
+${joints ? BANDAS_GLSL : ""}diffuseColor.rgb *= mottle;
+diffuseColor.rgb = mix(diffuseColor.rgb, ${JUNTA_DIFUSO}, jointM);
 // Rodadas: dos bandas por carril (cada mitad de la calzada), anchas, con el borde suavizado, en morado oscuro suave
 // y baja opacidad (antes casi negras, hacia Noche #120F1E). Sin ruido: rompen el plano del asfalto cercano (C7) sin subir los lunares de ±4 %.
 // Lateral en mundo desde el eje del anillo (no vRoad.x interpolado, que se quiebra en la Ese).
@@ -280,7 +270,7 @@ float guide = (1.0 - smoothstep(lineW, lineW * 1.5, abs(edgeD - 0.55))) * step(0
 diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.05, 0.88, 0.58) * 0.5, guide);`,
       )
       // El emisivo aporta casi toda la luz del asfalto: también lleva las manchas.
-      .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance *= mottle * (1.0 - 0.8 * ruts);\ntotalEmissiveRadiance += vec3(" + (BANDAS.luz * 0.9).toFixed(4) + ", " + (BANDAS.luz * 0.7).toFixed(4) + ", " + (BANDAS.luz * 1.6).toFixed(4) + ") * max(bandAdd, 0.0);\ntotalEmissiveRadiance = mix(totalEmissiveRadiance, vec3(0.05, 0.88, 0.58) * 0.85, guide);");
+      .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance *= mottle * (1.0 - 0.8 * ruts);\ntotalEmissiveRadiance += vec3(" + (BANDAS.luz * 0.9).toFixed(4) + ", " + (BANDAS.luz * 0.7).toFixed(4) + ", " + (BANDAS.luz * 1.6).toFixed(4) + ") * max(bandAdd, 0.0);\ntotalEmissiveRadiance += vec3(" + (0.036 * VETAS.luz).toFixed(4) + ", " + (0.028 * VETAS.luz).toFixed(4) + ", " + (0.064 * VETAS.luz).toFixed(4) + ") * vetaAdd;\ntotalEmissiveRadiance = mix(totalEmissiveRadiance, " + JUNTA_EMISIVO + ", jointM);\ntotalEmissiveRadiance = mix(totalEmissiveRadiance, vec3(0.05, 0.88, 0.58) * 0.85, guide);");
   };
   return mat;
 }
