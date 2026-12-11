@@ -996,9 +996,9 @@ export const LAP = {
 
 /**
  * Ajustes a mano de farolillos de la vuelta de la Laguna (índice en `lapLanterns` → desplazamiento en mundo, m). Pulido-07: el 142 (tangente, a 46 m en la toma b, escala 4,6)
- * quedaba arriba a la derecha, cortado por la copa del árbol de borde y encima del botón de ajustes; 4,5 m hacia la izquierda de la pantalla de b (a esa distancia 2 m son solo un 6 % del ancho) lo dejan en x ≈ 0,80.
+ * quedaba arriba a la derecha, cortado por la copa del árbol de borde y encima del botón de ajustes; 2 m hacia la izquierda de la pantalla de b (el encargo; a esa distancia son ~6 % del ancho: x 0,96 → ~0,90). Para llevarlo a x ≈ 0,80, como pedía Dalí, hacen falta ~4,5 m ([4.45, 0.7]).
  */
-export const LAP_MOVER_LAGUNA: Readonly<Record<number, readonly [number, number]>> = { 142: [4.45, 0.7] };
+export const LAP_MOVER_LAGUNA: Readonly<Record<number, readonly [number, number]>> = { 142: [1.98, 0.31] };
 
 /** Cuántos farolillos se dibujan como máximo en un fotograma: los más cercanos dentro del frustum (el resto no se ve). */
 const LANTERN_DRAW_MAX = 48;

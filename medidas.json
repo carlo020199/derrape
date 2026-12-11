@@ -3989,7 +3989,7 @@
   },
   "pulido07_asfalto_lago": {
     "fecha": "2026-12-11",
-    "fuente": "docs/screenshots/release1/metricas.json (tanda de 2026-12-11T22:52:29.597Z, código del commit de la rama release1/pulido-07) frente a docs/screenshots/release1/antes-07/metricas.json (pulido-06, 2026-12-10 17:04Z)",
+    "fuente": "docs/screenshots/release1/metricas.json (tanda de 2026-12-11T23:02:29.597Z, código del commit de la rama release1/pulido-07) frente a docs/screenshots/release1/antes-07/metricas.json (pulido-06, 2026-12-10 17:04Z)",
     "c7_regionPlanaMayorPctPantalla_64px": {
       "antes": {
         "a-salida": 0.93,

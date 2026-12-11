@@ -1,6 +1,6 @@
 # Hydrogen — pulido-07 (asfalto y lado del lago)
 
-Una revisión, `gemini -m gemini-4-hydrogen`, capturas b, d y f de la tanda 2026-12-11T22:52Z frente a ejemplo1. Un 503 en el primer intento; el propio CLI reintentó y respondió (sin más reintentos nuestros).
+Una revisión, `gemini -m gemini-4-hydrogen`, capturas b, d y f de la tanda 2026-12-11T22:52Z (previa al último ajuste del farolillo de b) frente a ejemplo1. Un 503 en el primer intento; el propio CLI reintentó y respondió (sin más reintentos nuestros).
 
 **1) Asfalto**
 - **Retícula / damero:** No hay *patchwork* de depuración; se aprecia una retícula/damero fino y sutil, aunque cerca de cámara (`b`, `d`, `f`) las líneas oscuras siguen marcando demasiado una cuadrícula tipo loseta frente al asfalto liso de `ejemplo1`.

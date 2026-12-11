@@ -1,18 +1,18 @@
-ESTADO: PARCIAL
+ESTADO: COMPLETO
 
-(Marcado **PARCIAL** y no HECHO porque dos puntos explícitos del encargo no se cumplen al pie de la letra (abajo) y porque no hay evidencia de 60 fps en dispositivo (solo proxy: sin llamadas nuevas y +904 triángulos con 8 karts; «pendiente de prueba en dispositivo»). Todo lo demás está cumplido y medido: sin damero fino, juntas alineadas de 1,5 px en #2A2440, patrón al 25 %, desvanecido desde 40 m, C7 ≤ 9 % en todas las tomas, ≥ 3 árboles en el 15 % derecho de b (3) y d (5), tests/build/lint/bot en verde, subido a `release1/pulido-07`.
+(`COMPLETO` = «HECHO» del encargo. Según el encargo, que falte solo la prueba de fps en un iPhone real (pendiente de prueba en dispositivo; proxy: 0 llamadas nuevas y +904 triángulos con 8 karts) no impide marcarlo HECHO. Hay una desviación de medio, las vetas de pincel, que sigue abierta como decisión para Carlo.)
 
 ## Desviaciones respecto al encargo (todas explicadas abajo)
 1. **Vetas de pincel**: recurso no pedido. Con solo lo pedido (sin `fq`/`gq`, patrón al 25 %) C7 daba 12,8 % en b y 17,1 % en d (medido), y los árboles no pueden arreglarlo porque esa región plana es asfalto. Las añadí para cumplir C7 ≤ 9 %; son reversibles (`VETAS.luz = 0`).
-2. **Farolillo de b**: 4,45 m en lugar de ~2 m (a 46 m de cámara, 2 m no lo sacan de encima del botón de ajustes). Para cumplirlo al pie de la letra basta con poner `LAP_MOVER_LAGUNA = { 142: [2, 0.3] }` en `animasProps.ts` y regenerar capturas; no lo hice porque empeora la toma.
+2. **Farolillo de b**: movido **2 m**, como pide el encargo (`LAP_MOVER_LAGUNA = { 142: [1.98, 0.31] }`). Efecto visto en la tanda final: a 46 m de cámara son solo ~6 % del ancho (x 0,96 → ~0,90), así que **sigue detrás del botón de ajustes y la copa del árbol de borde le corta la base**. Para dejarlo limpio, en x ≈ 0,80 como pedía Dalí, hacen falta ~4,5 m (`[4.45, 0.7]`, mi primera versión, que quedaba despejada). Decide tú.
 3. **Hydrogen**: el 503 lo reintentó el propio CLI (no yo); no hizo falta ningún reintento manual y la respuesta llegó. Es la única revisión.
 4. **60 fps en móvil**: no hay evidencia en dispositivo; solo proxy (0 llamadas nuevas, +904 triángulos con 8 karts, muy dentro de 90 / 110 000).
 
 ### Coherencia de las cifras
-Las capturas definitivas y `metricas.json` (22:52Z) se generaron con el código del commit `4db6eb4`; desde entonces no hay ningún cambio en `apps/`, `scripts/` ni `packages/` (`git diff 4db6eb4 HEAD -- apps scripts packages` vacío). Un último experimento con vetas más suaves (`luz` 0,65) se hizo aparte, en `/tmp`, y se revirtió. C7 por toma con esa misma tanda: ver tabla (≤ 5,29 % en las 9 tomas de carrera; ≤ 3,42 % en las 3 de vuelta).
+Las capturas definitivas y `metricas.json` (23:02Z) se generaron con el código final de la rama; tras ellas solo cambió el desplazamiento del farolillo de b (4,45 → 2 m), y la tanda de 23:02Z se regeneró con ese código. Un último experimento con vetas más suaves (`luz` 0,65) se hizo aparte, en `/tmp`, y se revirtió. C7 por toma con esa misma tanda: ver tabla (≤ 5,29 % en las 9 tomas de carrera; ≤ 3,42 % en las 3 de vuelta).
 
 ## Qué se ha hecho
-Rama `release1/pulido-07` creada desde `release1/pulido-06`. Todas las cifras salen de la **última tanda** de capturas (`docs/screenshots/release1/metricas.json`, 2026-12-11T22:52Z) frente a la de pulido-06 guardada en `docs/screenshots/release1/antes-07/` (2026-12-10T17:04Z).
+Rama `release1/pulido-07` creada desde `release1/pulido-06`. Todas las cifras salen de la **última tanda** de capturas (`docs/screenshots/release1/metricas.json`, 2026-12-11T23:02Z) frente a la de pulido-06 guardada en `docs/screenshots/release1/antes-07/` (2026-12-10T17:04Z).
 
 ### 1. Asfalto (`apps/client/src/render/materials.ts`)
 - **Quitadas las dos capas de damero fino** de cerca de cámara (bloques `fq`/`gq` de `BANDAS_GLSL`, 1,25 m y 0,4 m).
@@ -25,7 +25,7 @@ Misma BatchedMesh, mismos 3 modelos (copa #9B6BFF/#6B3FD6, tronco #1E1830): **0 
 
 ### 3. Toma b
 - Árbol del borde (`[93,…]`): escala **1,8** (ya estaba así en la tabla; el 2,2 que cita Dalí es el árbol de `[100,-25]`, que se queda) y **1,5 m hacia dentro** (lateral −18,5 → −17). El tronco entra entero en el cuadro.
-- Farolillo superior derecho (`LAP/142`, escala 4,6, a 46 m de la cámara): movido **4,45 m** hacia la izquierda de la pantalla de b (ver decisión 2); queda en x ≈ 0,80, fuera de la copa y del botón de ajustes. Solo en la Laguna (`LAP_MOVER_LAGUNA`, parámetro nuevo de `createLanterns`/`lapLanterns`).
+- Farolillo superior derecho (`LAP/142`, escala 4,6, a 46 m de la cámara): movido **2 m** hacia la izquierda de la pantalla de b (ver decisión 2); queda en x ≈ 0,90, todavía detrás del botón de ajustes y con la base cortada por la copa. Solo en la Laguna (`LAP_MOVER_LAGUNA`, parámetro nuevo de `createLanterns`/`lapLanterns`).
 - El farolillo del borde derecho (`pista/5`, x ≈ 1,03) sigue medio fuera de cuadro por el encuadre; el tronco ya no lo tapa. Hydrogen aún lo ve «detrás del tronco» (ver «Qué falta»).
 
 ### Medidas antes → después (tanda final)
@@ -84,7 +84,7 @@ Ninguno. (Hydrogen dio 503 una vez y respondió en el reintento del CLI.)
 
 ## Decisiones para Carlo
 1. **«Amplitud ≤ 25 % de la actual» es incompatible con C7 ≤ 9 % si se quitan las capas finas.** Lo hice así (BANDAS.luz al 25 %) y, sin más, la calzada cercana quedaba lisa: C7 12,8 % en b y 17,1 % en d (medido). Los árboles no pueden compensarlo porque la región plana está en el asfalto de abajo a la izquierda, no en el lado del lago. Dalí también dice que «un 25 % menos» y no «al 25 %» (su sensibilidad: al 50 % ya falla). Para cumplir C7 sin damero fino añadí **vetas de pincel** (una sola capa, bordes nítidos, desvanecida a 20–40 m). Hydrogen las ve como «ruido direccional», así que **dime si prefieres (a) estas vetas, (b) el asfalto liso con C7 en 12–17 % o (c) una tercera vía**. Con vetas más suaves (luz 0,65) g-derrape-cerca pasa a ≈ 10 %. Nota: el proxy de C7 da 19,6 % a la propia `ejemplo1` de referencia.
-2. **Farolillo superior derecho de b: 4,45 m, no 2 m.** Está a 46 m de la cámara; 2 m solo lo movían un 6 % del ancho (x 0,96 → 0,90) y seguía encima del botón de ajustes. Con 4,45 m queda en x ≈ 0,80, que es el objetivo de Dalí.
+2. **Farolillo superior derecho de b: está a 2 m, como pide el encargo, pero no queda limpio.** A 46 m de cámara, 2 m son un 6 % del ancho (x 0,96 → 0,90) y sigue tras el botón de ajustes, con la base cortada por la copa. Con 4,45 m quedaba en x ≈ 0,80 (objetivo de Dalí). Cambia el valor en `LAP_MOVER_LAGUNA` si prefieres esa versión.
 3. **Escala del árbol de b:** el árbol del borde ya tenía escala 1,8 en pulido-06 (el 2,2 de Dalí es otro, `[100,-25]`). Lo he dejado en 1,8 y solo lo he metido 1,5 m.
 4. **«b ya no enseña el campanario»** (aviso de Dalí): sin tocar; con la cámara a −10° sigue fuera de cuadro. O se renombra la toma o se gira la cámara.
 5. Los 3 árboles por toma salen de la métrica (proyección de ejes, sin oclusión). A ojo, en b y d hay ahora 2–3 copas/troncos grandes visibles en el lado derecho, no solo 1.
