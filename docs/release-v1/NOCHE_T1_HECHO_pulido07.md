@@ -1,10 +1,10 @@
-ESTADO: COMPLETO
+ESTADO: PARCIAL
 
-(`COMPLETO` = «HECHO» del encargo: la primera línea sigue el formato de las reglas del turno. Falta solo la prueba de fps en un iPhone real y Hydrogen no ha dado más que una revisión, dos cosas que según el encargo no impiden marcarlo HECHO.)
+(Marcado **PARCIAL** y no HECHO porque dos puntos explícitos del encargo no se cumplen al pie de la letra (abajo) y porque no hay evidencia de 60 fps en dispositivo (solo proxy: sin llamadas nuevas y +904 triángulos con 8 karts; «pendiente de prueba en dispositivo»). Todo lo demás está cumplido y medido: sin damero fino, juntas alineadas de 1,5 px en #2A2440, patrón al 25 %, desvanecido desde 40 m, C7 ≤ 9 % en todas las tomas, ≥ 3 árboles en el 15 % derecho de b (3) y d (5), tests/build/lint/bot en verde, subido a `release1/pulido-07`.
 
-### Desviaciones respecto al encargo (todas explicadas abajo)
+## Desviaciones respecto al encargo (todas explicadas abajo)
 1. **Vetas de pincel**: recurso no pedido. Con solo lo pedido (sin `fq`/`gq`, patrón al 25 %) C7 daba 12,8 % en b y 17,1 % en d (medido), y los árboles no pueden arreglarlo porque esa región plana es asfalto. Las añadí para cumplir C7 ≤ 9 %; son reversibles (`VETAS.luz = 0`).
-2. **Farolillo de b**: 4,45 m en lugar de ~2 m (a 46 m de cámara, 2 m no lo sacan de encima del botón de ajustes).
+2. **Farolillo de b**: 4,45 m en lugar de ~2 m (a 46 m de cámara, 2 m no lo sacan de encima del botón de ajustes). Para cumplirlo al pie de la letra basta con poner `LAP_MOVER_LAGUNA = { 142: [2, 0.3] }` en `animasProps.ts` y regenerar capturas; no lo hice porque empeora la toma.
 3. **Hydrogen**: el 503 lo reintentó el propio CLI (no yo); no hizo falta ningún reintento manual y la respuesta llegó. Es la única revisión.
 4. **60 fps en móvil**: no hay evidencia en dispositivo; solo proxy (0 llamadas nuevas, +904 triángulos con 8 karts, muy dentro de 90 / 110 000).
 
