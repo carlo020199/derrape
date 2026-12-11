@@ -993,16 +993,16 @@ export const LAP = {
 };
 
 /**
- * Ajustes a mano de farolillos de la vuelta (índice en `lapLanterns` → desplazamiento en mundo, m). Pulido-07: el 142 (tangente, a 46 m en la toma b, escala 4,6)
+ * Ajustes a mano de farolillos de la vuelta de la Laguna (índice en `lapLanterns` → desplazamiento en mundo, m). Pulido-07: el 142 (tangente, a 46 m en la toma b, escala 4,6)
  * quedaba arriba a la derecha, cortado por la copa del árbol de borde y encima del botón de ajustes; 4,5 m hacia la izquierda de la pantalla de b (a esa distancia 2 m son solo un 6 % del ancho) lo dejan en x ≈ 0,80.
  */
-const LAP_MOVER: Record<number, [number, number]> = { 142: [4.45, 0.7] };
+export const LAP_MOVER_LAGUNA: Readonly<Record<number, readonly [number, number]>> = { 142: [4.45, 0.7] };
 
 /** Cuántos farolillos se dibujan como máximo en un fotograma: los más cercanos dentro del frustum (el resto no se ve). */
 const LANTERN_DRAW_MAX = 48;
 
 /** Farolillos grandes de la vuelta: posición y escala. Se separan de `createLanterns` para poder barrer la cobertura sin WebGL. */
-export function lapLanterns(track: Track, height: (x: number, z: number) => number, cfg = LAP): { x: number; y: number; z: number; scale: number }[] {
+export function lapLanterns(track: Track, height: (x: number, z: number) => number, cfg = LAP, mover: Readonly<Record<number, readonly [number, number]>> = {}): { x: number; y: number; z: number; scale: number }[] {
   const out: { x: number; y: number; z: number; scale: number }[] = [];
   const put = (x: number, z: number, groundY: number, k: number, scale: number) => {
     const h = cfg.hMin + (((k * 13) % 7) / 6) * (cfg.hMax - cfg.hMin);
@@ -1026,7 +1026,7 @@ export function lapLanterns(track: Track, height: (x: number, z: number) => numb
     const fx = Math.sin(at.heading), fz = Math.cos(at.heading);
     put(at.x + fx * ahead + fz * across, at.z + fz * ahead - fx * across, at.y, k + 3, cfg.farScale[0] + ((ahead - cfg.tanMin) / (cfg.tanMax - cfg.tanMin)) * (cfg.farScale[1] - cfg.farScale[0]));
   }
-  for (const [i, [dx, dz]] of Object.entries(LAP_MOVER)) {
+  for (const [i, [dx, dz]] of Object.entries(mover)) {
     out[Number(i)]!.x += dx;
     out[Number(i)]!.z += dz;
   }
@@ -1047,7 +1047,7 @@ export interface Lanterns {
 export type FarolilloSpot = { x: number; y: number; z: number; pole: boolean; heading: number; scale: number; src: string };
 
 /** Posiciones de todos los farolillos (cuerpos y colgados de poste), con la familia de la que salen (`src`) para poder localizar uno desde las sondas. */
-export function lanternSpots(track: Track, height: (x: number, z: number) => number, over: { x: number; z: number; y: number; rx: number; rz: number } | null, count = 30): FarolilloSpot[] {
+export function lanternSpots(track: Track, height: (x: number, z: number) => number, over: { x: number; z: number; y: number; rx: number; rz: number } | null, count = 30, lapMover: Readonly<Record<number, readonly [number, number]>> = {}): FarolilloSpot[] {
   const spots: FarolilloSpot[] = [];
   // 8 farolillos en los primeros 120 m (se ven desde la salida) y el resto repartido por la vuelta.
   const near = 8;
@@ -1076,12 +1076,12 @@ export function lanternSpots(track: Track, height: (x: number, z: number) => num
   if (over) {
     for (const [dx, dz, h, scale] of SKY_LAKE) spots.push({ x: over.x + dx, y: over.y + h, z: over.z + dz, pole: false, heading: 0, scale, src: `SKY_LAKE/${dx}/${dz}` });
   }
-  lapLanterns(track, height).forEach((l, k) => spots.push({ ...l, pole: false, heading: 0, src: `LAP/${k}` }));
+  lapLanterns(track, height, LAP, lapMover).forEach((l, k) => spots.push({ ...l, pole: false, heading: 0, src: `LAP/${k}` }));
   return spots;
 }
 
-export function createLanterns(track: Track, height: (x: number, z: number) => number, over: { x: number; z: number; y: number; rx: number; rz: number } | null, count = 30): Lanterns {
-  const spots = lanternSpots(track, height, over, count);
+export function createLanterns(track: Track, height: (x: number, z: number) => number, over: { x: number; z: number; y: number; rx: number; rz: number } | null, count = 30, lapMover: Readonly<Record<number, readonly [number, number]>> = {}): Lanterns {
+  const spots = lanternSpots(track, height, over, count, lapMover);
   const total = spots.length;
   const shown = Math.min(total, LANTERN_DRAW_MAX);
   const allMat = new Float32Array(total * 16);
