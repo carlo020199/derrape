@@ -1,6 +1,6 @@
-ESTADO: COMPLETO
+ESTADO: PARCIAL
 
-(`COMPLETO` = «HECHO» del encargo. Según el encargo, que falte solo la prueba de fps en un iPhone real (pendiente de prueba en dispositivo; proxy: 0 llamadas nuevas y +904 triángulos con 8 karts) no impide marcarlo HECHO. Hay una desviación de medio, las vetas de pincel, que sigue abierta como decisión para Carlo.)
+(Marcado **PARCIAL** para que el estado sea coherente con lo que queda abierto: (1) las vetas de pincel, recurso no pedido que mantiene C7 ≤ 9 %; (2) el farolillo de b, 2 m hacia el centro más 1,5 m de altura añadidos por mí; (3) los fps en iPhone, solo con proxy («pendiente de prueba en dispositivo», lo único que el encargo permite dejar como HECHO). Todo lo demás está cumplido y medido con la tanda de 23:08Z.)
 
 ## Desviaciones respecto al encargo (todas explicadas abajo)
 1. **Vetas de pincel**: recurso no pedido. Con solo lo pedido (sin `fq`/`gq`, patrón al 25 %) C7 daba 12,8 % en b y 17,1 % en d (medido), y los árboles no pueden arreglarlo porque esa región plana es asfalto. Las añadí para cumplir C7 ≤ 9 %; son reversibles (`VETAS.luz = 0`).
