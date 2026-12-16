@@ -21,7 +21,7 @@ Hydrogen (única revisión, un 503 reintentado por el propio CLI): confirma que 
 - Hydrogen discrepa: ve «rayado/abanico» en g y d, «cuñas» en la curva interior de c y c «prácticamente idéntico» al anterior. Lo último contradice la comparación directa de las capturas (c y d-eje cambian claramente); lo atribuyo a que el rayado por perspectiva y el contraste de las vetas le parecen abanico. Lo dejo como decisión abierta (nº 1 abajo), no como resuelto.
 
 ### Verificación adicional (tras la revisión de cierre)
-- Leídos enteros `docs/release-v1/GOAL.md` y la sección C1–C10 de Dalí: C7 = laterales con árboles/colinas/valla y ninguna región plana > 10 % (GOAL dice que el c7 de `metricas.json` es orientativo; aquí sigue ≤ 5,29 % en las 9 tomas y no empeora en ninguna).
+- Leídos enteros `CLAUDE.md`, `docs/release-v1/GOAL.md` y `DALI_direccion_arte.md` (paleta, pilotos, circuito y C1–C10); nada en ellos contradice el cambio (sin paleta nueva, sin geometría ni llamadas nuevas). Sobre C7: C7 = laterales con árboles/colinas/valla y ninguna región plana > 10 % (GOAL dice que el c7 de `metricas.json` es orientativo; aquí sigue ≤ 5,29 % en las 9 tomas y no empeora en ninguna).
 - Prueba nueva en `animas.test.ts` («vetas de pincel en curva»): el shader de las vetas usa `vRoad.x` (lateral de la tira) y no `vAxis` (la proyección que abría el abanico), ancho 0,15–0,45 m y amplitud `luz` ≥ 0,9. Esto demuestra por construcción que las isolíneas de las vetas siguen la tira.
 - Recortes ampliados antes/después de c, d-eje, g y d (`/tmp/cmp-*.png`, no versionados): en c y d-eje las cuñas claras anchas de antes pasan a bandas finas paralelas al borde.
 - La única segunda opinión (Hydrogen) no coincide; no se pidió otra (el encargo limita a una revisión).
