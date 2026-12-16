@@ -1029,7 +1029,7 @@ export function decorateAnimas(scene: THREE.Object3D, track: Track, def: TrackDe
   oldMoon?.parent?.remove(oldMoon);
   if (dome) {
     dome.add(stars());
-    dome.add(createClouds(PALETTE.niebla, PALETTE.sombra));
+    dome.add(createClouds(PALETTE.niebla, PALETTE.sombra, 218, def.id === "laguna-de-las-animas" ? 10 : 12));
     dome.add(createHills(204, def.theme !== "desvan"));
     // Laguna: bruma entre Niebla y Ánima, luminosa y violeta (no gris) y algo más densa. Desván conserva la suya.
     const lagunaAire = def.theme !== "desvan";

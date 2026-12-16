@@ -352,11 +352,13 @@ describe("remate de la Laguna (pulido-09)", () => {
       yMax = Math.max(yMax, pos.getY(i));
       vistos.add(new THREE.Color(col.getX(i), col.getY(i), col.getZ(i)).getHexString());
     }
-    expect(xMax * 2).toBeCloseTo(3, 1); // elipse de 3 × 1,5 m de huella
-    expect(zMax * 2).toBeCloseTo(1.5, 1);
+    expect(xMax * 2).toBeGreaterThan(2.8);
+    expect(xMax * 2).toBeLessThanOrEqual(3.001); // elipse de 3 × 1,5 m de huella
+    expect(zMax * 2).toBeGreaterThan(1.4);
+    expect(zMax * 2).toBeLessThanOrEqual(1.501);
     expect(yMax - 0.5).toBeCloseTo(0.6, 2); // el agua queda 0,5 m sobre el origen del árbol
     expect([...vistos].sort()).toEqual(["1fa896", "3a3352", "4a3f6b"]);
-    expect(triangleCount(geo)).toBeLessThan(400);
+    expect(triangleCount(geo)).toBeLessThanOrEqual(30);
   });
 
   it("el agua: orilla sin escalones (nada de fwidth), anillo de 0,3 m, espuma de 2 px y bruma Espectro al 6 %", async () => {

@@ -105,7 +105,7 @@ function flatColored(parts: { geo: THREE.BufferGeometry; color: number }[]) {
  * Nubes toon en tres capas sobre la cúpula: un solo mesh, opaco. Cada nube es un racimo de discos
  * Niebla con la misma silueta más abajo en Sombra. Siguen a la cámara (hijas del cielo).
  */
-export function createClouds(niebla: number, sombra: number, radius = 218): THREE.Mesh {
+export function createClouds(niebla: number, sombra: number, radius = 218, sides = 12): THREE.Mesh {
   const r = rng(77);
   const parts: { geo: THREE.BufferGeometry; color: number }[] = [];
   const layers = [
@@ -143,7 +143,7 @@ export function createClouds(niebla: number, sombra: number, radius = 218): THRE
         const rad = w * (0.16 + 0.1 * Math.cos((i / (puffs - 1) - 0.5) * Math.PI)) * (0.8 + r() * 0.4);
         // Borde superior claro: Ánima #9B6BFF asoma como un creciente por encima del cuerpo, que baja un poco y se encoge (degradado en tres tonos).
         for (const [color, dy, dz, list, k] of [[bot, -rad * 0.22, 0, bots, 1], [RIM, rad * 0.08, 0.05, rims, 1], [top, -rad * 0.07, 0.07, tops, 0.93], [mid, -rad * 0.1, 0.1, bellies, 0.9]] as const) {
-          const g = new THREE.CircleGeometry(rad * k, 12); // 12 lados: lóbulos redondos (con 6 se leían como hexágonos)
+          const g = new THREE.CircleGeometry(rad * k, sides); // 12 lados por defecto (pulido-09: 10 en la Laguna, para pagar los montículos con 1 168 triángulos menos): lóbulos redondos (con 6 se leían como hexágonos)
           g.scale(1, 0.6, 1);
           g.applyMatrix4(new THREE.Matrix4().makeTranslation(u, dy * 0.6, dz));
           g.applyMatrix4(place);

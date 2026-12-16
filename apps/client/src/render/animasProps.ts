@@ -509,26 +509,36 @@ export const ORILLA_LAGUNA: readonly OrillaArbol[] = [
  */
 export function moundGeometry(): THREE.BufferGeometry {
   const RX = 1.5;
-  const RZ = 0.75;
+  const RZ = 0.75 / Math.cos(Math.PI / 6); // hexágono con un vértice en el eje x: el semieje z queda en 0,75 m
   const H = 0.6;
   const WATER = 0.5; // el agua queda 0,5 m sobre el origen del árbol
   const ring = 1 - 0.3 / RZ; // con RZ = 0,75: anillo de 0,3 m medido en el semieje corto
   const top = 0.35;
   const dome = (r: number) => WATER + H * Math.sqrt(Math.max(0, 1 - r * r));
-  const profile: [number, number][] = [[1, WATER - 1.4], [1, WATER], [ring + 0.001, dome(ring)], [ring - 0.001, dome(ring)], [top + 0.001, dome(top)], [top - 0.001, dome(top)], [0, dome(0)]];
-  const lathe = new THREE.LatheGeometry(profile.map(([r, y]) => new THREE.Vector2(r, y)), 12).toNonIndexed();
+  // Sin falda bajo el agua (el agua es opaca) y sin los cuadriláteros degenerados de los cambios de color: 6 lados × 5 triángulos = 30 (antes 144).
+  const profile: [number, number][] = [[1, WATER - 0.05], [ring + 0.001, dome(ring)], [ring - 0.001, dome(ring)], [top + 0.001, dome(top)], [top - 0.001, dome(top)], [0, dome(0)]];
+  const full = new THREE.LatheGeometry(profile.map(([r, y]) => new THREE.Vector2(r, y)), 6, Math.PI / 2).toNonIndexed();
+  const fp = full.getAttribute("position");
+  const keep: number[] = [];
+  const va = new THREE.Vector3(), vb = new THREE.Vector3(), vc = new THREE.Vector3();
+  for (let t = 0; t < fp.count; t += 3) {
+    va.fromBufferAttribute(fp, t); vb.fromBufferAttribute(fp, t + 1); vc.fromBufferAttribute(fp, t + 2);
+    if (vb.sub(va).cross(vc.sub(va)).lengthSq() > 1e-5) keep.push(t, t + 1, t + 2);
+  }
+  const lathe = new THREE.BufferGeometry();
+  lathe.setAttribute("position", new THREE.BufferAttribute(Float32Array.from(keep.flatMap((i) => [fp.getX(i), fp.getY(i), fp.getZ(i)])), 3));
+  full.dispose();
   const pos = lathe.getAttribute("position");
   const col = new Float32Array(pos.count * 3);
   const colors = { ring: new THREE.Color(0x1fa896), body: new THREE.Color(0x3a3352), cap: new THREE.Color(0x4a3f6b) };
   for (let i = 0; i < pos.count; i++) {
     const r = Math.hypot(pos.getX(i), pos.getZ(i));
-    const c = pos.getY(i) <= WATER + 0.001 ? colors.body : r >= ring - 0.0005 ? colors.ring : r > top ? colors.body : colors.cap;
+    const c = r >= ring - 0.0005 ? colors.ring : r > top ? colors.body : colors.cap;
     col.set([c.r, c.g, c.b], i * 3);
     pos.setXYZ(i, pos.getX(i) * RX, pos.getY(i), pos.getZ(i) * RZ);
   }
   lathe.setAttribute("color", new THREE.BufferAttribute(col, 3));
   lathe.computeVertexNormals();
-  lathe.deleteAttribute("uv");
   return lathe;
 }
 
@@ -1040,7 +1050,7 @@ export const LAP = {
  * (Pulido-09: de 1,98 a 4,45 m, medidos: con +1,2 m (3,16) seguía rozando el botón de ajustes; con 4,45 queda en x ≈ 0,80, a la izquierda del botón y sin tocar la copa del árbol de borde.)
  * quedaba arriba a la derecha, cortado por la copa del árbol de borde y encima del botón de ajustes; 2 m hacia la izquierda de la pantalla de b (el encargo; a esa distancia son ~6 % del ancho: x 0,96 → ~0,90). Para llevarlo a x ≈ 0,80, como pedía Dalí, hacen falta ~4,5 m ([4.45, 0.7]).
  */
-export const LAP_MOVER_LAGUNA: Readonly<Record<number, readonly [number, number, number?]>> = { 142: [3.16, 0.5, 2.4] };
+export const LAP_MOVER_LAGUNA: Readonly<Record<number, readonly [number, number, number?]>> = { 142: [3.16, 0.5, 1.9] };
 
 /** Pulido-09: `pista/<i>` → metros más cerca del eje de la pista (lateral), para el farolillo del borde derecho de la toma b, que quedaba cortado por el tronco y el borde del cuadro. */
 export const PISTA_MOVER_LAGUNA: Readonly<Record<number, number>> = { 5: 2.6 };
