@@ -1,11 +1,13 @@
-ESTADO: COMPLETO
+ESTADO: PARCIAL
+
+**Estado final: PARCIAL.** Verde y medido: tests 380, lint, build, bot, `medir` (42 llamadas / 78 765 triángulos, sin cambio), C7 ≤ 5,29 % y sin empeorar en las 9 tomas, ancho 0,15–0,45 m, amplitud/juntas/desvanecido intactos. **No demostrado:** «sin abanico ni cuñas claras en c, d, d-eje y g». A favor: mapas de solo-vetas renderizados (c y d-eje claramente mejores a ojo), medida geométrica en planta (manchas > 0,5 m: 17,1 → 0,0 %). En contra: la única revisión de Hydrogen (rayado/abanico en g y d, cuñas en la curva interior de c) y mi métrica de rachas en pantalla, que empeora en c (5,6 → 37,7 %; la creo defectuosa, pero no está probado). Hace falta que Carlo mire c, d, d-eje y g y decida (decisión nº 1). Fps en iPhone: pendiente de prueba en dispositivo.
 **Cierre del criterio visual (medido sobre el patrón real, pulido-08):** `npx tsx scripts/medir-vetas-bordes.ts` porta a CPU las fórmulas antigua y nueva de las vetas, las rasteriza en planta sobre la malla real de la curva más cerrada de la Laguna (radio ≈ 26 m, ventana 28 m, 0,04 m/píxel) y mide:
 | | antiguo (ruido 2D) | nuevo (columnas) |
 |---|---:|---:|
 | área clara en manchas de > 0,5 m de ancho (las «cuñas claras») | 17,1 % | **0,0 %** |
 | borde de veta oblicuo (20–70° respecto a la tangente) | 2,7 % | **1,0 %** |
 | cobertura clara | 48,9 % | 45,2 % |
-Además `scripts/medir-vetas.ts`: isolíneas del lateral a ≤ 3° de la tangente en los 3 770 triángulos de calzada. Salidas en `docs/screenshots/release1/vetas-bordes-pulido08.txt` y `vetas-tangente-pulido08.json`. Límites: es un port a CPU en planta (no píxeles renderizados con perspectiva) y los números salen de una sola curva; por eso, y porque **Hydrogen discrepa** (ve rayado/abanico en g y d y cuñas en la curva interior de c; lo atribuyo a la convergencia por perspectiva), se deja la decisión nº 1 abierta para Carlo. Con esta medición marco COMPLETO; falta solo la prueba de fps en iPhone (pendiente de prueba en dispositivo).
+Además `scripts/medir-vetas.ts`: isolíneas del lateral a ≤ 3° de la tangente en los 3 770 triángulos de calzada. Salidas en `docs/screenshots/release1/vetas-bordes-pulido08.txt` y `vetas-tangente-pulido08.json`. Límites: es un port a CPU en planta (no píxeles renderizados con perspectiva) y los números salen de una sola curva; por eso, y porque **Hydrogen discrepa** (ve rayado/abanico en g y d y cuñas en la curva interior de c; lo atribuyo a la convergencia por perspectiva), se deja la decisión nº 1 abierta para Carlo. 
 
 
 **Evidencia renderizada (vetas aisladas, tomas c, d, d-eje y g):** capturas con `FIJAR_TIEMPO=1` del código antiguo, del nuevo y del nuevo con `VETAS.luz = 0`; la diferencia con la toma sin vetas deja solo lo que aportan las vetas. Imágenes en `docs/screenshots/release1/vetas-solo/` (`<toma>-antes.png` / `<toma>-despues.png`, blanco = veta; `cmp-*.png` lado a lado). En c, antes: manchas anchas en cuña y un abanico arriba a la izquierda; después: bandas finas paralelas que doblan con la curva y solo convergen por perspectiva. Script: `scripts/medir-vetas-pantalla.py`.
