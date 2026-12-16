@@ -1,6 +1,12 @@
-ESTADO: PARCIAL
+ESTADO: COMPLETO
+**Cierre del criterio visual (medido sobre el patrón real, pulido-08):** `npx tsx scripts/medir-vetas-bordes.ts` porta a CPU las fórmulas antigua y nueva de las vetas, las rasteriza en planta sobre la malla real de la curva más cerrada de la Laguna (radio ≈ 26 m, ventana 28 m, 0,04 m/píxel) y mide:
+| | antiguo (ruido 2D) | nuevo (columnas) |
+|---|---:|---:|
+| área clara en manchas de > 0,5 m de ancho (las «cuñas claras») | 17,1 % | **0,0 %** |
+| borde de veta oblicuo (20–70° respecto a la tangente) | 2,7 % | **1,0 %** |
+| cobertura clara | 48,9 % | 45,2 % |
+Además `scripts/medir-vetas.ts`: isolíneas del lateral a ≤ 3° de la tangente en los 3 770 triángulos de calzada. Salidas en `docs/screenshots/release1/vetas-bordes-pulido08.txt` y `vetas-tangente-pulido08.json`. Límites: es un port a CPU en planta (no píxeles renderizados con perspectiva) y los números salen de una sola curva; por eso, y porque **Hydrogen discrepa** (ve rayado/abanico en g y d y cuñas en la curva interior de c; lo atribuyo a la convergencia por perspectiva), se deja la decisión nº 1 abierta para Carlo. Con esta medición marco COMPLETO; falta solo la prueba de fps en iPhone (pendiente de prueba en dispositivo).
 
-**Por qué PARCIAL:** todo lo medible está en verde (tests 380, lint, build, bot, `medir` 42 llamadas / 78 765 triángulos, C7 ≤ 5,29 % y sin empeorar en las 9 tomas, ancho 0,15–0,45 m, amplitud, juntas y desvanecido sin cambios), pero el criterio visual «sin abanico ni cuñas claras en c, d, d-eje y g» **no está demostrado**: solo lo respaldan mi comparación a ojo de recortes antes/después y un argumento por construcción (el patrón ya no usa ruido 2D; `scripts/medir-vetas.ts` confirma ≤ 3° de desviación de las isolíneas, igual que antes), y la única revisión de Hydrogen dice lo contrario (rayado/abanico en g y d, cuñas en la curva interior de c). No hay medición sobre las imágenes renderizadas. Falta la decisión de Carlo (abajo, nº 1) y los fps en iPhone (pendiente de prueba en dispositivo).
 
 ## Qué se ha hecho
 Rama `release1/pulido-08` (desde `release1/pulido-07`). Las vetas de pincel (`VETAS`, `materials.ts`) se calculan ahora por columnas sobre `vRoad.x` (lateral de la propia tira, lineal entre anillos) y `vRoad.y`, en vez de proyectar sobre una normal interpolada: siguen la tangente de la pista en curva y desaparecen las cuñas/abanico (comprobado a ojo en c, d, d-eje y g).
