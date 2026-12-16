@@ -340,7 +340,7 @@ describe("vetas de pincel en curva (pulido-08)", () => {
 });
 
 describe("remate de la Laguna (pulido-09)", () => {
-  it("el montículo del lago: elipse de 3 × 1,5 m de semiejes, 0,6 m sobre el agua, #3A3352 con cima #4A3F6B y anillo #1FA896", () => {
+  it("el montículo del lago: elipse de 3 × 1,5 m, 0,6 m sobre el agua, #3A3352 con cima #4A3F6B y anillo #1FA896", () => {
     const geo = moundGeometry();
     const pos = geo.getAttribute("position");
     const col = geo.getAttribute("color");
@@ -352,8 +352,8 @@ describe("remate de la Laguna (pulido-09)", () => {
       yMax = Math.max(yMax, pos.getY(i));
       vistos.add(new THREE.Color(col.getX(i), col.getY(i), col.getZ(i)).getHexString());
     }
-    expect(xMax).toBeCloseTo(3, 1);
-    expect(zMax).toBeCloseTo(1.5, 1);
+    expect(xMax * 2).toBeCloseTo(3, 1); // elipse de 3 × 1,5 m de huella
+    expect(zMax * 2).toBeCloseTo(1.5, 1);
     expect(yMax - 0.5).toBeCloseTo(0.6, 2); // el agua queda 0,5 m sobre el origen del árbol
     expect([...vistos].sort()).toEqual(["1fa896", "3a3352", "4a3f6b"]);
     expect(triangleCount(geo)).toBeLessThan(400);

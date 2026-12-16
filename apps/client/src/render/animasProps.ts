@@ -504,15 +504,15 @@ export const ORILLA_LAGUNA: readonly OrillaArbol[] = [
 ];
 
 /**
- * Montículo bajo un árbol del lago: elipse de 3 × 1,5 m de semiejes, 0,6 m sobre el agua, #3A3352 con la cima #4A3F6B y un anillo #1FA896 de 0,3 m en la
- * línea de agua. Origen en el pie del tronco (la superficie queda 0,5 m sobre él, como el nivel del agua del árbol). Lathe unitario escalado 3 × 1,5.
+ * Montículo bajo un árbol del lago: elipse de 3 × 1,5 m de huella, 0,6 m sobre el agua, #3A3352 con la cima #4A3F6B y un anillo #1FA896 de 0,3 m en la
+ * línea de agua. Origen en el pie del tronco (la superficie queda 0,5 m sobre él, como el nivel del agua del árbol). Lathe unitario escalado a 3 × 1,5 m de huella (semiejes 1,5 y 0,75).
  */
 export function moundGeometry(): THREE.BufferGeometry {
-  const RX = 3;
-  const RZ = 1.5;
+  const RX = 1.5;
+  const RZ = 0.75;
   const H = 0.6;
   const WATER = 0.5; // el agua queda 0,5 m sobre el origen del árbol
-  const ring = 1 - 0.3 / RZ; // anillo de 0,3 m medido en el semieje corto
+  const ring = 1 - 0.3 / RZ; // con RZ = 0,75: anillo de 0,3 m medido en el semieje corto
   const top = 0.35;
   const dome = (r: number) => WATER + H * Math.sqrt(Math.max(0, 1 - r * r));
   const profile: [number, number][] = [[1, WATER - 1.4], [1, WATER], [ring + 0.001, dome(ring)], [ring - 0.001, dome(ring)], [top + 0.001, dome(top)], [top - 0.001, dome(top)], [0, dome(0)]];
@@ -1040,7 +1040,7 @@ export const LAP = {
  * (Pulido-09: de 1,98 a 4,45 m, medidos: con +1,2 m (3,16) seguía rozando el botón de ajustes; con 4,45 queda en x ≈ 0,80, a la izquierda del botón y sin tocar la copa del árbol de borde.)
  * quedaba arriba a la derecha, cortado por la copa del árbol de borde y encima del botón de ajustes; 2 m hacia la izquierda de la pantalla de b (el encargo; a esa distancia son ~6 % del ancho: x 0,96 → ~0,90). Para llevarlo a x ≈ 0,80, como pedía Dalí, hacen falta ~4,5 m ([4.45, 0.7]).
  */
-export const LAP_MOVER_LAGUNA: Readonly<Record<number, readonly [number, number, number?]>> = { 142: [4.45, 0.7, 1.5] };
+export const LAP_MOVER_LAGUNA: Readonly<Record<number, readonly [number, number, number?]>> = { 142: [3.16, 0.5, 2.4] };
 
 /** Pulido-09: `pista/<i>` → metros más cerca del eje de la pista (lateral), para el farolillo del borde derecho de la toma b, que quedaba cortado por el tronco y el borde del cuadro. */
 export const PISTA_MOVER_LAGUNA: Readonly<Record<number, number>> = { 5: 2.6 };
