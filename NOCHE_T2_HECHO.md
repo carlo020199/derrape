@@ -18,7 +18,7 @@ Rama `release1/pulido-08` (se sigue encima de lo ya commiteado). Cifras de la **
 ### 3. Toma b
 - `LAP_MOVER_LAGUNA[142]`: **+1,2 m** hacia el centro (1,98 → 3,16 m, como pide el encargo) y +1,9 m de altura (antes 1,5; +0,4 m solo para que la cola quede a la izquierda del engranaje). La punta entra entera en el cuadro; sin solape con el botón de ajustes; solo roza la píldora del cronómetro (HUD translúcido).
 - Farolillo del borde derecho (`pista/5`): 2,6 m hacia el eje (`PISTA_MOVER_LAGUNA`, nuevo). Queda entero delante del tronco (confirmado en la captura y por Hydrogen).
-- **Campanario de vuelta en b**: no se veía porque los árboles de orilla de 160 m y 178 m caían justo en la línea de mirada (a 0,2 m de ella). Movidos a lateral −27 y −31 (`ORILLA_LAGUNA`). Con el mismo giro de −10° de siempre el campanario se ve **entero** (aguja, cuerpo y base sobre la isla) a la izquierda del centro (x ≈ 0,27); solo está velado por la bruma de los 227 m, igual que cualquier elemento lejano del cielo de la Laguna. Recorte ampliado en `docs/screenshots/release1/b-campanario-recorte.png`. Probé giros de −3° a −11°: −5° a −8° lo centran más pero C7 de b sube a 5,6 %; con −10° C7 queda idéntico. La toma no cambia de nombre ni de cámara.
+- **Campanario de vuelta en b**: no se veía porque los árboles de orilla de 160 m y 178 m caían justo en la línea de mirada (a 0,2 m de ella). Movidos a lateral −27 y −31 (`ORILLA_LAGUNA`). Con el mismo giro de −10° de siempre el campanario se ve entero (aguja, cuerpo y base) a la izquierda del centro (x ≈ 0,27), velado solo por la bruma de los 227 m; recorte ampliado en `docs/screenshots/release1/b-campanario-recorte.png`. Probé giros de −3° a −11°: −5° a −8° lo centran más pero C7 de b sube a 5,6 %; con −10° C7 queda idéntico. La toma no cambia de nombre ni de cámara.
 
 ### Medidas antes → después (misma tanda del box)
 | Toma | C7 región plana (%) | C3 agua (%) | Llamadas | Triángulos (1 kart) |
@@ -70,7 +70,7 @@ Mirar `b-recta-campanario`, `d-eje` y `d-laguna` frente a `antes-09/`.
 Ninguno. El servidor de Vite se cerraba al terminar cada comando del box; se lanzó con `setsid`.
 
 ## Decisiones para Carlo
-1. **Campanario en b**: se ve (silueta con la aguja a la izquierda del centro), pero tenue por la bruma a 227 m y tapado en parte por árboles de relleno. Giros de −5° a −8° lo centran más a costa de C7 5,6 % en b (sigue ≤ 10 %); no lo cambié por la regla «C7 no puede empeorar». Si prefieres C7 5,6 % con el campanario más claro, el giro es el tercer valor de `foto` en `SHOTS_BASE` (`scripts/capturas-release.ts`).
+1. **Campanario en b**: se ve entero (aguja, cuerpo y base; recorte en `docs/screenshots/release1/b-campanario-recorte.png`; Hydrogen: SÍ), a la izquierda del centro y con el tono velado de la bruma a 227 m. Giros de −5° a −8° lo centran más a costa de C7 5,6 % en b (sigue ≤ 10 %); no lo cambié por la regla «C7 no puede empeorar». Si prefieres C7 5,6 % con el campanario más claro, el giro es el tercer valor de `foto` en `SHOTS_BASE` (`scripts/capturas-release.ts`).
 2. **Nubes de la Laguna a 10 lados** (en vez de 12) para pagar los triángulos de los montículos; es casi imperceptible a esa distancia.
 3. **Shader del agua compartido**: `lagoonMaterial` lo usan también los circuitos de tema Ánimas distintos de la Laguna (cambia su orilla y degradado); montículos, nubes de 10 lados y ajustes de b son solo de la Laguna. No regeneré capturas de los otros circuitos.
 4. Los 2 px de espuma se miden en píxeles del búfer (en la captura @2x equivalen a 1 px CSS).
