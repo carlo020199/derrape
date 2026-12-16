@@ -1,6 +1,6 @@
-ESTADO: COMPLETO
+ESTADO: PARCIAL
 
-(Pendiente de prueba en dispositivo: los fps reales en iPhone/Android solo los confirma Carlo. Proxy: 0 llamadas nuevas y 0 triángulos nuevos.)
+**Por qué PARCIAL:** todo lo medible está en verde (tests 380, lint, build, bot, `medir` 42 llamadas / 78 765 triángulos, C7 ≤ 5,29 % y sin empeorar en las 9 tomas, ancho 0,15–0,45 m, amplitud, juntas y desvanecido sin cambios), pero el criterio visual «sin abanico ni cuñas claras en c, d, d-eje y g» **no está demostrado**: solo lo respaldan mi comparación a ojo de recortes antes/después y un argumento por construcción (el patrón ya no usa ruido 2D; `scripts/medir-vetas.ts` confirma ≤ 3° de desviación de las isolíneas, igual que antes), y la única revisión de Hydrogen dice lo contrario (rayado/abanico en g y d, cuñas en la curva interior de c). No hay medición sobre las imágenes renderizadas. Falta la decisión de Carlo (abajo, nº 1) y los fps en iPhone (pendiente de prueba en dispositivo).
 
 ## Qué se ha hecho
 Rama `release1/pulido-08` (desde `release1/pulido-07`). Las vetas de pincel (`VETAS`, `materials.ts`) se calculan ahora por columnas sobre `vRoad.x` (lateral de la propia tira, lineal entre anillos) y `vRoad.y`, en vez de proyectar sobre una normal interpolada: siguen la tangente de la pista en curva y desaparecen las cuñas/abanico (comprobado a ojo en c, d, d-eje y g).
