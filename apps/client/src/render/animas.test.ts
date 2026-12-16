@@ -5,7 +5,7 @@ import { ORILLA_LAGUNA, createFences } from "./animasProps";
 import { ANIMAS_GROUND_Y, campanarioGeometry, flightCorridorMinY, jawLocalGeometry, lagoonDistance, lagoonPlan, lagoonWaterGeometry, terrainGrid, terrainHeightField, terrainMeshHeight, terrainMeshes, triangleCount } from "./animas";
 import { THEMES } from "./themes";
 import { createKartModel } from "./kartModel";
-import { BANDAS, JUNTAS, animasAsphaltMaterial } from "./materials";
+import { BANDAS, JUNTAS, VETAS, animasAsphaltMaterial } from "./materials";
 
 describe("Laguna de las Ánimas", () => {
   it("el campanario es una sola malla y no pasa de 1500 triángulos", () => {
@@ -322,5 +322,19 @@ describe("asfalto de la Laguna (C7, pulido-07)", () => {
     expect(glsl).not.toMatch(/\bfq\b|\bgq\b/); // las dos capas finas (1,25 m y 0,4 m) ya no están
     expect(glsl).toContain("jointM"); // las juntas salen de los bordes del damero (bf/bm/bl), no de otra rejilla
     expect(glsl).not.toContain("seamT");
+  });
+});
+
+describe("vetas de pincel en curva (pulido-08)", () => {
+  it("van por columnas en el lateral de la tira (vRoad.x), con ancho 0,15–0,45 m y sin proyección sobre la normal interpolada", () => {
+    expect(VETAS.anchoMin).toBeCloseTo(0.15);
+    expect(VETAS.anchoMax).toBeCloseTo(0.45);
+    expect(VETAS.paso).toBeGreaterThanOrEqual(VETAS.anchoMax);
+    expect(VETAS.luz).toBeGreaterThanOrEqual(0.9); // la amplitud no baja
+    const shader = { vertexShader: "#include <common>\n#include <begin_vertex>", fragmentShader: "#include <common>\n#include <color_fragment>\n#include <emissivemap_fragment>", uniforms: {} };
+    (animasAsphaltMaterial(0.2, true).onBeforeCompile as (s: typeof shader) => void)(shader);
+    const bloque = shader.fragmentShader.slice(shader.fragmentShader.indexOf("float vu ="), shader.fragmentShader.indexOf("float vAlong"));
+    expect(bloque).toContain("vRoad.x");
+    expect(bloque).not.toContain("vAxis");
   });
 });
