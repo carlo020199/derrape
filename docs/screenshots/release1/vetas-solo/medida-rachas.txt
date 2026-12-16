@@ -1,0 +1,8 @@
+c-curva-valla: antes  luz 22.1% p90 racha 52px max 113 px, área en rachas>60px 5.6%
+               despues luz 40.9% p90 racha 75px max 95 px, área en rachas>60px 37.7%
+d-laguna: antes  luz 44.9% p90 racha 90px max 153 px, área en rachas>60px 44.6%
+          despues luz 46.7% p90 racha 55px max 102 px, área en rachas>60px 14.8%
+d-eje: antes  luz 45.1% p90 racha 73px max 165 px, área en rachas>60px 36.4%
+       despues luz 53.5% p90 racha 59px max 89 px, área en rachas>60px 14.7%
+g-derrape-cerca: antes  luz 51.8% p90 racha 190px max 216 px, área en rachas>60px 95.4%
+                 despues luz 41.5% p90 racha 112px max 140 px, área en rachas>60px 84.1%
