@@ -25,6 +25,8 @@ const SHOTS_BASE = [
   // Pulido-05 (C3): con la cámara de carrera (76° vertical, 4,7 m sobre el asfalto) una recta no deja ver más de ~3-4 % de agua aunque el agua sea ilimitada
   // (medido ocultando todo salvo el agua: 3,65 %), porque la calzada ocupa el centro y el agua solo asoma en cuñas a los lados. Por eso b y d se toman con
   // el kart al borde derecho (7 m del eje) y girado hacia la laguna (b 18°, d 25°), como al entrar en una curva; las tomas «en el eje» de antes (b a 60 m, d a 230 m) quedan como b-eje y d-eje.
+  // Pulido-09: giro −8° (antes −10°) y los dos árboles de orilla de 160/178 m fuera de la línea de mirada: el campanario (a 227 m, rumbo relativo ≈ −0,7°) vuelve a verse a la izquierda del centro.
+  // Pulido-09: mismo giro −10° y los árboles de orilla de 160/178 m fuera de la línea de mirada: el campanario (a 227 m, rumbo relativo ≈ −0,7°) vuelve a verse a la izquierda del centro.
   { name: "b-recta-campanario", foto: "80,-7,-10" },
   { name: "c-curva-valla", foto: "330,0,0" }, // gran curva peraltada del Sol Negro (R 70–75 m, ~28°) con vallas de calaveras
   // El cauce de la laguna pega al interior de las esses y de la curva del Sol Negro: a 230 m, entrando en ella, se ve a la izquierda tras la valla

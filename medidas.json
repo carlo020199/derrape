@@ -4209,5 +4209,69 @@
         0.93
       ]
     }
+  },
+  "pulido09_remate_laguna": {
+    "nota": "Montículos bajo los árboles del lago (cuarto modelo de la BatchedMesh, 0 llamadas nuevas), agua sin escalones (distancia con signo a la orilla en vez de fwidth), anillo 0,3 m + espuma 2 px + degradado + bruma 6 %, farolillos de la toma b movidos, árboles de 160/178 m fuera de la línea al campanario. Laguna 8 karts (npm run medir): 42 llamadas / 78765 -> 82653 triángulos (límite release 90 / 110000).",
+    "medir_laguna": {
+      "antes": {
+        "calls": 42,
+        "triangles": 78765
+      },
+      "despues": {
+        "calls": 42,
+        "triangles": 82653
+      }
+    },
+    "c7_antes_despues": {
+      "a-salida": [
+        0.62,
+        0.62
+      ],
+      "b-recta-campanario": [
+        5.29,
+        5.29
+      ],
+      "c-curva-valla": [
+        0.62,
+        0.62
+      ],
+      "d-laguna": [
+        0.93,
+        0.93
+      ],
+      "e-frontal": [
+        1.87,
+        1.87
+      ],
+      "f-derrape": [
+        1.24,
+        1.24
+      ],
+      "g-derrape-cerca": [
+        4.98,
+        4.98
+      ],
+      "b-eje": [
+        0.93,
+        0.93
+      ],
+      "d-eje": [
+        1.24,
+        1.24
+      ],
+      "vuelta-25": [
+        2.18,
+        2.18
+      ],
+      "vuelta-55": [
+        1.24,
+        1.24
+      ],
+      "vuelta-82": [
+        0.93,
+        0.93
+      ]
+    },
+    "fecha_capturas": "2026-12-16T23:26:08.369Z"
   }
 }

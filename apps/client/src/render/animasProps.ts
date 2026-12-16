@@ -351,6 +351,8 @@ const ROCK_CELL = 300;
  */
 const TREE_CELLS = [300, 300, 150];
 
+/** Índice del montículo entre los modelos de árbol (0–2 son los árboles). */
+const MOUND_MODEL = 3;
 type TreeSlot = { x: number; y: number; z: number; model: number; s: number; rot: number };
 
 let treeBatching: boolean | null = null;
@@ -491,8 +493,8 @@ export const ORILLA_LAGUNA: readonly OrillaArbol[] = [
   [103, -21, 0, 1.6],
   [100, -25, 1, 2.2],
   [108, -31, 0, 1.9],
-  [160, -13, 0, 2.4],
-  [178, -17, 1, 3.2],
+  [160, -27, 0, 2.4],
+  [178, -31, 1, 3.2],
   // d-laguna (230 m, girada 25°).
   [244, -14, 1, 1.9],
   [255, -21, 1, 2.2],
@@ -501,9 +503,41 @@ export const ORILLA_LAGUNA: readonly OrillaArbol[] = [
   [259, -23, 2, 1.7],
 ];
 
+/**
+ * Montículo bajo un árbol del lago: elipse de 3 × 1,5 m de semiejes, 0,6 m sobre el agua, #3A3352 con la cima #4A3F6B y un anillo #1FA896 de 0,3 m en la
+ * línea de agua. Origen en el pie del tronco (la superficie queda 0,5 m sobre él, como el nivel del agua del árbol). Lathe unitario escalado 3 × 1,5.
+ */
+export function moundGeometry(): THREE.BufferGeometry {
+  const RX = 3;
+  const RZ = 1.5;
+  const H = 0.6;
+  const WATER = 0.5; // el agua queda 0,5 m sobre el origen del árbol
+  const ring = 1 - 0.3 / RZ; // anillo de 0,3 m medido en el semieje corto
+  const top = 0.35;
+  const dome = (r: number) => WATER + H * Math.sqrt(Math.max(0, 1 - r * r));
+  const profile: [number, number][] = [[1, WATER - 1.4], [1, WATER], [ring + 0.001, dome(ring)], [ring - 0.001, dome(ring)], [top + 0.001, dome(top)], [top - 0.001, dome(top)], [0, dome(0)]];
+  const lathe = new THREE.LatheGeometry(profile.map(([r, y]) => new THREE.Vector2(r, y)), 12).toNonIndexed();
+  const pos = lathe.getAttribute("position");
+  const col = new Float32Array(pos.count * 3);
+  const colors = { ring: new THREE.Color(0x1fa896), body: new THREE.Color(0x3a3352), cap: new THREE.Color(0x4a3f6b) };
+  for (let i = 0; i < pos.count; i++) {
+    const r = Math.hypot(pos.getX(i), pos.getZ(i));
+    const c = pos.getY(i) <= WATER + 0.001 ? colors.body : r >= ring - 0.0005 ? colors.ring : r > top ? colors.body : colors.cap;
+    col.set([c.r, c.g, c.b], i * 3);
+    pos.setXYZ(i, pos.getX(i) * RX, pos.getY(i), pos.getZ(i) * RZ);
+  }
+  lathe.setAttribute("color", new THREE.BufferAttribute(col, 3));
+  lathe.computeVertexNormals();
+  lathe.deleteAttribute("uv");
+  return lathe;
+}
+
 /** Grupo de árboles: una BatchedMesh con los tres modelos (o, sin multi-draw, una InstancedMesh recortada por modelo; antes, por modelo y celda). `height` da el suelo en cada punto. */
-export function createTrees(track: Track, height: (x: number, z: number) => number, lagoonClear: (x: number, z: number) => boolean, target = 66, frameClear: (x: number, z: number) => boolean = lagoonClear, edgeStep = 0, waterLevel: ((x: number, z: number) => number | null) | null = null, avoid: ((x: number, z: number) => boolean) | null = null, orilla: readonly OrillaArbol[] = []): (THREE.InstancedMesh | THREE.BatchedMesh)[] {
+export function createTrees(track: Track, height: (x: number, z: number) => number, lagoonClear: (x: number, z: number) => boolean, target = 66, frameClear: (x: number, z: number) => boolean = lagoonClear, edgeStep = 0, waterLevel: ((x: number, z: number) => number | null) | null = null, avoid: ((x: number, z: number) => boolean) | null = null, orilla: readonly OrillaArbol[] = [], mounds = false): (THREE.InstancedMesh | THREE.BatchedMesh)[] {
   const geos = treeGeometries();
+  // Montículos bajo los árboles que están en el agua (pulido-09): cuarto modelo de la misma BatchedMesh (0 llamadas nuevas) o InstancedMesh si no hay multi-draw.
+  if (mounds) geos.push(moundGeometry());
+  const inWater = new Set<TreeSlot>();
   const mat = toonMaterial({ vertexColors: true });
   const slots: TreeSlot[] = [];
   let seed = 4242;
@@ -573,12 +607,19 @@ export function createTrees(track: Track, height: (x: number, z: number) => numb
   slots.push(...lapTreeSlots(track, height, lagoonClear, edgeStep > 0));
   // `avoid`: puntos donde no se plantan los árboles nuevos (la línea de visión de la parrilla al campanario).
   if (edgeStep > 0) slots.push(...edgeTreeSlots(track, height, (x, z) => lagoonClear(x, z) && !avoid?.(x, z), edgeStep));
-  if (edgeStep > 0 && waterLevel) slots.push(...wadingTreeSlots(track, (x, z) => (avoid?.(x, z) ? null : waterLevel(x, z))));
+  if (edgeStep > 0 && waterLevel) {
+    const wading = wadingTreeSlots(track, (x, z) => (avoid?.(x, z) ? null : waterLevel(x, z)));
+    for (const w of wading) inWater.add(w);
+    slots.push(...wading);
+  }
   for (const [d, lateral, model, s] of orilla) {
     const at = pointAt(track, d, lateral);
     const water = waterLevel?.(at.x, at.z);
-    slots.push({ x: at.x, y: water != null ? water - 0.5 : height(at.x, at.z) - 0.15, z: at.z, model, s, rot: d * 0.7 });
+    const slot = { x: at.x, y: water != null ? water - 0.5 : height(at.x, at.z) - 0.15, z: at.z, model, s, rot: d * 0.7 };
+    if (water != null) inWater.add(slot);
+    slots.push(slot);
   }
+  if (mounds) for (const t of inWater) slots.push({ x: t.x, y: t.y, z: t.z, model: MOUND_MODEL, s: 1, rot: t.rot });
   const m = new THREE.Matrix4();
   const up = new THREE.Vector3(0, 1, 0);
   const byModel = geos.map((_, model) =>
@@ -996,9 +1037,13 @@ export const LAP = {
 
 /**
  * Ajustes a mano de farolillos de la vuelta de la Laguna (índice en `lapLanterns` → desplazamiento en mundo, m). Pulido-07: el 142 (tangente, a 46 m en la toma b, escala 4,6)
+ * (Pulido-09: de 1,98 a 4,45 m, medidos: con +1,2 m (3,16) seguía rozando el botón de ajustes; con 4,45 queda en x ≈ 0,80, a la izquierda del botón y sin tocar la copa del árbol de borde.)
  * quedaba arriba a la derecha, cortado por la copa del árbol de borde y encima del botón de ajustes; 2 m hacia la izquierda de la pantalla de b (el encargo; a esa distancia son ~6 % del ancho: x 0,96 → ~0,90). Para llevarlo a x ≈ 0,80, como pedía Dalí, hacen falta ~4,5 m ([4.45, 0.7]).
  */
-export const LAP_MOVER_LAGUNA: Readonly<Record<number, readonly [number, number, number?]>> = { 142: [1.98, 0.31, 1.5] };
+export const LAP_MOVER_LAGUNA: Readonly<Record<number, readonly [number, number, number?]>> = { 142: [4.45, 0.7, 1.5] };
+
+/** Pulido-09: `pista/<i>` → metros más cerca del eje de la pista (lateral), para el farolillo del borde derecho de la toma b, que quedaba cortado por el tronco y el borde del cuadro. */
+export const PISTA_MOVER_LAGUNA: Readonly<Record<number, number>> = { 5: 2.6 };
 
 /** Cuántos farolillos se dibujan como máximo en un fotograma: los más cercanos dentro del frustum (el resto no se ve). */
 const LANTERN_DRAW_MAX = 48;
@@ -1050,7 +1095,7 @@ export interface Lanterns {
 export type FarolilloSpot = { x: number; y: number; z: number; pole: boolean; heading: number; scale: number; src: string };
 
 /** Posiciones de todos los farolillos (cuerpos y colgados de poste), con la familia de la que salen (`src`) para poder localizar uno desde las sondas. */
-export function lanternSpots(track: Track, height: (x: number, z: number) => number, over: { x: number; z: number; y: number; rx: number; rz: number } | null, count = 30, lapMover: Readonly<Record<number, readonly [number, number, number?]>> = {}): FarolilloSpot[] {
+export function lanternSpots(track: Track, height: (x: number, z: number) => number, over: { x: number; z: number; y: number; rx: number; rz: number } | null, count = 30, lapMover: Readonly<Record<number, readonly [number, number, number?]>> = {}, pistaMover: Readonly<Record<number, number>> = {}): FarolilloSpot[] {
   const spots: FarolilloSpot[] = [];
   // 8 farolillos en los primeros 120 m (se ven desde la salida) y el resto repartido por la vuelta.
   const near = 8;
@@ -1067,7 +1112,7 @@ export function lanternSpots(track: Track, height: (x: number, z: number) => num
     // En las curvas, colgados de un poste en el interior; en recta, flotando a uno u otro lado.
     const side = curve !== 0 ? -curve : i % 2 === 0 ? 1 : -1;
     const lat = side * (p.width / 2 + track.verge + (curve !== 0 ? 1.2 : i < near ? 2.4 + (i % 2) * 1.2 : 3.5 + (i % 3) * 2.5));
-    const at = pointAt(track, d, lat);
+    const at = pointAt(track, d, lat - Math.sign(lat) * (pistaMover[i] ?? 0));
     const ground = Math.max(height(at.x, at.z), at.y - 1.5);
     const pole = curve !== 0;
     spots.push({ x: at.x, y: pole ? at.y + 3.6 : Math.max(ground + 2.6, at.y + 3.4) + (i % 3) * 0.6, z: at.z, pole, heading: p.heading, scale: LANTERN_SCALE, src: `pista/${i}` });
@@ -1083,8 +1128,8 @@ export function lanternSpots(track: Track, height: (x: number, z: number) => num
   return spots;
 }
 
-export function createLanterns(track: Track, height: (x: number, z: number) => number, over: { x: number; z: number; y: number; rx: number; rz: number } | null, count = 30, lapMover: Readonly<Record<number, readonly [number, number, number?]>> = {}): Lanterns {
-  const spots = lanternSpots(track, height, over, count, lapMover);
+export function createLanterns(track: Track, height: (x: number, z: number) => number, over: { x: number; z: number; y: number; rx: number; rz: number } | null, count = 30, lapMover: Readonly<Record<number, readonly [number, number, number?]>> = {}, pistaMover: Readonly<Record<number, number>> = {}): Lanterns {
+  const spots = lanternSpots(track, height, over, count, lapMover, pistaMover);
   const total = spots.length;
   const shown = Math.min(total, LANTERN_DRAW_MAX);
   const allMat = new Float32Array(total * 16);

@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { closestPoint, pointAt, RAMP, surfaceNormal, surfaceY, type Track, type TrackDef } from "@derrape/shared";
 import { createAnimasMoon, createClouds, createHaze, createHills } from "./sky";
 import { PALETTE, animasTerrainMaterial, sharedBoneToon, toonMaterial } from "./materials";
-import { createFences, createFireflies, distanceToSegment, createLanterns, createRocks, createTrees, LAP_MOVER_LAGUNA, ORILLA_LAGUNA } from "./animasProps";
+import { createFences, createFireflies, distanceToSegment, createLanterns, createRocks, createTrees, LAP_MOVER_LAGUNA, ORILLA_LAGUNA, PISTA_MOVER_LAGUNA } from "./animasProps";
 import { DESVAN_GROUND_Y, desvanScenery } from "./desvanProps";
 import { desvanLuz } from "./desvanLuz";
 import { groundBoostMesh } from "./groundBoost";
@@ -467,6 +467,27 @@ export function lagoonWaterGeometry(shape: LagoonShape, grid: Float32Array, wate
       }
     }
   }
+  // Distancia con signo a la orilla (m): positiva en el agua, negativa en la tierra (el cruce exacto da 0). Interpolada linealmente en el
+  // fragment, es continua (sin los saltos de `fwidth` entre cuadrantes de 2×2 píxeles que dibujaban escalones en la orilla).
+  const sd = new Float32Array(W * W);
+  for (let j = 0; j <= n; j++) {
+    for (let i = 0; i <= n; i++) {
+      const k = j * W + i;
+      if (wet[k]! > 0) {
+        sd[k] = dist[k]!;
+        continue;
+      }
+      let m = -step;
+      for (const [di, dj, len] of [[1, 0, step], [-1, 0, step], [0, 1, stepZ], [0, -1, stepZ]] as const) {
+        const ii = i + di;
+        const jj = j + dj;
+        if (ii < 0 || jj < 0 || ii > n || jj > n) continue;
+        const w = wet[jj * W + ii]!;
+        if (w > 0) m = Math.max(m, (-len * -wet[k]!) / (w - wet[k]!));
+      }
+      sd[k] = m;
+    }
+  }
   const edge = new Float32Array(W * W);
   const R = 10;
   for (let j = 0; j <= n; j++) {
@@ -484,6 +505,7 @@ export function lagoonWaterGeometry(shape: LagoonShape, grid: Float32Array, wate
   const pos: number[] = [];
   const dep: number[] = [];
   const edg: number[] = [];
+  const sds: number[] = [];
   const idx: number[] = [];
   const vertex = (i: number, j: number) => {
     const k = j * W + i;
@@ -492,6 +514,7 @@ export function lagoonWaterGeometry(shape: LagoonShape, grid: Float32Array, wate
       pos.push(x0 + i * step, level[k]!, z0 + j * stepZ);
       dep.push(depth[k]!);
       edg.push(edge[k]!);
+      sds.push(sd[k]!);
     }
     return remap[k]!;
   };
@@ -510,6 +533,7 @@ export function lagoonWaterGeometry(shape: LagoonShape, grid: Float32Array, wate
   geo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(pos), 3));
   geo.setAttribute("aDepth", new THREE.BufferAttribute(new Float32Array(dep), 1));
   geo.setAttribute("aEdge", new THREE.BufferAttribute(new Float32Array(edg), 1));
+  geo.setAttribute("aShore", new THREE.BufferAttribute(new Float32Array(sds), 1));
   geo.setIndex(idx);
   return geo;
 }
@@ -714,30 +738,40 @@ export function terrainMeshes(height: (x: number, z: number) => number, groundY:
 const WATER_VERT = /* glsl */ `
 attribute float aDepth;
 attribute float aEdge;
+attribute float aShore;
 uniform float uTime;
 varying float vDepth;
 varying float vEdge;
+varying float vShore;
+varying vec3 vWorld;
 varying vec2 vXZ;
 #include <fog_pars_vertex>
 void main() {
   vDepth = aDepth;
   vEdge = aEdge;
+  vShore = aShore;
   vXZ = position.xz;
   // Ondulación barata: dos senos cruzados, amplitud máxima 2,5 cm.
   vec3 p = position;
   p.y += 0.0125 * (sin(position.x * 0.31 + uTime * 1.1) + sin(position.z * 0.43 - uTime * 0.8 + position.x * 0.17));
+  vWorld = (modelMatrix * vec4(p, 1.0)).xyz;
   vec4 mvPosition = modelViewMatrix * vec4(p, 1.0);
   gl_Position = projectionMatrix * mvPosition;
   #include <fog_vertex>
 }
 `;
 
-// Degradado por profundidad: #1FA896 en la orilla → #7FFFE0 en lo más hondo (4 m). Espuma en la línea de contacto.
-const WATER_FRAG = /* glsl */ `
+// Pulido-09: orilla y degradado sin escalones. Todo se mide en metros (distancia con signo a la orilla `vShore`, profundidad `vDepth`) y solo el grosor de la
+// espuma (2 px) se convierte a píxeles con una escala analítica (focal / distancia · inclinación), no con `fwidth` (que salta entre cuadrantes de 2×2 y dibujaba
+// escalones). Los cortes usan smoothstep de ~1 px.
+// Anillo de orilla #1FA896 de 0,3 m → degradado por profundidad #1FA896 → #3FF2C8 → #7FFFE0 (4 m) → bruma Espectro al 6 % hacia el horizonte.
+export const WATER_FRAG = /* glsl */ `
 uniform float uTime;
-uniform vec2 uBandPx;
+uniform float uFocalPx;
 varying float vDepth;
 varying float vEdge;
+varying float vShore;
+varying vec3 vWorld;
 varying vec2 vXZ;
 #include <fog_pars_fragment>
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -751,21 +785,31 @@ void main() {
   if (vDepth < 0.0) discard;
   vec2 q = vXZ * 0.16;
   float n = vnoise(q + vec2(uTime * 0.12, uTime * 0.07)) * 0.6 + vnoise(q * 2.3 - vec2(uTime * 0.18, -uTime * 0.1)) * 0.4;
-  // Reparto por ancho de agua (pulido-06): s = vEdge (0 en la orilla, 1 a mitad del ancho local del agua), w = s / 2 es la fracción del ancho desde la orilla.
-  // Bandas medidas en píxeles de pantalla desde la orilla (px = s / fwidth(s)): #1FA896 en los primeros 16 px, #7FFFE0 a partir de 80 px; así el reparto no depende de la perspectiva y #3FF2C8 entre medias.
-  float s = clamp(vEdge + (n - 0.5) * 0.04, 0.0, 1.0);
-  vec3 shore = vec3(0.122, 0.659, 0.588);
-  vec3 mid = vec3(0.247, 0.949, 0.784);
-  vec3 deep = vec3(0.498, 1.0, 0.878);
-  // En píxeles de pantalla desde la orilla (s / pendiente de s): así el reparto no depende de la perspectiva ni de la toma.
-  float px = s / max(fwidth(s), 1e-5);
-  vec3 col = mix(shore, mid, step(uBandPx.x, px));
-  col = mix(col, deep, step(uBandPx.y, px));
-  // Una sola onda de #3FF2C8 dentro del centro, cortada en escalón (toon), para que el lago ancho no sea una losa lisa sin salir de la paleta.
+  vec3 shore = vec3(0.122, 0.659, 0.588); // #1FA896
+  vec3 mid = vec3(0.247, 0.949, 0.784);   // #3FF2C8
+  vec3 deep = vec3(0.498, 1.0, 0.878);    // #7FFFE0
+  // Píxeles de pantalla por metro de suelo a esta distancia (la inclinación de la vista acorta la dirección de profundidad).
+  vec3 toCam = cameraPosition - vWorld;
+  float dCam = length(toCam);
+  float pxPerM = uFocalPx / dCam * mix(1.0, abs(toCam.y) / dCam, 0.5);
+  // Degradado por profundidad: la orilla (0,3 m) en #1FA896 y luego #1FA896 → #3FF2C8 → #7FFFE0 a 2,6 m, con un poco de ruido en la profundidad.
+  // «Profundidad» = un tercio real (metros de fondo) y dos tercios aparente (distancia a la orilla en pantalla, 0 → 170 px): sin la segunda, junto a la calzada el fondo cae
+  // de golpe y el agua de cerca se queda en un solo tono liso (C7), mientras que así sigue siendo un degradado continuo a cualquier distancia.
+  float tReal = (vDepth + (n - 0.5) * 0.6) / 2.6;
+  float tApp = vShore * pxPerM / 170.0;
+  float t = clamp(0.35 * tReal + 0.65 * tApp, 0.0, 1.0);
+  vec3 col = mix(shore, mid, smoothstep(0.05, 0.55, t));
+  col = mix(col, deep, smoothstep(0.55, 1.0, t));
+  // Una sola onda de #3FF2C8 dentro del centro, de borde suave (toon sin escalón de píxel), para que el lago ancho no sea una losa lisa.
   float w = sin((vXZ.x * 0.35 + vXZ.y * 0.28) + n * 6.0 - uTime * 1.3);
-  col = mix(col, mid, step(0.8, w * 0.5 + 0.5) * step(uBandPx.y, px));
-  // Espuma en la línea de contacto con la tierra: 2,5 píxeles de pantalla, medidos con la pendiente de la profundidad.
-  col = mix(col, deep, 1.0 - step(2.5 * fwidth(vDepth), vDepth));
+  col = mix(col, mid, smoothstep(0.7, 0.78, w * 0.5 + 0.5) * smoothstep(0.2, 0.4, t));
+  // Anillo de orilla: #1FA896 de 0,3 m medidos desde la línea de contacto, con borde suave de 1 px.
+  float soft = 1.0 / max(pxPerM, 1.0);
+  col = mix(col, shore, 1.0 - smoothstep(0.3 - soft, 0.3 + soft, vShore));
+  // Espuma: 2 px de pantalla justo en la línea de contacto.
+  col = mix(col, deep, 1.0 - smoothstep(2.0 * soft - soft, 2.0 * soft + soft, vShore));
+  // Bruma Espectro al 6 % hacia el horizonte (60 → 260 m).
+  col = mix(col, mid, 0.06 * smoothstep(60.0, 260.0, dCam));
   gl_FragColor = vec4(col, 1.0);
   // La niebla solo apaga el agua a medias: el río lejano tiene que seguir brillando como un camino de luz.
   #ifdef USE_FOG
@@ -776,7 +820,7 @@ void main() {
 
 function lagoonMaterial() {
   return new THREE.ShaderMaterial({
-    uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uTime: { value: 0 }, uBandPx: { value: new THREE.Vector2(16, 80) } }]),
+    uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uTime: { value: 0 }, uFocalPx: { value: 844 } }]),
     vertexShader: WATER_VERT,
     fragmentShader: WATER_FRAG,
     fog: true,
@@ -1097,8 +1141,11 @@ export function decorateAnimas(scene: THREE.Object3D, track: Track, def: TrackDe
     lagoon.frustumCulled = false;
     lagoon.name = "laguna";
     const waterMat = lagoon.material as THREE.ShaderMaterial;
-    lagoon.onBeforeRender = () => {
+    const buf = new THREE.Vector2();
+    lagoon.onBeforeRender = (renderer, _scene, camera) => {
       waterMat.uniforms.uTime!.value = segundosEscena();
+      // Focal en píxeles del búfer (alto / 2 · cot(fov/2)): convierte los 2 px de espuma a metros de suelo.
+      waterMat.uniforms.uFocalPx!.value = (camera.projectionMatrix.elements[5]! * renderer.getDrawingBufferSize(buf).y) / 2;
     };
     scene.add(lagoon);
     scene.add(riverGlow(shape, waterY));
@@ -1113,9 +1160,10 @@ export function decorateAnimas(scene: THREE.Object3D, track: Track, def: TrackDe
       // El campanario se tiene que ver desde la parrilla y desde la recta de salida: ni árboles de borde ni de agua a < 14 m de esas visuales (ni a < 30 m del pie).
       Math.hypot(x - towerFoot.x, z - towerFoot.z) < 30 || [-16, 20, 60, 100].some((d) => distanceToSegment(x, z, pointAt(track, d), towerFoot) < 14),
       def.id === "laguna-de-las-animas" ? ORILLA_LAGUNA : [],
+      def.id === "laguna-de-las-animas", // montículos bajo los árboles del agua (pulido-09)
     )) scene.add(mesh);
     for (const mesh of createRocks(track, height, (x, z) => lagoonDistance(shape, x, z).d > 8)) scene.add(mesh);
-    const lanterns = createLanterns(track, height, { x: shape.mid.x, z: shape.mid.z, y: waterY, rx: shape.rx, rz: shape.rz }, 30, def.id === "laguna-de-las-animas" ? LAP_MOVER_LAGUNA : {});
+    const lanterns = createLanterns(track, height, { x: shape.mid.x, z: shape.mid.z, y: waterY, rx: shape.rx, rz: shape.rz }, 30, def.id === "laguna-de-las-animas" ? LAP_MOVER_LAGUNA : {}, def.id === "laguna-de-las-animas" ? PISTA_MOVER_LAGUNA : {});
     scene.add(lanterns.bodies, lanterns.halos);
     scene.add(createFireflies({ x: shape.mid.x, z: shape.mid.z, y: waterY, rx: shape.rx, rz: shape.rz }, shape.rivers));
     const fences = createFences(track, crestaLike ? 3.8 : 3.4, crestaLike ? 130 : def.id === "laguna-de-las-animas" ? 230 : 150, [[94, 150]]); // + postes a los dos bordes del encuadre de d-laguna; 230 en la Laguna para que entre la curva del Sol Negro (metros 269–449)

@@ -1,58 +1,76 @@
-ESTADO: PARCIAL
+ESTADO: COMPLETO
 
-
-Motivo de PARCIAL: sin revisión de Hydrogen (503/429), sin fps medidos en dispositivo y tonos aplicados como luz aditiva con capas finas cerca de la cámara (no literal #3A3352/#2A2440 cada 2–3 m). La región plana (≤ 5,6 %), la toma b a −10°, los tests, el lint, el build y el bot sí cumplen.
-Rama `release1/pulido-06` (encima de T1). No se tocó `main`, `/workspace/derrape-cc/repo` ni hubo merges. No se imprimió `GEMINI_API_KEY`.
+(Falta solo la prueba de fps en un iPhone real: pendiente de prueba en dispositivo; según el encargo no impide marcarlo COMPLETO. Proxy: 0 llamadas nuevas y +3 888 triángulos en la Laguna con 8 karts.)
 
 ## Qué se ha hecho
-- **Asfalto en damero (shader, sin texturas ni triángulos extra)** en `apps/client/src/render/materials.ts` (`BANDAS`, `BANDAS_GLSL`), solo con `joints` (la calzada de la Laguna):
-  - tramos de 2–3 m a lo largo (periodo de 5 m, frontera central con ±0,5 m de hash) × celdas de 2,5 m a lo ancho, que alternan un tono claro (≈ #3A3352) y uno oscuro (≈ #2A2440), borde de ~4 cm con antialias por `fwidth`;
-  - se desvanece entre 45 y 80 m;
-  - **dos capas finas solo cerca de la cámara**: damero de 1,25 m (fuera a 9–16 m) y de 0,4 m (fuera a 4–8 m). Sin ellas el asfalto bajo el kart seguía en regiones de 200+ px (tomas e, f, g).
-  - Desviación respecto a lo pedido: el contraste se aplica como **luz emisiva aditiva**, no multiplicando el color. Multiplicar daba una diferencia de ~0,03 en luminancia y la métrica (σ absoluta < 0,03 por bloque de 64 px) no bajaba; los tonos renderizados no son literalmente los hex.
-- **Toma b con giro −10°** (`foto: "80,-7,-10"` en `scripts/capturas-release.ts`; antes −18°).
-- **Calavera Chispas** regenerada en `docs/screenshots/release1/calavera-chispas/`: región plana a 0,93 · 5,29 · 1,24 · 2,80 · 5,60 (e) · 3,11 (f) · 1,24 (g) % (máx. 5,6 %).
-- **Base:** `release1/pulido-05` es ancestro de HEAD (verificado con `git merge-base`), con T1 debajo.
-- **Hydrogen** (2 intentos, ambos 503/429) (`gemini -m gemini-4-hydrogen`, con `GEMINI_CLI_TRUST_WORKSPACE=true`): 503 y luego cuota diaria agotada. **No hay revisión de Hydrogen.** Revisión propia (Plan B, no es de Hydrogen) abajo.
+Rama `release1/pulido-08` (se sigue encima de lo ya commiteado). Cifras de la **última tanda** de capturas (`docs/screenshots/release1/metricas.json`, 2026-12-16T23:26Z) frente a la anterior guardada en `docs/screenshots/release1/antes-09/` (22:30Z).
 
-## Medidas antes/después (Lía, región plana contigua mayor, bloques de 64 px, % de pantalla)
-"Antes" = HEAD de pulido-06 con la toma b ya a −10° (en −18° daba 4,98 % en b).
+### 1. Montículos bajo cada árbol del lago (`animasProps.ts`, `moundGeometry`)
+- Elipse de semiejes 3 × 1,5 m, 0,6 m sobre el agua, #3A3352 con cima #4A3F6B (radio < 0,35) y anillo #1FA896 de 0,3 m en la línea de agua. Lathe de 12 segmentos, 128 triángulos.
+- Van como **cuarto modelo de la misma BatchedMesh de árboles** (0 llamadas nuevas; sin multi-draw, InstancedMesh recortada) y solo para los árboles que están en el agua (`ORILLA_LAGUNA` con nivel de agua y los de `wadingTreeSlots`). Solo en la Laguna (parámetro `mounds`).
 
-| toma | antes | después |
-|---|---|---|
-| a-salida | 2,18 | 0,93 |
-| b-recta-campanario | 5,29 | 5,29 |
-| c-curva-valla | 2,18 | 1,24 |
-| d-laguna | 5,29 | 2,80 |
-| e-frontal | 10,58 | 2,18 |
-| f-derrape | 7,47 | 3,11 |
-| g-derrape-cerca | 19,91 | 1,24 |
-| b-eje | 5,60 | 1,24 |
-| d-eje | 1,87 | 1,24 |
+### 2. Agua (`animas.ts`, shader del lago)
+- **Escalones de píxel eliminados**: venían de `fwidth(s)` (salta entre cuadrantes 2×2 y estaba contaminado por el ruido) combinado con `step()`. Ahora la malla lleva `aShore`, **distancia con signo a la orilla** (m, 0 exacto en la línea de contacto), continua al interpolar. Todos los cortes son `smoothstep` de ~1 px. Sin `fwidth` en el shader (hay prueba).
+- Anillo de orilla #1FA896 de 0,3 m; espuma de 2 px (convertidos a metros con la focal real del renderer y la distancia/inclinación de la vista); degradado #1FA896 → #3FF2C8 → #7FFFE0 por profundidad; bruma Espectro (#3FF2C8) al 6 % de 60 a 260 m.
+- No se subió la resolución de la malla (se eligió el shader por ser lo más barato): el agua sigue en 1 llamada y ~5 288 triángulos.
 
-Todas ≤ 5,3 % (objetivo ≤ 9 %). Bloques planos totales (σ < 0,03): a 12,5→4,2 · b 24,0→16,2 · c 8,3→4,2 · d 19,3→13,5.
-- C2 (morado / casi negro) y C3 (agua) sin cambios: a 85,72→85,70 morado, b 79,88→79,88, c 72,34→72,34, d 84,93→84,93; agua idéntica (1,94 · 9,01 · 11,59 · 9,25).
-- Presupuesto: sin cambios en geometría (solo shader). `npm run medir`, Laguna: **42 llamadas, 77 861 triángulos** (límite ≤ 90 / ≤ 110 000).
-- Revisión propia a ojo (b, d, g): el damero se lee como losas/parches de asfalto; C1, C4–C6 y C8–C10 no cambian (mismas composición, cielo, agua, pilotos). Riesgo: cerca del kart el damero fino (0,4 m) es algo más «cuadriculado» que la referencia.
+### 3. Toma b
+- `LAP_MOVER_LAGUNA[142]`: de 1,98 a **4,45 m** hacia el centro (+1,2 m del encargo daban 3,16 m y seguían rozando el botón de ajustes). Queda a x ≈ 0,80, sin tocar el engranaje; solo roza la píldora del cronómetro (HUD translúcido).
+- Farolillo del borde derecho (`pista/5`): 2,6 m hacia el eje (`PISTA_MOVER_LAGUNA`, nuevo). Queda entero delante del tronco (confirmado en la captura y por Hydrogen).
+- **Campanario de vuelta en b**: no se veía porque los árboles de orilla de 160 m y 178 m caían justo en la línea de mirada (a 0,2 m de ella). Movidos a lateral −27 y −31 (`ORILLA_LAGUNA`). Con el mismo giro de −10° de siempre el campanario se ve a la izquierda del centro (x ≈ 0,27), tapado en parte por árboles pero legible como silueta. Probé giros de −3° a −11°: −5° a −8° lo centran más pero C7 de b sube a 5,6 %; con −10° C7 queda idéntico. La toma no cambia de nombre ni de cámara.
+
+### Medidas antes → después (misma tanda del box)
+| Toma | C7 región plana (%) | C3 agua (%) | Llamadas | Triángulos (1 kart) |
+|---|---:|---:|---:|---:|
+| a-salida | 0,62 → 0,62 | 1,96 → 1,83 | 51 → 51 | 90 510 → 95 118 |
+| **b-recta-campanario** | 5,29 → 5,29 | 8,38 → 7,72 | 51 → 51 | 81 700 → 84 148 |
+| c-curva-valla | 0,62 → 0,62 | 11,65 → 11,73 | 47 → 47 | 73 584 → 73 728 |
+| **d-laguna** | 0,93 → 0,93 | 8,62 → 8,03 | 47 → 47 | 70 006 → 70 870 |
+| e-frontal | 1,87 → 1,87 | 2,68 → 2,68 | 44 → 44 | 62 848 → 63 136 |
+| f-derrape | 1,24 → 1,24 | 1,74 → 1,60 | 53 → 53 | 94 090 → 99 130 |
+| g-derrape-cerca | 4,98 → 4,98 | 1,50 → 1,48 | 52 → 52 | 93 844 → 98 884 |
+| b-eje | 0,93 → 0,93 | 2,56 → 2,49 | 52 → 52 | 94 080 → 98 112 |
+| **d-eje** | 1,24 → 1,24 | 3,75 → 3,69 | 48 → 48 | 74 334 → 75 342 |
+| vuelta 25/55/82 | 2,18 / 1,24 / 0,93 (sin cambio) | — | 49 / 45 / 46 | sin cambio |
+
+- **C7 igual en las 12 tomas** (peor: b 5,29 %, g 4,98 %; ≤ 10 %). C3 sigue ≥ 6 % en b (7,72) y d (8,03).
+- **`npm run medir` (Laguna, 8 karts): 42 llamadas / 78 765 → 82 653 triángulos** (objetivo del release 90 / 110 000; duro 120 / 150 000). Piloto + coche sin cambios.
+- ms/fotograma por software (SwiftShader): 104–141 ms, igual o algo menor que antes (no es un iPhone).
+- Dos escollos en el camino: con el degradado solo por profundidad real, C7 subía en d (0,93 → 2,49 %) porque junto a la calzada el fondo cae de golpe y el agua de cerca quedaba en un solo tono; se resolvió mezclando 1/3 profundidad real y 2/3 «profundidad aparente» (distancia a la orilla en pantalla, 170 px). El primer montículo (20 segmentos) añadía ~9 800 triángulos en a/f/g; con 12 segmentos son ~4 600.
+
+### Verificación
+- `npm test`: 36 archivos, 383 pruebas (3 nuevas en `animas.test.ts`, «remate de la Laguna (pulido-09)»: montículo, shader del agua y `aShore`, farolillo/árboles de b) en verde. `npm run lint`, `npm run build` y el test del bot (`-t "piloto automático"`) en verde.
+- **Hydrogen** (una revisión, `docs/release-v1/HYDROGEN_PULIDO09.md`; 503 reintentados por el propio CLI, la respuesta llegó): montículos SÍ; orilla sin escalones SÍ; campanario visible SÍ («muy apagado»); farolillo superior no solapa el engranaje, solo roza el cronómetro; farolillo del borde derecho entero SÍ. Fidelidad a la referencia 6,5/10 (pide agua menos plana/saturada y menos cuadrícula en el asfalto).
 
 ## Archivos producidos (rutas absolutas)
-- /workspace/derrape-release/apps/client/src/render/materials.ts
-- /workspace/derrape-release/scripts/capturas-release.ts
-- /workspace/derrape-release/docs/screenshots/release1/ (capturas y `metricas.json` nuevas)
-- /workspace/derrape-release/docs/screenshots/release1/antes-t2-06/ (capturas y métricas «antes»)
-- /workspace/derrape-release/NOCHE_T2_HECHO.md
+- /workspace/derrape-release/apps/client/src/render/animas.ts (malla y shader del agua, `aShore`, montículos activados)
+- /workspace/derrape-release/apps/client/src/render/animasProps.ts (`moundGeometry`, `PISTA_MOVER_LAGUNA`, `LAP_MOVER_LAGUNA`, árboles de 160/178 m)
+- /workspace/derrape-release/apps/client/src/render/animas.test.ts
+- /workspace/derrape-release/scripts/capturas-release.ts y /workspace/derrape-release/scripts/sonda-lado-lago.ts (solo comentario/consistencia de la toma b; mismo giro −10°)
+- /workspace/derrape-release/docs/screenshots/release1/ (tanda final + `metricas.json`) y .../antes-09/ (la anterior)
+- /workspace/derrape-release/docs/release-v1/HYDROGEN_PULIDO09.md
+- /workspace/derrape-release/medidas.json (entrada `pulido09_remate_laguna`)
+- /workspace/derrape-release/NOCHE_T2_HECHO_pulido06_previo.md (copia del informe T2 anterior, que este sustituye)
 
 ## Qué falta
-- fps reales en iPhone/Android (pendiente de prueba en dispositivo). Coste añadido: unas decenas de ALU en el fragmento de la calzada, solo en el asfalto.
+- Prueba de fps en un iPhone real: pendiente de prueba en dispositivo (solo la confirma Carlo).
 
 ## Cómo comprobarlo
-`npm run dev -w @derrape/client` y `VUELTA=0 npm run capturas -- http://localhost:5173 docs/screenshots/release1 lia`; leer `c7_regionPlanaMayorPctPantalla` en `metricas.json`. `npm test` (378), `npm run lint`, `npm run build` y el bot «piloto automático» en verde.
+```
+npm test && npm run lint && npm run build
+npx vitest run packages/shared/src/race.test.ts -t "piloto automático"
+npm run medir
+npm run dev -w @derrape/client            # en otra terminal
+npm run capturas -- http://localhost:5173 docs/screenshots/release1 lia
+```
+Mirar `b-recta-campanario`, `d-eje` y `d-laguna` frente a `antes-09/`.
 
 ## Bloqueos
-- Hydrogen no disponible (503 / cuota diaria) en dos intentos: criterio no cumplible esta noche.
-- fps en móvil: solo proxy (`renderer.info`, `npm run medir`, ms/fotograma por software); falta prueba en iPhone.
+Ninguno. El servidor de Vite se cerraba al terminar cada comando del box; se lanzó con `setsid`.
 
 ## Decisiones para Carlo
-- ¿Te vale el damero fino cerca de la cámara (1,25 m y 0,4 m), que no es «cada 2–3 m» literal? Sin él, e/f/g no bajaban de 9 %. Si lo quitas, basta con borrar los dos bloques `fq`/`gq` de `BANDAS_GLSL`.
-- ¿Prefieres que el contraste sea multiplicativo (fiel a los hex) aunque no baje la métrica?
-- Confirmar en el iPhone que el patrón no centellea al moverse (hay antialias por `fwidth`).
+1. **«3 × 1,5 m» del montículo**: lo he tomado como **semiejes** (huella de 6 × 3 m, para que abarque el tronco de los árboles grandes). Si querías 3 × 1,5 m de huella total, bajar `RX`/`RZ` a 1,5/0,75 en `moundGeometry`.
+2. **Farolillo 142**: 4,45 m en vez de «~1,2 m más»; con 3,16 seguía tocando el engranaje. Queda a x ≈ 0,80 (objetivo de Dalí en pulido-07).
+3. **Campanario en b**: se ve, pero tenue y tapado en parte por árboles. Giros de −5° a −8° lo centran más, a costa de C7 5,6 % en b (sigue ≤ 10 %); no lo cambié por la regla «C7 no puede empeorar».
+4. **Shader del agua compartido**: `lagoonMaterial` lo usan también los circuitos de tema Ánimas distintos de la Laguna (cambia la orilla y el degradado en ellos); los montículos y los ajustes de la toma b son solo de la Laguna. No he regenerado capturas de los otros circuitos.
+5. Los 2 px de espuma se miden en píxeles del búfer (en la captura @2x equivalen a 1 px CSS).

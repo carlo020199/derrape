@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import * as THREE from "three";
 import { TRACKS, buildTrackFromDef, closestPoint, pointAt, surfaceY } from "@derrape/shared";
-import { ORILLA_LAGUNA, createFences } from "./animasProps";
-import { ANIMAS_GROUND_Y, campanarioGeometry, flightCorridorMinY, jawLocalGeometry, lagoonDistance, lagoonPlan, lagoonWaterGeometry, terrainGrid, terrainHeightField, terrainMeshHeight, terrainMeshes, triangleCount } from "./animas";
+import { ORILLA_LAGUNA, PISTA_MOVER_LAGUNA, createFences, moundGeometry } from "./animasProps";
+import { ANIMAS_GROUND_Y, campanarioGeometry, flightCorridorMinY, jawLocalGeometry, lagoonDistance, lagoonPlan, lagoonWaterGeometry, WATER_FRAG, terrainGrid, terrainHeightField, terrainMeshHeight, terrainMeshes, triangleCount } from "./animas";
 import { THEMES } from "./themes";
 import { createKartModel } from "./kartModel";
 import { BANDAS, JUNTAS, VETAS, animasAsphaltMaterial } from "./materials";
@@ -336,5 +336,50 @@ describe("vetas de pincel en curva (pulido-08)", () => {
     const bloque = shader.fragmentShader.slice(shader.fragmentShader.indexOf("float vu ="), shader.fragmentShader.indexOf("float vAlong"));
     expect(bloque).toContain("vRoad.x");
     expect(bloque).not.toContain("vAxis");
+  });
+});
+
+describe("remate de la Laguna (pulido-09)", () => {
+  it("el montículo del lago: elipse de 3 × 1,5 m de semiejes, 0,6 m sobre el agua, #3A3352 con cima #4A3F6B y anillo #1FA896", () => {
+    const geo = moundGeometry();
+    const pos = geo.getAttribute("position");
+    const col = geo.getAttribute("color");
+    let xMax = 0, zMax = 0, yMax = -Infinity;
+    const vistos = new Set<string>();
+    for (let i = 0; i < pos.count; i++) {
+      xMax = Math.max(xMax, Math.abs(pos.getX(i)));
+      zMax = Math.max(zMax, Math.abs(pos.getZ(i)));
+      yMax = Math.max(yMax, pos.getY(i));
+      vistos.add(new THREE.Color(col.getX(i), col.getY(i), col.getZ(i)).getHexString());
+    }
+    expect(xMax).toBeCloseTo(3, 1);
+    expect(zMax).toBeCloseTo(1.5, 1);
+    expect(yMax - 0.5).toBeCloseTo(0.6, 2); // el agua queda 0,5 m sobre el origen del árbol
+    expect([...vistos].sort()).toEqual(["1fa896", "3a3352", "4a3f6b"]);
+    expect(triangleCount(geo)).toBeLessThan(400);
+  });
+
+  it("el agua: orilla sin escalones (nada de fwidth), anillo de 0,3 m, espuma de 2 px y bruma Espectro al 6 %", async () => {
+    expect(WATER_FRAG).not.toContain("fwidth");
+    expect(WATER_FRAG).toContain("0.3 - soft");
+    expect(WATER_FRAG).toContain("2.0 * soft");
+    expect(WATER_FRAG).toMatch(/0\.06 \* smoothstep/);
+    const track = await lagunaTrack();
+    const { shape, waterY, height } = animasLagoon(track);
+    // Sin calzada: bajo el asfalto el agua se recorta a mano y la tierra «cuenta» aunque haya profundidad.
+    const geo = lagoonWaterGeometry(shape, terrainGrid(height), waterY);
+    const shore = geo.getAttribute("aShore");
+    const depth = geo.getAttribute("aDepth");
+    expect(shore.count).toBe(depth.count);
+    // Distancia con signo: positiva en vértices con agua y ≤ 0 en los de tierra, para que el cero caiga en la línea de contacto.
+    for (let i = 0; i < depth.count; i++) if (depth.getX(i) > 1) expect(shore.getX(i)).toBeGreaterThan(0);
+    let neg = 0;
+    for (let i = 0; i < shore.count; i++) if (shore.getX(i) < 0) neg++;
+    expect(neg).toBeGreaterThan(0);
+  });
+
+  it("toma b: el farolillo del borde derecho se acerca al eje y los árboles de 160/178 m salen de la línea al campanario", () => {
+    expect(PISTA_MOVER_LAGUNA[5]).toBeGreaterThan(0);
+    for (const [d, lateral] of ORILLA_LAGUNA.filter(([d]) => d === 160 || d === 178)) expect(Math.abs(lateral), `d=${d}`).toBeGreaterThanOrEqual(25);
   });
 });
