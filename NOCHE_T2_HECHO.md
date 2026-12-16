@@ -1,6 +1,6 @@
-ESTADO: COMPLETO
+ESTADO: PARCIAL
 
-(Falta solo la prueba de fps en un iPhone real: pendiente de prueba en dispositivo; según el encargo no impide marcarlo COMPLETO. Proxy: 0 llamadas nuevas y +3 744 triángulos en la Laguna con 8 karts.)
+(PARCIAL porque tres puntos del criterio de terminado no se cumplen al pie de la letra: 1) triángulos «igual o mejor»: la Laguna con 8 karts sube de 78 765 a 82 509 (+4,9 %; llamadas iguales, dentro del objetivo del release de 90 / 110 000); 2) farolillo 142: +1,2 m laterales como se pidió, pero con +2,4 m de altura para librar el botón de ajustes, y su punta asoma por el borde superior; 3) campanario en b: visible pero tenue y tapado en parte por árboles de relleno. Además, la prueba de fps en un iPhone real está pendiente de dispositivo. El resto (montículos, agua sin escalones, C7 igual en las 12 tomas, tests, lint, build, bot, Hydrogen, push a la rama) está hecho.)
 
 ## Qué se ha hecho
 Rama `release1/pulido-08` (se sigue encima de lo ya commiteado). Cifras de la **última tanda** de capturas (`docs/screenshots/release1/metricas.json`, 2026-12-16T23:34Z) frente a la anterior guardada en `docs/screenshots/release1/antes-09/` (22:30Z).
