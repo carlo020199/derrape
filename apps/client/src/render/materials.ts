@@ -124,7 +124,7 @@ export const RUTS = { inner: 0.1, outer: 0.45, edge: 0.8, half: 0.25, soft: 0.03
 
 const BANDAS_PERIODO = 5;
 /** Vetas de pincel (pulido-07): sustituyen al damero fino de cerca de cámara para que la calzada próxima no quede lisa en bloques de 32 px (C7). */
-export const VETAS = { ancho: 0.25, largo: 7, luz: 0.9, desde: 20, hasta: 40 };
+export const VETAS = { paso: 0.5, anchoMin: 0.15, anchoMax: 0.45, largo: 7, corte: 0.25, luz: 0.9, desde: 20, hasta: 40 };
 /**
  * Juntas de la calzada de la Laguna (C7, pulido-07): una sola retícula. Las juntas son los bordes del damero de `BANDAS` (transversales en los cambios de tramo,
  * longitudinales cada 2,5 m a lo ancho), en #2A2440 duro, de ~1,5 px de ancho en pantalla (no en metros) y sin aditivo. Se desvanecen entre 40 y 65 m y en el borde.
@@ -166,9 +166,18 @@ const BANDAS_GLSL = `{
   float bFade = (1.0 - smoothstep(${BANDAS.desde.toFixed(1)}, ${BANDAS.hasta.toFixed(1)}, cam)) * step(0.3, vRoad.z);
   bandAdd = (1.0 - clamp(bTone, 0.0, 1.0)) * bFade;
   // Vetas de pincel a lo largo de la pista (0,45 m de ancho, ~7 m de largo): un solo tono más, de borde nítido, que desaparece a 40 m.
-  vec2 vp = vec2(dot(vWP.xz - vAxis.xy, normalize(vAxis.zw)) / ${VETAS.ancho.toFixed(2)}, vRoad.y / ${VETAS.largo.toFixed(1)});
-  float vaa = max(fwidth(vp.x) * 0.8, 0.02);
-  vetaAdd = smoothstep(0.5 - vaa, 0.5 + vaa, mn(vp + vec2(3.7, 11.3))) * (1.0 - smoothstep(${VETAS.desde.toFixed(1)}, ${VETAS.hasta.toFixed(1)}, cam)) * step(0.3, vRoad.z);
+  // pulido-08: el lateral es el de la propia tira (vRoad.x, lineal entre anillos) y no una proyección sobre una normal interpolada: las vetas siguen la tangente en curva.
+  float vu = vRoad.x / ${VETAS.paso.toFixed(2)};
+  float vi = floor(vu);
+  float vh1 = mh(vec2(vi, 17.0));
+  float vh2 = mh(vec2(vi, 29.0));
+  float vw = mix(${VETAS.anchoMin.toFixed(2)}, ${VETAS.anchoMax.toFixed(2)}, vh1);
+  float vc = vw * 0.5 + vh2 * (${VETAS.paso.toFixed(2)} - vw);
+  float vd = abs((vu - vi) * ${VETAS.paso.toFixed(2)} - vc) - vw * 0.5;
+  float vaa = max(fwidth(vRoad.x) * 0.8, 1e-3);
+  float vSide = 1.0 - smoothstep(-vaa, vaa, vd);
+  float vAlong = smoothstep(${VETAS.corte.toFixed(2)} - 0.04, ${VETAS.corte.toFixed(2)} + 0.04, mn(vec2(vRoad.y / ${VETAS.largo.toFixed(1)} + vh2 * 9.0, vi * 3.7 + 11.3)));
+  vetaAdd = vSide * vAlong * (1.0 - smoothstep(${VETAS.desde.toFixed(1)}, ${VETAS.hasta.toFixed(1)}, cam)) * step(0.3, vRoad.z);
 ${JUNTAS_GLSL}}
 `;
 

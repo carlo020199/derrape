@@ -4156,5 +4156,58 @@
       "nota": "npm run medir (8 karts, cámara vertical 390×844). +904 triángulos por los 4 árboles de orilla nuevos; 0 llamadas nuevas."
     },
     "nota": "0 llamadas nuevas. Árboles de orilla en la misma BatchedMesh (+4 respecto a pulido-06: 322 → 326). Asfalto: sin las capas fq/gq (damero de 1,25 m y 0,4 m), juntas en los bordes del damero, patrón BANDAS.luz 0,04→0,01 con desvanecido 40–70 m, vetas de pincel (VETAS) en lugar del damero fino. fps en iPhone: pendiente de prueba en dispositivo."
+  },
+  "pulido08_vetas_en_curva": {
+    "nota": "Vetas por columnas en vRoad.x (siguen la tangente); ancho 0,15-0,45 m; llamadas y triangulos sin cambio (Laguna 8 karts: 42 / 78765)",
+    "c7_antes_despues": {
+      "a-salida": [
+        1.24,
+        0.62
+      ],
+      "b-recta-campanario": [
+        5.29,
+        5.29
+      ],
+      "c-curva-valla": [
+        3.11,
+        0.62
+      ],
+      "d-laguna": [
+        1.24,
+        0.93
+      ],
+      "e-frontal": [
+        4.67,
+        1.87
+      ],
+      "f-derrape": [
+        3.11,
+        1.24
+      ],
+      "g-derrape-cerca": [
+        5.29,
+        4.98
+      ],
+      "b-eje": [
+        2.49,
+        0.93
+      ],
+      "d-eje": [
+        2.49,
+        1.24
+      ],
+      "vuelta-25": [
+        3.42,
+        2.18
+      ],
+      "vuelta-55": [
+        1.56,
+        1.24
+      ],
+      "vuelta-82": [
+        3.42,
+        0.93
+      ]
+    }
   }
 }
