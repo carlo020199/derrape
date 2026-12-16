@@ -326,7 +326,7 @@ describe("asfalto de la Laguna (C7, pulido-07)", () => {
 });
 
 describe("vetas de pincel en curva (pulido-08)", () => {
-  it("van por columnas en el lateral de la tira (vRoad.x), con ancho 0,15–0,45 m y sin proyección sobre la normal interpolada", () => {
+  it("van por columnas (bordes = isolíneas del lateral vRoad.x o de la distancia), con ancho 0,15–0,45 m y sin ruido 2D que dibuje fronteras oblicuas", () => {
     expect(VETAS.anchoMin).toBeCloseTo(0.15);
     expect(VETAS.anchoMax).toBeCloseTo(0.45);
     expect(VETAS.paso).toBeGreaterThanOrEqual(VETAS.anchoMax);
