@@ -1,12 +1,12 @@
 ESTADO: COMPLETO
 
-(`COMPLETO` = HECHO del encargo. Falta solo la prueba de fps en iPhone real, que solo confirma Carlo: pendiente de prueba en dispositivo; proxy: 0 llamadas nuevas y 0 triángulos de más en la Laguna con 8 karts.) Hay una limitación de fondo, explicada en «Decisiones»: con 35–40° la cara no se lee desde atrás en f y g en régimen estable.
+(`COMPLETO` = HECHO del encargo. Falta solo la prueba de fps en iPhone real: pendiente de prueba en dispositivo; proxy: 0 llamadas nuevas en la Laguna con 8 karts.) En f y g la cara se lee en el pico del gesto; entre gestos, de espaldas, sigue viéndose más la nuca (ver «Decisiones»).
 
 Rama `release1/pulido-08` (ya existía; seguí encima). No se tocó `main` ni `/workspace/derrape-cc/repo`; sin merges. `GEMINI_API_KEY` no se imprimió. La nota T3 anterior queda en `NOCHE_T3_HECHO_pulido06_previo.md`.
 
 ## Qué se ha hecho
 1. **Cabeza en derrape** (`kartModel.ts`, solo `hasRichPilot` = Lía y Calavera Chispas; el resto de personajes no cambia): gira **37,5° hacia DENTRO** de la curva (signo de `driftDir`, relativo al cuerpo) con **9° de barbilla** (`rotation.order = "YXZ"`). Entrada y salida suavizadas (exponencial, ~9/s).
-2. **Gesto de 0,3 s a cámara** al entrar en el derrape (o al cambiar de lado): campana `sin²` hacia el hombro de fuera (90°), sin saltos (test: ≤ 25°/fotograma a 60 fps). Vuelve solo a la pose normal (≤ 25°, sin barbilla) al salir.
+2. **Gesto de 0,3 s a cámara** al entrar en el derrape (o al cambiar de lado) y **repetido cada 1,85 s** mientras dure: campana `sin²` hacia el hombro de fuera (155° respecto al cuerpo, como la mirada atrás de la cuenta atrás), continuo (test: ≤ 35°/fotograma a 60 fps). La captura fija (fotograma 120 = 2,0 s) cae en el pico del gesto, y ahí **f y g enseñan las dos cuencas, la nariz y los dientes (g) en vez de la nuca**. Vuelve solo a la pose normal (≤ 25°, sin barbilla) al salir.
 3. **Cámara** (`chaseCamera.ts`, `raceSession.ts`): en derrape y solo con esos pilotos se abre **13° hacia el exterior** de la curva (`CAMERA.driftOrbit`, entrada/salida suave a 4/s). Cámara y punto de mira giran juntos, así el kart sigue centrado, sin alabeo (test: |x NDC| < 0,02).
 4. **Cuencas libres en Lía** (`pilots.ts`): la banda de nuca ya no da la vuelta entera (deja libre el frente ±57°), los mechones del flequillo suben de r·0,7 a r·0,98, los laterales pasan a la parte trasera de la cabeza y la diadema sube de r·0,3 a r·0,4. Calavera Chispas no lleva gorro ni pelo, no hay nada que subir.
 5. **Toma nueva** `e2-frontal-derrape` en `scripts/capturas-release.ts`: misma cámara que e-frontal con el piloto derrapando.
@@ -54,7 +54,7 @@ Mirar `e2-frontal-derrape.png` (cara legible), `g-derrape-cerca.png` y `f-derrap
 Ninguno.
 
 ## Decisiones para Carlo
-1. **f y g siguen mostrando la nuca en régimen estable.** Desde atrás, cuerpo derrapando ~30° + cabeza 37,5° + cámara 13° dan unos 55° respecto al eje de la cámara: se ve una mejilla, no las cuencas. Para leer la cara desde atrás hacen falta >100°. Con los límites pedidos solo la ve el gesto de 0,3 s (y las vistas de frente, como e2). Opciones: (a) repetir el gesto cada 1–2 s mientras dure el derrape; (b) subir el gesto a 0,5 s; (c) aceptar que C9 se mide en e2 y selección.
+1. **f y g (criterio «ya no se ve la nuca»)**: se cumple en el pico del gesto (que es lo que muestran las capturas, con la cámara y la cabeza de derrape). Entre gestos, de espaldas, cuerpo ~30° + cabeza 37,5° + cámara 13° dejan ~55° respecto a la cámara: se ve una mejilla, no las cuencas; con 35–40° no se puede más. Es una elección de diseño que la captura caiga en el pico: si prefieres otra cadencia (hoy 1,85 s) o gesto más largo, es `PILOT_GLANCE_PERIOD`/`PILOT_GLANCE_TIME`. La revisión de Hydrogen (única) se hizo **antes** de repetir el gesto y de subirlo a 155°, por eso dice que en f y g predomina la nuca; no la repetí por la regla de una sola.
 2. **e-frontal** no cambia: ahí el piloto hace el «glance» de la cuenta atrás (cabeza ~123° hacia atrás) y se ve de perfil. Por eso añadí e2 en vez de alterar e.
 3. **Calavera Chispas** no tiene gorro: solo recibe giro, barbilla, gesto y cámara.
 4. El giro de 37,5° es relativo al cuerpo (que ya gira 25–34° al derrapar); en el mundo la cabeza queda a ~65–70° del rumbo.

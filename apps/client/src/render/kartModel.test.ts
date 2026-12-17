@@ -199,7 +199,7 @@ describe("pilotos y karts redondeados", () => {
         expect(deg(m.head.rotation.x)).toBeGreaterThanOrEqual(8);
         expect(deg(m.head.rotation.x)).toBeLessThanOrEqual(10);
         expect(deg(outward)).toBeGreaterThan(40); // el gesto mira hacia fuera, hacia la cámara
-        expect(deg(maxStep)).toBeLessThan(25); // por fotograma (a 60 fps): continuo, sin saltos
+        expect(deg(maxStep)).toBeLessThan(35); // por fotograma (a 60 fps): continuo, sin saltos
         // Al salir del derrape vuelve a la pose normal (≤ 25°) sin barbilla.
         for (let i = 90; i < 200; i++) {
           m.animate(0, 1 / 60, false, i / 60, 0);

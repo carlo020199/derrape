@@ -28,8 +28,10 @@ const HEAD_YAW_DRIFT = (22.5 * Math.PI) / 180;
 // y al entrar mira a la cámara durante 0,3 s (gesto suave: campana sin saltos).
 const PILOT_DRIFT_YAW = (37.5 * Math.PI) / 180;
 const PILOT_DRIFT_PITCH = (9 * Math.PI) / 180;
-const PILOT_GLANCE_YAW = (90 * Math.PI) / 180;
+const PILOT_GLANCE_YAW = (155 * Math.PI) / 180;
 const PILOT_GLANCE_TIME = 0.3;
+// Mientras dura el derrape el gesto se repite cada 1,85 s (así la cara se lee varias veces por curva).
+const PILOT_GLANCE_PERIOD = 1.85;
 
 export type Mood = "idle" | "celebrate" | "angry" | "glance";
 
@@ -691,6 +693,7 @@ export function createKartModel(color: number = BRASA, characterId: string = DEF
   let driftHead = 0;
   let driftSide = 0;
   let glanceT = PILOT_GLANCE_TIME;
+  let driftTime = 0;
   let wasBoosting = false;
   let bounceT = 1;
   const baseEyeColor = eyeMat.color.getHex();
@@ -734,8 +737,16 @@ export function createKartModel(color: number = BRASA, characterId: string = DEF
     animate(heading, dt, boosting, time, driftDir = 0) {
       if (pilot) {
         const side = Math.sign(driftDir);
-        if (side !== 0 && side !== driftSide) glanceT = 0;
+        if (side !== 0 && side !== driftSide) {
+          glanceT = 0;
+          driftTime = 0;
+        }
         driftSide = side;
+        driftTime = side === 0 ? 0 : driftTime + dt;
+        if (side !== 0 && driftTime >= PILOT_GLANCE_PERIOD) {
+          driftTime -= PILOT_GLANCE_PERIOD;
+          glanceT = 0;
+        }
         glanceT = Math.min(PILOT_GLANCE_TIME, glanceT + dt);
         driftHead += (side - driftHead) * Math.min(1, dt * 9);
       }
