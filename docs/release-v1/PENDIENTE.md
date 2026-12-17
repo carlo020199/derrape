@@ -213,3 +213,7 @@ Demostrado por `packages/shared/src/lagunaFluida.test.ts` (conserva el trazado a
 - Hydrogen dio 429 (cuota diaria): la revisión C1–C10 es mía, rotulada como Plan B. Veredicto NO PASA por C7 (región plana mayor 15–26 % en b, d, vuelta y derrape; solo a y c quedan ≤ 10 %).
 - Dos arreglos sin llamadas ni triángulos: parches de desgaste en el asfalto (`materials.ts`) y turbo azul en #1FA896 (`groundBoost.ts`). Región plana −0,3/−4,4 puntos en 11 de 12 tomas de Lía; `b-eje` empeora (18,35 → 26,13). No resuelven C7: el siguiente paso es el agua (bandas toon, arreglo 3 de la lista).
 - Presupuesto sin cambios (8 karts): Laguna 93 133 tris / ≤ 55 llamadas, Cresta 93 881 / 56, Tobogán 92 885 / 56.
+
+## T4 · C10 con margen: pendiente de prueba en dispositivo
+- Proxy (8 karts, encuadres f y g incluidos): pico 88 263 triángulos y 55 llamadas (límites C10: 150 000 / 120; objetivo del release 95 000 / 60, margen 7,1 % y 8,3 %). Cifras en `medidas.json` (`t4_c10_peor_caso`).
+- Para Carlo: abrir la Laguna en un iPhone y un Android de gama media y comprobar 60 fps sostenidos, sobre todo en las tomas de derrape (f y g) y la salida con 8 karts.
