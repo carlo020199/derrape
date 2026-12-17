@@ -1,0 +1,15 @@
+{
+ "unidad": "grados de desviación respecto a la tangente",
+ "antiguo_vAxis": {
+  "triangulos": 3770,
+  "media": 0.263,
+  "p99": 1.682,
+  "max": 2.968
+ },
+ "nuevo_vRoadX": {
+  "triangulos": 3770,
+  "media": 0.262,
+  "p99": 1.688,
+  "max": 3.026
+ }
+}

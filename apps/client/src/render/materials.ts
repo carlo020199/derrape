@@ -127,14 +127,14 @@ const BANDAS_PERIODO = 5;
 export const VETAS = { paso: 0.5, anchoMin: 0.15, anchoMax: 0.45, largo: 7, corte: 0.25, luz: 0.9, desde: 20, hasta: 40 };
 /**
  * Juntas de la calzada de la Laguna (C7, pulido-07): una sola retícula. Las juntas son los bordes del damero de `BANDAS` (transversales en los cambios de tramo,
- * longitudinales cada 2,5 m a lo ancho), en #2A2440 duro, de ~1,5 px de ancho en pantalla (no en metros) y sin aditivo. Se desvanecen entre 40 y 65 m y en el borde.
+ * longitudinales cada 2,5 m a lo ancho), en #322C48 (a medio camino entre #2A2440 y el asfalto #3A3352; pulido-09, antes #2A2440), de ~1 px (antes 1,5) de ancho en pantalla (no en metros) y sin aditivo. Se desvanecen entre 25 y 65 m (pulido-09; antes desde 40) y en el borde.
  * Antes eran otras juntas (cada 2,4 m y ±⅓ del semiancho) que no coincidían con el damero, más dos damero finos cerca de cámara: «patchwork de depuración» (Dalí, 10/12).
  * `vRoad.y` es la distancia recorrida; el lateral va en mundo (el interpolado se quiebra en las eses).
  */
-export const JUNTAS = { pixeles: 1.5, desde: 40, hasta: 65 };
-/** #2A2440 en el diffuse y el emisivo del material (ajustado para que el píxel final salga #2A2440 con el tono toon de la sombra). */
-const JUNTA_DIFUSO = "vec3(0.0290, 0.0310, 0.0540)";
-const JUNTA_EMISIVO = "vec3(0.0160, 0.0164, 0.0340)";
+export const JUNTAS = { pixeles: 1, desde: 25, hasta: 65 };
+/** #322C48 en el diffuse y el emisivo del material: los valores de #2A2440 (ajustados al tono toon de la sombra) escalados por canal hacia el punto medio con #3A3352. */
+const JUNTA_DIFUSO = "vec3(0.0399, 0.0443, 0.0682)";
+const JUNTA_EMISIVO = "vec3(0.0220, 0.0235, 0.0429)";
 /** Cuerpo GLSL de las juntas: usa `bf`/`bm` (tramo longitudinal) y `bl` (lateral) de `BANDAS_GLSL`; deja el resultado en `jointM`. */
 const JUNTAS_GLSL = `
   float jdY = min(min(bf, abs(bf - bm)), ${BANDAS_PERIODO.toFixed(1)} - bf) / max(fwidth(vRoad.y), 1e-4);
@@ -146,10 +146,10 @@ const JUNTAS_GLSL = `
 /**
  * Bandas alternas de la calzada de la Laguna (C7, pulido-06 T2; pulido-07): tramos de 2–3 m que alternan #3A3352 y #2A2440 con borde suave
  * (≈ 0,04 m). Periodo de 5 m con la frontera central movida ±0,5 m por celda (hash), así cada tramo mide entre 2 y 3 m. En damero (a lo ancho, celdas de 2,5 m).
- * Pulido-07: sin los dos damero finos de cerca de cámara (1,25 m y 0,4 m), amplitud al 25 % de la de pulido-06 (`luz` 0,04 → 0,01) y desvanecido entre 40 y 70 m
+ * Pulido-07: sin los dos damero finos de cerca de cámara (1,25 m y 0,4 m), amplitud al 25 % de la de pulido-06 (`luz` 0,04 → 0,01; pulido-09: 0,005, contraste del damero al 50 %) y desvanecido entre 40 y 70 m
  * (antes 45–80). Solo en la calzada (`step(0.3, vRoad.z)`), sin texturas.
  */
-export const BANDAS = { periodo: BANDAS_PERIODO, luz: 0.01, suave: 0.04, desde: 40, hasta: 70 };
+export const BANDAS = { periodo: BANDAS_PERIODO, luz: 0.005, suave: 0.04, desde: 40, hasta: 70 };
 const BANDAS_GLSL = `{
   float by_ = vRoad.y / ${BANDAS.periodo.toFixed(1)};
   float bc = floor(by_);
@@ -177,7 +177,9 @@ const BANDAS_GLSL = `{
   float vaa = max(fwidth(vRoad.x) * 0.8, 1e-3);
   float vSide = 1.0 - smoothstep(-vaa, vaa, vd);
   float vAlong = smoothstep(${VETAS.corte.toFixed(2)} - 0.04, ${VETAS.corte.toFixed(2)} + 0.04, mn(vec2(vRoad.y / ${VETAS.largo.toFixed(1)} + vh2 * 9.0, vi * 3.7 + 11.3)));
-  vetaAdd = vSide * vAlong * (1.0 - smoothstep(${VETAS.desde.toFixed(1)}, ${VETAS.hasta.toFixed(1)}, cam)) * step(0.3, vRoad.z);
+  // pulido-09: cada veta con su propio tono entre el 60 % y el 100 % de la amplitud (hash 1D por columna); el máximo no baja.
+  float vTone = mix(0.6, 1.0, mh(vec2(vi, 41.0)));
+  vetaAdd = vSide * vAlong * vTone * (1.0 - smoothstep(${VETAS.desde.toFixed(1)}, ${VETAS.hasta.toFixed(1)}, cam)) * step(0.3, vRoad.z);
 ${JUNTAS_GLSL}}
 `;
 
