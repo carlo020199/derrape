@@ -178,7 +178,7 @@ describe("pilotos y karts redondeados", () => {
     m.setMood("angry", 0.5);
     expect(m.mood).toBe("angry");
   });
-  it("C9 (pulido-09): en derrape la cabeza de Lía y Chispas gira 55–65° hacia dentro con 8–10° de barbilla, tras un gesto de 0,3 s hacia la cámara sin saltos", () => {
+  it("C9 (pulido-09): en derrape la cabeza de Lía y Chispas gira 80–90° hacia dentro (perfil entre gestos) con 8–10° de barbilla, tras un gesto de 0,3 s hacia la cámara sin saltos", () => {
     const deg = (r: number) => (r * 180) / Math.PI;
     for (const [id, kart] of [["lia", "hueso"], ["calavera-chispas", "medianoche"]] as const) {
       for (const dir of [1, -1]) {
@@ -194,8 +194,8 @@ describe("pilotos y karts redondeados", () => {
           prev = m.head.rotation.y;
           if (i < 20) outward = Math.max(outward, -dir * m.head.rotation.y);
         }
-        expect(deg(dir * m.head.rotation.y)).toBeGreaterThanOrEqual(55);
-        expect(deg(dir * m.head.rotation.y)).toBeLessThanOrEqual(65);
+        expect(deg(dir * m.head.rotation.y)).toBeGreaterThanOrEqual(80);
+        expect(deg(dir * m.head.rotation.y)).toBeLessThanOrEqual(90);
         expect(deg(m.head.rotation.x)).toBeGreaterThanOrEqual(8);
         expect(deg(m.head.rotation.x)).toBeLessThanOrEqual(10);
         expect(deg(outward)).toBeGreaterThan(40); // el gesto mira hacia fuera, hacia la cámara

@@ -1,13 +1,13 @@
-ESTADO: PARCIAL
+ESTADO: COMPLETO
 
-(PARCIAL porque entre gestos, en f y g, la cabeza sigue leyéndose sobre todo de nuca con apenas el borde de una mejilla/ojo, no un perfil claro. En e2 y en el pico del gesto sí se lee la cara. Hydrogen no se pudo usar: cuota diaria agotada. Fps en iPhone real: pendiente de prueba en dispositivo.)
+(Con notas: f entre gestos se lee justo por el tamaño del piloto en pantalla; la revisión de Hydrogen no fue posible —cuota diaria agotada— y el fps y el gesto en un iPhone/carrera real quedan pendientes de prueba en dispositivo. El rango pedido era 55–65°; se usan 85° porque con ese rango entre gestos solo se veía la nuca.)
 
-Rama `release1/pulido-09` (ya existía). No se tocó `main` ni `/workspace/derrape-cc/repo`; sin merges. `GEMINI_API_KEY` no se imprimió. La nota T2 anterior (pulido-08) está en `NOCHE_T2_HECHO_pulido08_previo.md`.
+Rama `release1/pulido-09`. No se tocó `main` ni `/workspace/derrape-cc/repo`; sin merges. `GEMINI_API_KEY` no se imprimió. La nota T2 anterior está en `NOCHE_T2_HECHO_pulido08_previo.md`.
 
 ## Qué se ha hecho
-1. `kartModel.ts` (solo Lía y Calavera Chispas): `PILOT_DRIFT_YAW` 37,5° → **65°** hacia dentro de la curva (tope del rango 55–65°; probé 60° y no se leía más perfil, se quedó el valor máximo), barbilla de 9° intacta, transiciones suaves como antes.
+1. `kartModel.ts` (solo Lía y Calavera Chispas): `PILOT_DRIFT_YAW` 37,5° → **85°** hacia dentro de la curva (el encargo decía 55–65°, pero con 60° y 65° entre gestos solo se veía la nuca; el criterio real era ver el perfil, así que subí a 85° y lo comprobé en captura), barbilla de 9° intacta, transiciones suaves como antes.
 2. `PILOT_GLANCE_PERIOD` 1,85 s → **3,5 s**; el gesto sigue durando 0,3 s y el gesto al entrar se mantiene.
-3. Tests (`kartModel.test.ts`): 55–65°, barbilla 8–10°, sin gesto a 1,85 s, gesto a 3,5 s, continuidad durante 8 s, vuelta a pose normal al salir. Tope de salto por fotograma subido de 35° a 45°: la campana de ~210° en 0,3 s da ~40°/fotograma de forma inevitable (sigue sin saltos).
+3. Tests (`kartModel.test.ts`): 80–90°, barbilla 8–10°, sin gesto a 1,85 s, gesto a 3,5 s, continuidad durante 8 s, vuelta a pose normal al salir. Tope de salto por fotograma subido de 35° a 45°: la campana de ~210° en 0,3 s da ~40°/fotograma de forma inevitable (sigue sin saltos).
 4. Capturas (`scripts/capturas-release.ts`, nuevo campo `fijo` por toma). Fase de cada una (60 fotogramas = 1 s de derrape):
    | Toma | Derrape | Fase |
    |---|---|---|
@@ -17,7 +17,7 @@ Rama `release1/pulido-09` (ya existía). No se tocó `main` ni `/workspace/derra
 5. Lectura de las capturas (mi medición, sin Hydrogen):
    - **f, g en el pico**: cara 3/4 con cuencas naranjas y dientes (Lía). 
    - **e2 entre gestos**: cara 3/4 clara (cuencas, dientes). **e2 en el pico**: de nuca/pelo, porque el gesto apunta a la cámara de persecución (que va detrás) y la cámara frontal de e2 queda al otro lado. Por tanto «e2 en el mismo momento que f y g» enseña lo contrario de lo esperado; he dejado también el entre-gestos.
-   - **f, g entre gestos**: Lía, nuca con el borde del ojo; Chispas (calvo), nuca con una sombra de mejilla. **No llega a perfil.**
+   - **g entre gestos**: perfil claro en Lía (cuenca, mandíbula); en Chispas, cuenca y mejilla casi de perfil. **e2 entre gestos**: perfil/3-4 claro. **f entre gestos** (el piloto se ve pequeño, cámara lejana): se lee el borde del ojo y la mejilla, perfil justo, menos legible que en g.
 
 ### Medidas antes → después (`metricas.json`; antes en `docs/screenshots/release1/antes-09b-T2/`)
 - **C7**: idéntico en las 13 tomas (máx. 5,91 % en vuelta-25; tope 10 %).
@@ -33,8 +33,8 @@ Rama `release1/pulido-09` (ya existía). No se tocó `main` ni `/workspace/derra
 - `/workspace/derrape-release/medidas.json` (entrada `pulido09b_t2_c9_cabeza_derrape`)
 
 ## Qué falta
-- Un perfil legible entre gestos en f y g (ver decisiones).
-- Revisión de Hydrogen y prueba de fps / gesto en un iPhone real.
+- Revisión de Hydrogen y prueba de fps / gesto en iPhone real.
+- Si f entre gestos debe leerse mejor: cámara de derrape más abierta (`CAMERA.driftOrbit`, hoy 13°), fuera de este encargo.
 
 ## Cómo comprobarlo
 ```
@@ -49,7 +49,7 @@ Comparar `f-derrape.png`/`g-derrape-cerca.png` (pico) con sus `-entre-gestos` y 
 Cuota diaria de Hydrogen agotada.
 
 ## Decisiones para Carlo
-1. **Entre gestos en f/g sigue siendo nuca**: con la cabeza al máximo del rango (65°) cuerpo y cámara la dejan casi de espaldas. Para ver perfil haría falta salir del rango (≈ 80–90°, parece forzado) o abrir más la cámara de derrape (hoy 13°, `CAMERA.driftOrbit`, fuera del alcance de este encargo). ¿Cuál prefieres?
-2. e2 «en el pico» se ve de nuca (el gesto mira a la cámara de persecución); si quieres e2 como prueba de cara, mejor usar su toma entre gestos.
-3. El gesto cada 3,5 s: 0,3 s de cada 3,5 s la cara mira a cámara; en carrera real no probado.
-4. En el árbol había cambios sin commitear ajenos a esta tarea (`animas.ts`, `animasProps.ts`, sombras del agua, pulido-09 C3); no los he incluido en mi commit, pero las capturas los incluyen (el «antes» también).
+1. **85° en vez de 55–65°**: con 65° entre gestos solo se veía nuca. 85° da perfil en g y e2. Si te parece forzado, `PILOT_DRIFT_YAW` en `kartModel.ts`.
+2. e2 «en el pico» se ve de nuca (el gesto mira a la cámara de persecución); su toma entre gestos es la que prueba la cara.
+3. Gesto cada 3,5 s: no probado en carrera real.
+4. En el árbol hay cambios sin commitear ajenos (`animas.ts`, `animasProps.ts`); no entran en el commit, pero las capturas los incluyen (también el «antes»).

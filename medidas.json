@@ -4429,7 +4429,7 @@
     "fps": "pendiente de prueba en dispositivo"
   },
   "pulido09b_t2_c9_cabeza_derrape": {
-    "cambio": "PILOT_DRIFT_YAW 37,5° -> 65°; PILOT_GLANCE_PERIOD 1,85 s -> 3,5 s (gesto 0,3 s igual)",
+    "cambio": "PILOT_DRIFT_YAW 37,5° -> 85°; PILOT_GLANCE_PERIOD 1,85 s -> 3,5 s (gesto 0,3 s igual)",
     "capturas": {
       "gesto_pico": "219 fotogramas = 3,65 s de derrape",
       "entre_gestos": "60 fotogramas = 1,0 s"

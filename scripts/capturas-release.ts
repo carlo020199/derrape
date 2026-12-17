@@ -37,7 +37,7 @@ const SHOTS_BASE = [
   // altura (1,2–2,6 m) y giro (10–60°): lo único que lo baja es acercar la cámara; k,3.9,1.8,35 da 8,4 % y deja ver la cara de Lía, las
   // cuencas y los dientes del morro (algo recortado a la izquierda). 50 llamadas y 74 178 triángulos.
   { name: "e-frontal", foto: "14,0,0", vista: "k,3.9,1.8,35" },
-  // Pulido-09 (C9): cabeza 65° hacia dentro con 9° de barbilla y gesto de 0,3 s cada 3,5 s. `fijo` = fotogramas simulados (60 por s) de derrape.
+  // Pulido-09 (C9): cabeza 85° hacia dentro con 9° de barbilla y gesto de 0,3 s cada 3,5 s. `fijo` = fotogramas simulados (60 por s) de derrape.
   // Con PILOT_GLANCE_PERIOD = 3,5 s el gesto de entrada tiene su pico a los 9 fotogramas (0,15 s) y el siguiente a los 219 (3,65 s);
   // e2, f y g «gesto» se toman en ese pico (3,65 s) y «entre-gestos» a 1,0 s (60 fotogramas), con la cabeza en la pose estable.
   { name: "e2-frontal-derrape", foto: "14,0,0", vista: "k,3.9,1.8,35", extra: "&derrape=1", fijo: 219 },

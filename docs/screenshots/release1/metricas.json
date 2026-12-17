@@ -1,5 +1,5 @@
 {
-  "fecha": "2026-12-17T23:07:04.347Z",
+  "fecha": "2026-12-17T23:25:18.533Z",
   "personaje": "lia",
   "kart": "hueso",
   "a-salida": {
@@ -43,7 +43,7 @@
       "calls": 51,
       "triangles": 88382
     },
-    "msPorFotogramaSoftware": 202.9
+    "msPorFotogramaSoftware": 137.4
   },
   "b-recta-campanario": {
     "c2_moradoPct": 79.74,
@@ -86,7 +86,7 @@
       "calls": 51,
       "triangles": 79352
     },
-    "msPorFotogramaSoftware": 128.4
+    "msPorFotogramaSoftware": 126.4
   },
   "c-curva-valla": {
     "c2_moradoPct": 72.48,
@@ -129,7 +129,7 @@
       "calls": 47,
       "triangles": 70254
     },
-    "msPorFotogramaSoftware": 153.4
+    "msPorFotogramaSoftware": 140
   },
   "d-laguna": {
     "c2_moradoPct": 85.53,
@@ -172,7 +172,7 @@
       "calls": 47,
       "triangles": 67102
     },
-    "msPorFotogramaSoftware": 107.6
+    "msPorFotogramaSoftware": 120.3
   },
   "e-frontal": {
     "c2_moradoPct": 80.58,
@@ -215,7 +215,7 @@
       "calls": 44,
       "triangles": 59436
     },
-    "msPorFotogramaSoftware": 146.4
+    "msPorFotogramaSoftware": 135
   },
   "e2-frontal-derrape": {
     "c2_moradoPct": 81.76,
@@ -258,14 +258,14 @@
       "calls": 44,
       "triangles": 59532
     },
-    "msPorFotogramaSoftware": 124.8
+    "msPorFotogramaSoftware": 119
   },
   "e2-frontal-derrape-entre-gestos": {
-    "c2_moradoPct": 82.17,
-    "c2_casiNegroPct": 5.76,
-    "c3_lagunaPct": 2.73,
-    "c3_lagunaTercioMedioSuperiorPct": 2.71,
-    "c7_bloquesPlanosPctDelTerrenoVisible": 13.02,
+    "c2_moradoPct": 82.02,
+    "c2_casiNegroPct": 5.75,
+    "c3_lagunaPct": 2.76,
+    "c3_lagunaTercioMedioSuperiorPct": 2.74,
+    "c7_bloquesPlanosPctDelTerrenoVisible": 12.5,
     "c7_regionPlanaMayorPctPantalla": 1.56,
     "c7_bloquesPlanosRelativoPct": 4.69,
     "c7_lateralIzq": {
@@ -299,9 +299,9 @@
     },
     "renderInfo": {
       "calls": 44,
-      "triangles": 59536
+      "triangles": 59532
     },
-    "msPorFotogramaSoftware": 118.8
+    "msPorFotogramaSoftware": 131.9
   },
   "f-derrape": {
     "c2_moradoPct": 90.63,
@@ -344,13 +344,13 @@
       "calls": 54,
       "triangles": 90664
     },
-    "msPorFotogramaSoftware": 129.3
+    "msPorFotogramaSoftware": 132.8
   },
   "f-derrape-entre-gestos": {
-    "c2_moradoPct": 90.42,
+    "c2_moradoPct": 90.46,
     "c2_casiNegroPct": 0.99,
     "c3_lagunaPct": 0.79,
-    "c3_lagunaTercioMedioSuperiorPct": 0.74,
+    "c3_lagunaTercioMedioSuperiorPct": 0.73,
     "c7_bloquesPlanosPctDelTerrenoVisible": 11.46,
     "c7_regionPlanaMayorPctPantalla": 4.04,
     "c7_bloquesPlanosRelativoPct": 0.52,
@@ -387,7 +387,7 @@
       "calls": 54,
       "triangles": 90652
     },
-    "msPorFotogramaSoftware": 126.5
+    "msPorFotogramaSoftware": 128.4
   },
   "g-derrape-cerca": {
     "c2_moradoPct": 84.01,
@@ -430,13 +430,13 @@
       "calls": 52,
       "triangles": 91802
     },
-    "msPorFotogramaSoftware": 154.8
+    "msPorFotogramaSoftware": 155.5
   },
   "g-derrape-cerca-entre-gestos": {
-    "c2_moradoPct": 83.7,
+    "c2_moradoPct": 83.86,
     "c2_casiNegroPct": 2,
-    "c3_lagunaPct": 1.63,
-    "c3_lagunaTercioMedioSuperiorPct": 1.61,
+    "c3_lagunaPct": 1.59,
+    "c3_lagunaTercioMedioSuperiorPct": 1.57,
     "c7_bloquesPlanosPctDelTerrenoVisible": 24.48,
     "c7_regionPlanaMayorPctPantalla": 5.6,
     "c7_bloquesPlanosRelativoPct": 8.85,
@@ -471,9 +471,9 @@
     },
     "renderInfo": {
       "calls": 52,
-      "triangles": 91790
+      "triangles": 91794
     },
-    "msPorFotogramaSoftware": 132.5
+    "msPorFotogramaSoftware": 143.3
   },
   "b-eje": {
     "c2_moradoPct": 89.8,
@@ -516,7 +516,7 @@
       "calls": 52,
       "triangles": 92096
     },
-    "msPorFotogramaSoftware": 119.5
+    "msPorFotogramaSoftware": 121.2
   },
   "d-eje": {
     "c2_moradoPct": 88.78,
@@ -559,7 +559,7 @@
       "calls": 48,
       "triangles": 71618
     },
-    "msPorFotogramaSoftware": 112.4
+    "msPorFotogramaSoftware": 114.1
   },
   "vuelta-25": {
     "c2_moradoPct": 72.82,
@@ -602,7 +602,7 @@
       "calls": 49,
       "triangles": 84062
     },
-    "msPorFotogramaSoftware": 105.9
+    "msPorFotogramaSoftware": 109.6
   },
   "vuelta-55": {
     "c2_moradoPct": 93.7,
@@ -645,7 +645,7 @@
       "calls": 45,
       "triangles": 68286
     },
-    "msPorFotogramaSoftware": 101.5
+    "msPorFotogramaSoftware": 110.1
   },
   "vuelta-82": {
     "c2_moradoPct": 93.61,
@@ -688,18 +688,9 @@
       "calls": 46,
       "triangles": 72690
     },
-    "msPorFotogramaSoftware": 107.3
+    "msPorFotogramaSoftware": 99.3
   },
   "erroresDeConsola": [
-    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
-    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
-    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
-    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
-    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
-    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
-    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
-    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
-    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
     "Failed to load resource: net::ERR_CONNECTION_REFUSED",
     "Failed to load resource: net::ERR_CONNECTION_REFUSED",
     "Failed to load resource: net::ERR_CONNECTION_REFUSED",
