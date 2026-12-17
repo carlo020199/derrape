@@ -1,6 +1,6 @@
-ESTADO: COMPLETO
+ESTADO: PARCIAL
 
-(`COMPLETO` = HECHO del encargo. Falta solo la prueba de fps en iPhone real: pendiente de prueba en dispositivo; proxy: 0 llamadas nuevas en la Laguna con 8 karts.) En f y g la cara se lee en el pico del gesto; entre gestos, de espaldas, sigue viéndose más la nuca (ver «Decisiones»).
+(`PARCIAL` porque un criterio no se cumple en régimen estable: en f y g, de espaldas y entre gestos, sigue viéndose más la nuca que la cara; solo en el pico del gesto de 0,3 s se leen cuencas y dientes. El resto (cabeza 37,5° hacia dentro con 9° de barbilla, gesto, cámara 13° fuera, cuencas de Lía libres en e2, C7 igual o mejor, tests/lint/build/bot) está hecho. El gesto y la cámara solo se han verificado con tests y capturas estáticas, no en carrera real, y la única revisión de Hydrogen es anterior al cambio final. Fps en iPhone: pendiente de prueba en dispositivo.)
 
 Rama `release1/pulido-08` (ya existía; seguí encima). No se tocó `main` ni `/workspace/derrape-cc/repo`; sin merges. `GEMINI_API_KEY` no se imprimió. La nota T3 anterior queda en `NOCHE_T3_HECHO_pulido06_previo.md`.
 
