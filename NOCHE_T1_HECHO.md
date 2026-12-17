@@ -4,6 +4,8 @@ ESTADO: PARCIAL
 
 **Prueba del 65 % (hecha):** con `BANDAS.luz` 0,0065 C7 no mejora: mismas cifras o peores (c 5,29; e-frontal 4,04; e2 2,18; resto igual). La subida viene sobre todo de las juntas (1 px, más claras, desvanecidas desde 25 m) y no del damero, así que subir el contraste del damero no la corrige. Se deja el 50 %. Para recuperar C7 habría que ceder en las juntas (decisión 1).
 
+**Aislamiento de la causa (medido):** con damero original (0,01) y juntas originales de 1,5 px/40 m (solo vetas con tono variable + color de junta intermedio) C7 ya sube (a 3,73; c 3,42; g 5,91; vuelta-25 5,91). Con el damero al 50 % y juntas originales: a 4,36, c 3,42. Es decir, el tono variable de las vetas y el color más claro de las juntas bastan para subir C7; no hay combinación de lo pedido que lo deje igual. Queda el código commiteado según el encargo (50 %, 1 px, 25 m).
+
 ## Qué se ha hecho
 Asfalto más suave en `apps/client/src/render/materials.ts`, sin tocar `VETAS.luz` (0,9) ni el ancho de vetas (0,15–0,45 m, siguen la tangente):
 1. Cuadrícula: contraste al 50 % (`BANDAS.luz` 0,01 → 0,005; equivale a mezclar cada tono un 50 % hacia #3A3352).
