@@ -1,5 +1,7 @@
 ESTADO: COMPLETO
 
+Resultado según la regla del encargo: **HECHO con nota** (falta solo la prueba de fps en móvil real). `NOCHE_T4_HECHO.md` es el `NOCHE_Tn_HECHO.md` de esta tanda (n = 4).
+
 (Cierre con la nota habitual: los fps reales en un iPhone/Android siguen **pendientes de prueba en dispositivo**; solo hay métricas proxy. Hydrogen respondió en la primera llamada, aunque el CLI registró un 503 interno que reintentó él solo.)
 
 ## Qué se ha hecho
