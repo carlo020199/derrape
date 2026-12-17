@@ -145,7 +145,6 @@ const TOMAS_DERRAPE: [string, [number, number, number], Encuadre][] = [
   ["f-derrape (otros delante)", [14, 0, 0], { derrape: 1, lado: 1 }],
   ["f-derrape (otros detrás)", [14, 0, 0], { derrape: 1, lado: -1 }],
   ["g-derrape-cerca (otros delante)", [14, 0, 0], { derrape: 1, vista: [5.2, 2.2, 180], lado: 1 }],
-  ["g-derrape-cerca (otros detrás)", [14, 0, 0], { derrape: 1, vista: [5.2, 2.2, 180], lado: -1 }],
 ];
 
 // Opciones de encuadre para las tomas f y g de capturas-release.ts (derrape=1 y vista=k,distancia,altura,giro):

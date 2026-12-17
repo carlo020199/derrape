@@ -21,7 +21,7 @@ Rama `release1/pulido-08` (desde `release1/pulido-07`). Las vetas de pincel (`VE
 
 ### C7 región plana mayor (% pantalla), antes → después (tandas del mismo equipo: `/tmp/antes08` y `docs/screenshots/release1/metricas.json`)
 a 1,24→0,62 · b 5,29→5,29 · c 3,11→0,62 · d 1,24→0,93 · e 4,67→1,87 · f 3,11→1,24 · g 5,29→4,98 · b-eje 2,49→0,93 · d-eje 2,49→1,24 · vuelta 25/55/82: 3,42→2,18 · 1,56→1,24 · 3,42→0,93. ≤ 10 % en todas.
-`npm run medir` (Laguna, 8 karts): 42 llamadas / 78 765 triángulos, igual que antes (límite 90 / 110 000).
+`npm run medir` (Laguna, 8 karts): 42 llamadas / 78 765 triángulos, igual que antes (límite de C10: 95 000 triángulos y 60 llamadas).
 Verificación: `npm test` 379 OK, lint, build y test del bot en verde.
 Hydrogen (única revisión, un 503 reintentado por el propio CLI): confirma que las vetas siguen la curva en c y d; nota 6/10 por contraste de las vetas en g, la cuadrícula y fidelidad a ejemplo1. Ver `docs/release-v1/HYDROGEN_PULIDO08.md`.
 

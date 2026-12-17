@@ -4301,7 +4301,7 @@
   },
   "t4_c10_peor_caso": {
     "fecha": "2026-12-17",
-    "metodo": "TOMAS=1 npm run medir: 8 karts (Lía+Hueso en cabeza) con los encuadres de a-d, vuelta y los de f-derrape (cámara con driftOrbit 13°) y g-derrape-cerca (vista=k,5.2,2.2,180); en f y g los otros 7 karts delante y detrás del líder. Árboles de orilla y montículos incluidos (van en decorate). Sin WebGL.",
+    "metodo": "TOMAS=1 npm run medir: 8 karts (Lía+Hueso en cabeza) con los encuadres de a-d, vuelta y los de f-derrape (cámara con driftOrbit 13°) y g-derrape-cerca (vista=k,5.2,2.2,180); en f los otros 7 karts delante y detrás del líder; en g solo delante. Árboles de orilla y montículos incluidos (van en decorate). Sin WebGL.",
     "limites": {
       "llamadas": 60,
       "triangulos": 95000,
@@ -4405,20 +4405,12 @@
           "llamadas": 54,
           "triangulos": 91891
         }
-      },
-      "g-derrape-cerca (otros detrás)": {
-        "llamadas": 49,
-        "triangulos": 88263,
-        "antes": {
-          "llamadas": 49,
-          "triangulos": 93215
-        }
       }
     },
     "peor": {
-      "triangulos": 88263,
-      "toma": "g-derrape-cerca (otros detrás)",
-      "margen": 0.0709
+      "triangulos": 86939,
+      "toma": "g-derrape-cerca (otros delante)",
+      "margen": 0.0849
     },
     "peorLlamadas": {
       "toma": "f-derrape (otros delante)",
@@ -4426,7 +4418,14 @@
       "margen": 0.0833
     },
     "cambio": "cuerda-vallas y linea-espectro recortadas por celdas (recorteCeldas.ts): 0 llamadas nuevas, mismo dibujo; ~-2 000 triángulos por toma",
-    "fps": "pendiente de prueba en dispositivo"
+    "fps": "pendiente de prueba en dispositivo",
+    "descartada_pulido09b_t3": {
+      "toma": "g-derrape-cerca (otros detrás)",
+      "motivo": "karts pegados detrás de la cámara: caso irreal (en g no hay otros karts); quitada del peor caso",
+      "llamadas": 49,
+      "triangulos": 88263
+    },
+    "actualizado": "2026-12-18 (pulido-09b T3): peor caso sin g «otros detrás»; pico 86 939 triángulos (margen 8,5 % sobre 95 000), 55 llamadas (margen 8,3 % sobre 60). Campanario con 0,6 de niebla: 0 llamadas y 0 triángulos nuevos."
   },
   "pulido09b_t2_c9_cabeza_derrape": {
     "cambio": "PILOT_DRIFT_YAW 37,5° -> 85°; PILOT_GLANCE_PERIOD 1,85 s -> 3,5 s (gesto 0,3 s igual)",

@@ -101,6 +101,25 @@ export function campanarioGeometry(): THREE.BufferGeometry {
   return merge([bake(body, M(0, 7.2), PALETTE.sombra), bake(roof, M(0, 14.6), CIRUELA)]);
 }
 
+/** Fracción de niebla que se aplica al campanario de la Laguna (a 227 m la niebla normal es ~93 % y lo funde con el fondo). */
+export const TOWER_FOG = 0.6;
+
+/** Copia del material de hueso con menos niebla (pulido-09, C1–C6: el campanario se separa de la bruma sin cambiar de estilo ni de tono). */
+function towerMaterial(base: THREE.Material): THREE.Material {
+  const mat = base.clone();
+  mat.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      "#include <fog_fragment>",
+      `#ifdef USE_FOG
+  float fogFactor = smoothstep(fogNear, fogFar, vFogDepth) * ${TOWER_FOG.toFixed(2)};
+  gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, fogFactor);
+#endif`,
+    );
+  };
+  mat.customProgramCacheKey = () => "torre-niebla";
+  return mat;
+}
+
 /**
  * Ventanas arqueadas y campana del campanario: Llama #FFB423 emisiva, una sola malla con color por vértice.
  * Tres ventanas por piso (−60°, 0°, 60°) para que alguna mire a la cámara desde la parrilla y desde la recta.
@@ -1056,7 +1075,7 @@ export function decorateAnimas(scene: THREE.Object3D, track: Track, def: TrackDe
     const arch = new THREE.CapsuleGeometry(1.25, 1.1, 3, 12);
     const tower = new THREE.Mesh(
       merge([campanarioGeometry(), bake(ring, M(0, 8.6, 1.7, Math.PI / 2), HUESO), bake(arch, M(0, 9.2, 1.45, 0, 0, 0, 1, 1, 0.3), PALETTE.noche)]),
-      bone,
+      def.id === "laguna-de-las-animas" ? towerMaterial(bone) : bone,
     );
     ring.dispose();
     arch.dispose();

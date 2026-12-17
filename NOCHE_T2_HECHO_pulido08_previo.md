@@ -35,7 +35,7 @@ Rama `release1/pulido-08` (se sigue encima de lo ya commiteado). Cifras de la **
 | vuelta 25/55/82 | 2,18 / 1,24 / 0,93 (sin cambio) | — | 49 / 45 / 46 | sin cambio |
 
 - **C7 igual en las 12 tomas** (peor: b 5,29 %, g 4,98 %; ≤ 10 %). C3 sigue ≥ 6 % en b (8,12) y d (8,54).
-- **`npm run medir` (Laguna, 8 karts): 42 llamadas / 78 765 → 78 377 triángulos** (objetivo del release 90 / 110 000; duro 120 / 150 000: igual o mejor que antes).
+- **`npm run medir` (Laguna, 8 karts): 42 llamadas / 78 765 → 78 377 triángulos** (límite de C10: 95 000 triángulos y 60 llamadas; igual o mejor que antes).
 - ms/fotograma por software (SwiftShader): 104–141 ms, igual o algo menor que antes (no es un iPhone).
 - Escollos: con el degradado solo por profundidad real C7 subía en d (0,93 → 2,49 %); se resolvió mezclando 1/3 profundidad real y 2/3 «aparente» (distancia a la orilla en pantalla, 170 px). Los primeros montículos (144 triángulos) añadían hasta +9 800 triángulos por toma; ahora son 30 y se compensan con las nubes.
 
