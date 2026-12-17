@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { roadFrameAt, roadNormal, type RoadFrame, type Track } from "@derrape/shared";
 import { PALETTE, animasAsphaltLineMaterial, animasAsphaltMaterial, desvanAsphaltMaterial, markShared, sharedVertexToonDouble } from "./materials";
+import { recortarPorCeldas } from "./recorteCeldas";
 
 // Malla de la pista generada a partir de la línea central: asfalto, bordillos, arcén,
 // muros y talud hasta el suelo (para los tramos elevados).
@@ -82,6 +83,7 @@ function bankEdge(
   );
   mesh.name = "linea-espectro";
   mesh.renderOrder = 1;
+  recortarPorCeldas(mesh, 64); // 32 tramos (2 triángulos cada uno) por celda: solo se dibuja la línea que toca el frustum
   group.add(mesh);
 }
 

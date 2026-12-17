@@ -4298,5 +4298,134 @@
         4.98
       ]
     }
+  },
+  "t4_c10_peor_caso": {
+    "fecha": "2026-12-17",
+    "metodo": "TOMAS=1 npm run medir: 8 karts (Lía+Hueso en cabeza) con los encuadres de a-d, vuelta y los de f-derrape (cámara con driftOrbit 13°) y g-derrape-cerca (vista=k,5.2,2.2,180); en f y g los otros 7 karts delante y detrás del líder. Árboles de orilla y montículos incluidos (van en decorate). Sin WebGL.",
+    "limites": {
+      "llamadas": 60,
+      "triangulos": 95000,
+      "margenMinimo": 0.05,
+      "llamadasMax": 57,
+      "triangulosMax": 90250
+    },
+    "tomas": {
+      "a-salida": {
+        "llamadas": 53,
+        "triangulos": 82579,
+        "antes": {
+          "llamadas": 53,
+          "triangulos": 87563
+        }
+      },
+      "b-recta-campanario": {
+        "llamadas": 46,
+        "triangulos": 71429,
+        "antes": {
+          "llamadas": 46,
+          "triangulos": 76701
+        }
+      },
+      "c-curva-valla": {
+        "llamadas": 45,
+        "triangulos": 70699,
+        "antes": {
+          "llamadas": 45,
+          "triangulos": 75915
+        }
+      },
+      "d-laguna": {
+        "llamadas": 45,
+        "triangulos": 67995,
+        "antes": {
+          "llamadas": 45,
+          "triangulos": 73467
+        }
+      },
+      "b-eje": {
+        "llamadas": 36,
+        "triangulos": 72975,
+        "antes": {
+          "llamadas": 36,
+          "triangulos": 77719
+        }
+      },
+      "d-eje": {
+        "llamadas": 45,
+        "triangulos": 71319,
+        "antes": {
+          "llamadas": 45,
+          "triangulos": 76423
+        }
+      },
+      "vuelta-25": {
+        "llamadas": 47,
+        "triangulos": 81795,
+        "antes": {
+          "llamadas": 47,
+          "triangulos": 86803
+        }
+      },
+      "vuelta-55": {
+        "llamadas": 43,
+        "triangulos": 69055,
+        "antes": {
+          "llamadas": 43,
+          "triangulos": 74431
+        }
+      },
+      "vuelta-82": {
+        "llamadas": 44,
+        "triangulos": 72899,
+        "antes": {
+          "llamadas": 44,
+          "triangulos": 78211
+        }
+      },
+      "f-derrape (otros delante)": {
+        "llamadas": 55,
+        "triangulos": 83563,
+        "antes": {
+          "llamadas": 55,
+          "triangulos": 88579
+        }
+      },
+      "f-derrape (otros detrás)": {
+        "llamadas": 46,
+        "triangulos": 78921,
+        "antes": {
+          "llamadas": 46,
+          "triangulos": 83937
+        }
+      },
+      "g-derrape-cerca (otros delante)": {
+        "llamadas": 54,
+        "triangulos": 86939,
+        "antes": {
+          "llamadas": 54,
+          "triangulos": 91891
+        }
+      },
+      "g-derrape-cerca (otros detrás)": {
+        "llamadas": 49,
+        "triangulos": 88263,
+        "antes": {
+          "llamadas": 49,
+          "triangulos": 93215
+        }
+      }
+    },
+    "peor": {
+      "triangulos": 88263,
+      "toma": "g-derrape-cerca (otros detrás)",
+      "margen": 0.0709
+    },
+    "peorLlamadas": {
+      "toma": "f-derrape (otros delante)",
+      "calls": 55,
+      "margen": 0.0833
+    },
+    "cambio": "cuerda-vallas y linea-espectro recortadas por celdas (recorteCeldas.ts): 0 llamadas nuevas, mismo dibujo; ~-2 000 triángulos por toma",
+    "fps": "pendiente de prueba en dispositivo"
   }
 }

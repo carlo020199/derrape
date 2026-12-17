@@ -2,6 +2,7 @@ import { segundosEscena } from "./relojFoto";
 import * as THREE from "three";
 import { closestPoint, pointAt, surfaceY, type Track } from "@derrape/shared";
 import { PALETTE, sharedBoneToon, toonMaterial } from "./materials";
+import { recortarPorCeldas } from "./recorteCeldas";
 
 // Props de la Laguna de las Ánimas: árboles retorcidos (3 modelos), farolillos con halo y vallas de hueso.
 // Todo instanciado o fusionado: cada familia es una llamada de dibujo. Sin luces reales ni sombras.
@@ -305,8 +306,8 @@ export function createFences(track: Track, spacing = 3.4, maxPosts = 150, both: 
   geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
   geo.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3));
   const rope = new THREE.Mesh(geo, sharedBoneToon());
-  rope.frustumCulled = false;
   rope.name = "cuerda-vallas";
+  recortarPorCeldas(rope, 48); // 4 vanos por celda: la cuerda de toda la vuelta no se paga entera en cada fotograma
   const ranges: [number, number][] = [];
   for (const id of keep) {
     const l = byRun.get(id)!;

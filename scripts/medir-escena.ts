@@ -93,6 +93,9 @@ function count(scene: THREE.Scene, camera: THREE.Camera) {
     if (!(mesh as THREE.InstancedMesh).isInstancedMesh && !mesh.isMesh && !(mesh as unknown as THREE.Points).isPoints) return;
     // Árboles recortados: el cliente descarta instancias en onBeforeRender; aquí se aplica la misma función con la cámara de la medida.
     if ((mesh as THREE.InstancedMesh).isInstancedMesh && mesh.userData.recortados && cullInstances(mesh as THREE.InstancedMesh, camera) === 0) return;
+    // Mallas largas recortadas por celdas (cuerda de las vallas, línea Espectro): se aplica el mismo descarte con la cámara de la medida.
+    const celdas = mesh.userData.celdas as { cull(camera: THREE.Camera): number } | undefined;
+    if (celdas && celdas.cull(camera) === 0) return;
     if (mesh.frustumCulled !== false) {
       const inst = mesh as THREE.InstancedMesh;
       if (inst.isInstancedMesh) inst.computeBoundingSphere();
@@ -104,7 +107,7 @@ function count(scene: THREE.Scene, camera: THREE.Camera) {
     calls++;
     callKinds[mesh.name || mesh.geometry.type || mesh.type] = (callKinds[mesh.name || mesh.geometry.type || mesh.type] ?? 0) + 1;
     const n = (mesh as THREE.InstancedMesh).isInstancedMesh ? (mesh as THREE.InstancedMesh).count : 1;
-    const t = trisOf(mesh.geometry) * n;
+    const t = celdas ? celdas.cull(camera) : trisOf(mesh.geometry) * n;
     triangles += t;
     const key = mesh.name || mesh.geometry.type || mesh.type;
     kinds[key] = (kinds[key] ?? 0) + t;
@@ -137,7 +140,24 @@ const TOMAS: [string, [number, number, number]][] = [
   ["vuelta-82", [1546, 0, 0]],
 ];
 
-async function one(id: string, toma?: [number, number, number]) {
+// Encuadres de f-derrape y g-derrape-cerca (SHOTS_BASE de capturas-release.ts), con los 7 karts restantes delante y detrás del líder; cuenta la peor de las dos colocaciones.
+const TOMAS_DERRAPE: [string, [number, number, number], Encuadre][] = [
+  ["f-derrape (otros delante)", [14, 0, 0], { derrape: 1, lado: 1 }],
+  ["f-derrape (otros detrás)", [14, 0, 0], { derrape: 1, lado: -1 }],
+  ["g-derrape-cerca (otros delante)", [14, 0, 0], { derrape: 1, vista: [5.2, 2.2, 180], lado: 1 }],
+  ["g-derrape-cerca (otros detrás)", [14, 0, 0], { derrape: 1, vista: [5.2, 2.2, 180], lado: -1 }],
+];
+
+// Opciones de encuadre para las tomas f y g de capturas-release.ts (derrape=1 y vista=k,distancia,altura,giro):
+// `derrape` gira la cámara de persecución `driftOrbit` hacia fuera (como ChaseCamera con driftCamDir); `vista` pone la cámara delante del kart mirando a su cabeza;
+// `lado` = 1 pone los otros 7 karts delante del líder y -1 detrás (en g la cámara mira hacia atrás, así que son los de detrás los que se ven).
+interface Encuadre {
+  derrape?: number;
+  vista?: [number, number, number];
+  lado?: 1 | -1;
+}
+
+async function one(id: string, toma?: [number, number, number], enc: Encuadre = {}) {
   const entry = TRACKS.find((t) => t.id === id)!;
   const def = await entry.load();
   const track = buildTrackFromDef(def);
@@ -153,14 +173,20 @@ async function one(id: string, toma?: [number, number, number]) {
   const pose = toma ? { ...pointAt(track, toma[0], toma[1]), heading: pointAt(track, toma[0], toma[1]).heading + (toma[2] * Math.PI) / 180 } : gridPose(track, 0);
   const cam = new THREE.PerspectiveCamera(CAMERA.baseFov + (track.relief ? CAMERA.reliefPortraitExtraFov : CAMERA.portraitExtraFov), 390 / 844, 0.1, 260);
   // Misma cámara que la carrera (ChaseCamera): centrada detrás del kart, en el plano de su rumbo.
-  placeChase(cam, pose.x, pose.y, pose.z, pose.heading, track.relief);
+  placeChase(cam, pose.x, pose.y, pose.z, pose.heading + Math.sign(enc.derrape ?? 0) * CAMERA.driftOrbit, track.relief);
+  if (enc.vista) {
+    const a = pose.heading + (enc.vista[2] * Math.PI) / 180;
+    cam.position.set(pose.x + Math.sin(a) * enc.vista[0], pose.y + enc.vista[1], pose.z + Math.cos(a) * enc.vista[0]);
+    cam.lookAt(pose.x, pose.y + 1.15, pose.z);
+  }
   cam.updateProjectionMatrix();
   const models: ReturnType<typeof createKartModel>[] = [];
   for (let i = 0; i < Math.min(karts.length, Number(process.env.KARTS ?? karts.length)); i++) {
     const [c, k, color] = karts[i] ?? karts[0]!;
     const model = createKartModel(color, c, k);
     // Delante de la cámara, como en una carrera: si no, la parrilla queda a la espalda y no cuenta.
-    const ahead = toma && i === 0 ? pose : pointAt(track, 8 + i * 6, (i % 2 === 0 ? 1 : -1) * 1.6);
+    const lateral = (i % 2 === 0 ? 1 : -1) * 1.6;
+    const ahead = toma && i === 0 ? pose : enc.lado && toma ? pointAt(track, toma[0] + enc.lado * (5 + (i - 1) * 5), lateral) : pointAt(track, 8 + i * 6, lateral);
     model.root.position.set(ahead.x, ahead.y, ahead.z);
     model.root.rotation.y = ahead.heading;
     scene.add(model.root);
@@ -195,8 +221,17 @@ if (process.env.TOMAS === "1") {
     const { calls, triangles, callKinds, kinds } = await one(process.env.CIRCUITO ?? "laguna-de-las-animas", t);
     tomas.push({ toma: name, calls, triangles, callKinds, kinds });
   }
+  if (!process.env.METROS) {
+    for (const [name, t, enc] of TOMAS_DERRAPE) {
+      const { calls, triangles, callKinds, kinds } = await one(process.env.CIRCUITO ?? "laguna-de-las-animas", t, enc);
+      tomas.push({ toma: name, calls, triangles, callKinds, kinds });
+    }
+  }
   const peor = tomas.reduce((a, b) => (b.triangles > a.triangles ? b : a));
-  console.log(JSON.stringify({ tomasLaguna: tomas, peorToma: peor }, null, 2));
+  const peorCalls = tomas.reduce((a, b) => (b.calls > a.calls ? b : a));
+  // Presupuesto del release: ≤ 60 llamadas y ≤ 95 000 triángulos con margen ≥ 5 % (o sea ≤ 57 y ≤ 90 250).
+  const margen = { llamadas: 1 - peorCalls.calls / 60, triangulos: 1 - peor.triangles / 95000 };
+  console.log(JSON.stringify({ tomasLaguna: tomas, peorToma: peor, peorLlamadas: { toma: peorCalls.toma, calls: peorCalls.calls }, margen }, null, 2));
 }
 
 // BARRIDO=<id circuito>: mide cada 40 m de la vuelta (8 karts delante de la cámara) y escribe la peor toma en llamadas y en triángulos.

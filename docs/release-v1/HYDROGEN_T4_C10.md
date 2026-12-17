@@ -1,0 +1,5 @@
+- **Línea Espectro del borde:** En `a-salida.png`, `f-derrape.png` y `g-derrape-cerca.png` se ve continua en ambos bordes de la pista, sin cortes, saltos ni huecos visibles por el recorte en celdas.
+- Frente a `ejemplo1_2026-11-13.png`, la diferencia es solo estética (en el juego va más pegada al bordillo y con menos grosor/halo que en la referencia), no de continuidad.
+- **Cuerda de las vallas:** En los tramos visibles no se aprecian cuerdas cortadas, saltos ni huecos entre postes.
+- Ten en cuenta que, a diferencia de `ejemplo1_2026-11-13.png`, en estas tres capturas no hay vallas en primer plano: en `a-salida.png` apenas asoman al fondo, y en `f-derrape.png` y `g-derrape-cerca.png` solo se ven en las curvas del plano medio/fondo (detrás de las cajas `?` y del piloto).
+- En esos tramos el enlace entre postes luce continuo; para inspeccionar uniones de celda al píxel convendría una toma pegada a una valla cercana.
