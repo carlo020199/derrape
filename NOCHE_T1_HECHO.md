@@ -2,6 +2,8 @@ ESTADO: PARCIAL
 
 **Motivo de PARCIAL:** el encargo exige a la vez suavizar el damero y que C7 «no pueda empeorar»; con el damero al 50 % C7 sube en 12 de 13 tomas (máx. 5,91 %, bajo el tope del 10 % y bajo el 8 % que activa el 65 %). Cumple los umbrales numéricos (b y g ≤ 7 %) pero no «sin empeorar». Hace falta que Carlo decida (decisión 1). Además faltan Hydrogen (429) y fps en móvil real.
 
+**Prueba del 65 % (hecha):** con `BANDAS.luz` 0,0065 C7 no mejora: mismas cifras o peores (c 5,29; e-frontal 4,04; e2 2,18; resto igual). La subida viene sobre todo de las juntas (1 px, más claras, desvanecidas desde 25 m) y no del damero, así que subir el contraste del damero no la corrige. Se deja el 50 %. Para recuperar C7 habría que ceder en las juntas (decisión 1).
+
 ## Qué se ha hecho
 Asfalto más suave en `apps/client/src/render/materials.ts`, sin tocar `VETAS.luz` (0,9) ni el ancho de vetas (0,15–0,45 m, siguen la tangente):
 1. Cuadrícula: contraste al 50 % (`BANDAS.luz` 0,01 → 0,005; equivale a mezclar cada tono un 50 % hacia #3A3352).
