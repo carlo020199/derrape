@@ -37,6 +37,8 @@ const SHOTS_BASE = [
   // altura (1,2–2,6 m) y giro (10–60°): lo único que lo baja es acercar la cámara; k,3.9,1.8,35 da 8,4 % y deja ver la cara de Lía, las
   // cuencas y los dientes del morro (algo recortado a la izquierda). 50 llamadas y 74 178 triángulos.
   { name: "e-frontal", foto: "14,0,0", vista: "k,3.9,1.8,35" },
+  // T3 (C9): la misma cámara frontal con el piloto en derrape (cabeza 37,5° hacia dentro, barbilla 9°): cuencas y dientes sin tapar.
+  { name: "e2-frontal-derrape", foto: "14,0,0", vista: "k,3.9,1.8,35", extra: "&derrape=1" },
   // Derrape (&derrape=1: chasis girado y llama de derrape; la física sigue quieta): con la cámara de carrera y de cerca,
   // de cerca por detrás (5,2 m), para ver que las llamas salen de la boca de cada escape.
   { name: "f-derrape", foto: "14,0,0", extra: "&derrape=1" },

@@ -178,4 +178,45 @@ describe("pilotos y karts redondeados", () => {
     m.setMood("angry", 0.5);
     expect(m.mood).toBe("angry");
   });
+  it("C9 (T3): en derrape la cabeza de Lía y Chispas gira 35–40° hacia dentro con 8–10° de barbilla, tras un gesto de 0,3 s hacia la cámara sin saltos", () => {
+    const deg = (r: number) => (r * 180) / Math.PI;
+    for (const [id, kart] of [["lia", "hueso"], ["calavera-chispas", "medianoche"]] as const) {
+      for (const dir of [1, -1]) {
+        const m = createKartModel(0xff6a1f, id, kart);
+        expect(m.hasRichPilot).toBe(true);
+        let prev = m.head.rotation.y;
+        let maxStep = 0;
+        let outward = 0;
+        for (let i = 0; i < 90; i++) {
+          m.animate(0, 1 / 60, false, i / 60, dir);
+          m.setMood("idle", i / 60);
+          maxStep = Math.max(maxStep, Math.abs(m.head.rotation.y - prev));
+          prev = m.head.rotation.y;
+          if (i < 20) outward = Math.max(outward, -dir * m.head.rotation.y);
+        }
+        expect(deg(dir * m.head.rotation.y)).toBeGreaterThanOrEqual(35);
+        expect(deg(dir * m.head.rotation.y)).toBeLessThanOrEqual(40);
+        expect(deg(m.head.rotation.x)).toBeGreaterThanOrEqual(8);
+        expect(deg(m.head.rotation.x)).toBeLessThanOrEqual(10);
+        expect(deg(outward)).toBeGreaterThan(40); // el gesto mira hacia fuera, hacia la cámara
+        expect(deg(maxStep)).toBeLessThan(25); // por fotograma (a 60 fps): continuo, sin saltos
+        // Al salir del derrape vuelve a la pose normal (≤ 25°) sin barbilla.
+        for (let i = 90; i < 200; i++) {
+          m.animate(0, 1 / 60, false, i / 60, 0);
+          m.setMood("idle", i / 60);
+        }
+        expect(Math.abs(deg(m.head.rotation.y))).toBeLessThanOrEqual(25);
+        expect(deg(m.head.rotation.x)).toBeLessThan(0.5);
+      }
+    }
+    // Los demás personajes no cambian.
+    const kiko = createKartModel(0xff6a1f, "kiko", "chispa");
+    expect(kiko.hasRichPilot).toBe(false);
+    for (let i = 0; i < 90; i++) {
+      kiko.animate(0, 1 / 60, false, i / 60, 1);
+      kiko.setMood("idle", i / 60);
+    }
+    expect(kiko.head.rotation.x).toBe(0);
+    disposeKartModelCache();
+  });
 });

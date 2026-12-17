@@ -194,12 +194,13 @@ export function buildLia(): BuiltPilot {
   // Pelo: casquete Espectro, flequillo en dos mechones, mechones laterales y diadema Ánima prof.
   // De espaldas es lo único que se ve: cúpula clara arriba y banda oscura en la nuca (dos escalones nítidos, no una mancha).
   head.add(new THREE.SphereGeometry(r * 1.045, 16, 4, 0, Math.PI * 2, 0, 0.85), ESPECTRO, [0, r * 0.03, -r * 0.05], [-0.34, 0, 0], [1, 0.95, 1.02]);
-  head.add(new THREE.SphereGeometry(r * 1.045, 16, 5, 0, Math.PI * 2, 0.85, 0.87), ESPECTRO_NUCA, [0, r * 0.03, -r * 0.05], [-0.34, 0, 0], [1, 0.95, 1.02]);
+  // T3 (C9): la banda de la nuca ya no da la vuelta entera: deja libre el frente (±58° alrededor de +Z) para que se vean las cuencas.
+  head.add(new THREE.SphereGeometry(r * 1.045, 16, 5, Math.PI / 2 + 1.0, Math.PI * 2 - 2.0, 0.85, 0.87), ESPECTRO_NUCA, [0, r * 0.03, -r * 0.05], [-0.34, 0, 0], [1, 0.95, 1.02]);
   for (const s of [-1, 1] as const) {
-    head.capsule(0.095, 0.22, ESPECTRO, [s * 0.15, r * 0.7, r * 0.78], [1.15, 0, s * 0.55], undefined, 8);
-    head.capsule(0.07, 0.22, ESPECTRO_SOMBRA, [s * r * 0.97, -r * 0.05, -r * 0.05], [0, 0, s * 0.1], undefined, 7);
+    head.capsule(0.095, 0.2, ESPECTRO, [s * 0.15, r * 0.98, r * 0.66], [1.15, 0, s * 0.55], undefined, 8);
+    head.capsule(0.07, 0.2, ESPECTRO_SOMBRA, [s * r * 0.9, r * 0.12, -r * 0.42], [0, 0, s * 0.1], undefined, 7);
   }
-  head.torus(r * 0.99, 0.048, ANIMA_PROF, [0, r * 0.3, -r * 0.03], [half() - 0.28, 0, 0]);
+  head.torus(r * 0.99, 0.048, ANIMA_PROF, [0, r * 0.4, -r * 0.03], [half() - 0.28, 0, 0]);
   // Raíz de la coleta: nudo voluminoso y lazo.
   head.ball(0.22, ESPECTRO, [0, r * 1.42, -r * 0.62], [1.1, 1, 1.05], [8, 6]);
   head.ball(0.17, ESPECTRO_NUCA, [0, r * 1.25, -r * 0.84], [1, 1, 1], [8, 6]);

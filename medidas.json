@@ -4273,5 +4273,30 @@
       ]
     },
     "fecha_capturas": "2026-12-16T23:48:34.234Z"
+  },
+  "t3_c9_cabeza_derrape": {
+    "nota": "C9 T3 (pulido-08): cabeza de Lía y Chispas 37,5° hacia dentro con 9° de barbilla y gesto de 0,3 s hacia la cámara al entrar en derrape; cámara abierta 13° hacia fuera en derrape; flequillo, mechones laterales y banda de nuca de Lía sin tapar las cuencas. Laguna 8 karts (npm run medir): 42 llamadas / 78377 -> 78377 triángulos (sin cambio). Capturas (1 kart): llamadas igual en 8 de 9 tomas (f-derrape 53 -> 54) y triángulos igual o menos (f 93972 -> 92592). C7 región plana: igual en todas las tomas salvo f-derrape 1,24 -> 0,62. Piloto+coche cerca: Lía+Hueso 9516, Chispas+Medianoche 8452 (≤ 10000). Fps en iPhone: pendiente de prueba en dispositivo.",
+    "c7_antes_despues": {
+      "b": [
+        5.29,
+        5.29
+      ],
+      "d": [
+        0.93,
+        0.93
+      ],
+      "e": [
+        1.87,
+        1.87
+      ],
+      "f": [
+        1.24,
+        0.62
+      ],
+      "g": [
+        4.98,
+        4.98
+      ]
+    }
   }
 }

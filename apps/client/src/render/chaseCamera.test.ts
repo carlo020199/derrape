@@ -156,4 +156,27 @@ describe("cámara de persecución", () => {
     expect(a.position.distanceTo(b.position)).toBeLessThan(1e-3);
     expect(a.quaternion.angleTo(b.quaternion)).toBeLessThan(1e-3);
   });
+
+  it("C9 (T3): en derrape se abre 13° hacia fuera de la curva, mirando al kart (centrado), y vuelve al salir", () => {
+    for (const dir of [1, -1]) {
+      const cam = new THREE.PerspectiveCamera(60, 390 / 844, 0.1, 500);
+      const chase = new ChaseCamera(cam);
+      const cue: CameraCue = { relief: true, airborne: false, groundY: 0, bigJump: false, floorAt: () => 0 };
+      for (let i = 0; i < 20; i++) chase.update(0, 0, 0, 0, 0.5, 1 / 60, cue, 0);
+      const x0 = cam.position.x;
+      expect(Math.abs(x0)).toBeLessThan(1e-6);
+      for (let i = 0; i < 180; i++) chase.update(0, 0, 0, 0, 0.5, 1 / 60, cue, dir);
+      // El exterior de la curva de driftDir=+1 es −x (el kart gira hacia +x).
+      const horiz = Math.hypot(cam.position.x, cam.position.z);
+      const off = (Math.atan2(-cam.position.x * dir, -cam.position.z) * 180) / Math.PI;
+      expect(off).toBeGreaterThan(12);
+      expect(off).toBeLessThan(15);
+      expect(horiz).toBeGreaterThan(1);
+      // El kart (origen) sigue en el eje de la cámara.
+      const ndc = new THREE.Vector3(0, 0, 0).project(cam);
+      expect(Math.abs(ndc.x)).toBeLessThan(0.02);
+      for (let i = 0; i < 240; i++) chase.update(0, 0, 0, 0, 0.5, 1 / 60, cue, 0);
+      expect(Math.abs(cam.position.x)).toBeLessThan(0.01);
+    }
+  });
 });

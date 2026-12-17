@@ -34,6 +34,10 @@ export const CAMERA = {
    * curvas solo se ve girar un poco sobre sí mismo (sin mareo).
    */
   yawFollow: 7,
+  /** C9 (T3): en derrape la cámara se abre hacia el EXTERIOR de la curva (rad, 13°) para ver la cara del piloto; el kart sigue centrado. */
+  driftOrbit: (13 * Math.PI) / 180,
+  /** Rapidez (1/s) con la que entra y sale ese desfase: suave, sin mareo. */
+  driftOrbitFollow: 4,
 };
 
 /** Salto vertical máximo de la cámara por fotograma a 60 fps (m). */
@@ -107,7 +111,7 @@ function angleDelta(to: number, from: number) {
 /**
  * Cámara de persecución centrada: va siempre detrás del kart, en el plano vertical de su rumbo suavizado.
  * Solo se suavizan la guiñada (el kart gira un poco sobre sí mismo en las curvas y la cámara lo alcanza
- * al salir) y la altura; nunca hay desplazamiento lateral, órbita 3/4 ni alabeo, así que el kart queda
+ * al salir) y la altura; solo en derrape (pilotos del release) se abre ~13° hacia fuera de la curva, siempre apuntando al kart; nunca hay alabeo, así que el kart queda
  * en el centro horizontal de la pantalla y el horizonte, nivelado.
  */
 export class ChaseCamera {
@@ -116,6 +120,7 @@ export class ChaseCamera {
   private camY = 0;
   private lookY = 0;
   private dip = 0;
+  private orbit = 0;
   private wasAir = false;
 
   constructor(readonly camera: THREE.PerspectiveCamera) {}
@@ -124,18 +129,21 @@ export class ChaseCamera {
   snap() {
     this.initialized = false;
     this.dip = 0;
+    this.orbit = 0;
     this.wasAir = false;
   }
 
   /** `speedRatio` = velocidad / velocidad punta (puede pasar de 1 con turbo). */
-  update(x: number, y: number, z: number, heading: number, speedRatio: number, dt: number, cue?: CameraCue) {
+  update(x: number, y: number, z: number, heading: number, speedRatio: number, dt: number, cue?: CameraCue, driftDir = 0) {
     const portrait = this.camera.aspect < 1;
     const relief = cue?.relief ?? false;
     const r = chaseRig(relief, portrait, speedRatio);
     if (!this.initialized) this.yaw = heading;
     this.yaw += angleDelta(heading, this.yaw) * (1 - Math.exp(-CAMERA.yawFollow * dt));
-    const fx = Math.sin(this.yaw);
-    const fz = Math.cos(this.yaw);
+    // Desfase hacia fuera de la curva: cámara y punto de mira giran juntos, así el kart no sale del centro.
+    this.orbit += (Math.sign(driftDir) * CAMERA.driftOrbit - this.orbit) * (1 - Math.exp(-CAMERA.driftOrbitFollow * dt));
+    const fx = Math.sin(this.yaw + this.orbit);
+    const fz = Math.cos(this.yaw + this.orbit);
     const camX = x - fx * r.dist;
     const camZ = z - fz * r.dist;
     const lookX = x + fx * r.lookAhead;

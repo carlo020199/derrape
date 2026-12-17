@@ -827,7 +827,7 @@ export function createRaceSession(view: GameView, opts: SessionOptions): RaceSes
     m.body.rotation.z = -r.driftVisual * 0.15;
     m.shield.visible = view.shield && (view.shieldLeft > 2 || Math.floor(time * 8) % 2 === 0);
     m.setDetail(poseHold || isNearDetail(m));
-    m.animate(heading, dt, view.boosting, time);
+    m.animate(heading, dt, view.boosting, time, view.driftDir);
     m.setMood(view.spinning ? "angry" : view.finished ? "celebrate" : view.glance ? "glance" : "idle", time);
     paintKartFire(m, view, time, dt);
   }
@@ -1035,6 +1035,8 @@ export function createRaceSession(view: GameView, opts: SessionOptions): RaceSes
 
     const me = player.race.state;
     const root = player.model.root;
+    // C9: el desfase de cámara en derrape solo vale con los pilotos del release (la cara se lee a 3/4).
+    const driftCamDir = player.model.hasRichPilot ? (fotoDrift !== 0 ? fotoDrift : me.driftDir) : 0;
     chase.update(
       root.position.x,
       player.y,
@@ -1055,6 +1057,7 @@ export function createRaceSession(view: GameView, opts: SessionOptions): RaceSes
             },
           }
         : undefined,
+      driftCamDir,
     );
     // ?vista=x,y,z,mirax,miray,miraz: cámara libre para depurar el paisaje (solo con ?foto).
     if (vista) {

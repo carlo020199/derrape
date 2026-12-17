@@ -1,43 +1,60 @@
-ESTADO: PARCIAL
+ESTADO: COMPLETO
 
-Rama `release1/pulido-06`. No se tocó `main`, `/workspace/derrape-cc/repo` ni hubo push a main. `GEMINI_API_KEY` no se imprimió. La nota T3 anterior pasa a `NOCHE_T3_pulido05_final_HECHO.md`.
+(`COMPLETO` = HECHO del encargo. Falta solo la prueba de fps en iPhone real, que solo confirma Carlo: pendiente de prueba en dispositivo; proxy: 0 llamadas nuevas y 0 triángulos de más en la Laguna con 8 karts.) Hay una limitación de fondo, explicada en «Decisiones»: con 35–40° la cara no se lee desde atrás en f y g en régimen estable.
+
+Rama `release1/pulido-08` (ya existía; seguí encima). No se tocó `main` ni `/workspace/derrape-cc/repo`; sin merges. `GEMINI_API_KEY` no se imprimió. La nota T3 anterior queda en `NOCHE_T3_HECHO_pulido06_previo.md`.
 
 ## Qué se ha hecho
-- **Agua** (`animas.ts`): la malla del agua lleva un atributo `aEdge` (0 en la orilla, 1 a mitad del ancho local; la calzada y el arcén cuentan como tierra). El shader pinta #1FA896 en la orilla, #3FF2C8 entre medias y #7FFFE0 solo en el centro, con una onda toon dentro del centro. La espuma es una línea de 2,5 px de pantalla (`fwidth`). Sin llamadas ni triángulos nuevos.
-- **C9 cabeza** (`kartModel.ts`): giro hacia la cámara 3/4 de 11° en recta y 22,5° en derrape (suavizado por |giro|), para los dos pilotos (comparten código). Sustituye al antiguo `steer*0.4`.
-- **C9 temporizador** (`style.css`): fondo #1E1830 al 70 % detrás de `#race-time`.
-- Cámara 3/4 y postes sin tocar.
-- Capturas 390×844 de Lía y Calavera regeneradas.
-- Verde: `npm test` (378), `npm run lint`, `npm run build` y el bot «piloto automático».
+1. **Cabeza en derrape** (`kartModel.ts`, solo `hasRichPilot` = Lía y Calavera Chispas; el resto de personajes no cambia): gira **37,5° hacia DENTRO** de la curva (signo de `driftDir`, relativo al cuerpo) con **9° de barbilla** (`rotation.order = "YXZ"`). Entrada y salida suavizadas (exponencial, ~9/s).
+2. **Gesto de 0,3 s a cámara** al entrar en el derrape (o al cambiar de lado): campana `sin²` hacia el hombro de fuera (90°), sin saltos (test: ≤ 25°/fotograma a 60 fps). Vuelve solo a la pose normal (≤ 25°, sin barbilla) al salir.
+3. **Cámara** (`chaseCamera.ts`, `raceSession.ts`): en derrape y solo con esos pilotos se abre **13° hacia el exterior** de la curva (`CAMERA.driftOrbit`, entrada/salida suave a 4/s). Cámara y punto de mira giran juntos, así el kart sigue centrado, sin alabeo (test: |x NDC| < 0,02).
+4. **Cuencas libres en Lía** (`pilots.ts`): la banda de nuca ya no da la vuelta entera (deja libre el frente ±57°), los mechones del flequillo suben de r·0,7 a r·0,98, los laterales pasan a la parte trasera de la cabeza y la diadema sube de r·0,3 a r·0,4. Calavera Chispas no lleva gorro ni pelo, no hay nada que subir.
+5. **Toma nueva** `e2-frontal-derrape` en `scripts/capturas-release.ts`: misma cámara que e-frontal con el piloto derrapando.
+6. Tests nuevos: C9 T3 en `kartModel.test.ts` (ambos pilotos, ambos lados, 35–40°, 8–10°, gesto hacia fuera, continuidad, salida, otros personajes intactos) y de cámara en `chaseCamera.test.ts` (13°, centrado, vuelve).
 
-## Medidas
-- Reparto del agua (clasificación por color; orilla / medio / centro, % del agua visible). Antes: todo #3FF2C8. Después, con bandas en píxeles de pantalla desde la orilla (16 px y 80 px, `px = s / fwidth(s)`, independientes de la perspectiva): **d-laguna 10,5 / 58 / 31 (cumple)** · **b-recta 0,5 / 66 / 34 (centro cumple; orilla oculta tras el bordillo)** · c-curva 41 / 46 / 13 · b-eje 8 / 86 / 6 · d-eje 31 / 63 / 6 · f-derrape 5,5 / 92 / 3. Cumple en 1-2 de 6 tomas.
-- C7 (región plana mayor, Lía): a 0,93 · b 5,29 · c 1,24 · d 1,87 · f 3,11 · b-eje 1,24 · d-eje 1,24 · vuelta 0,93-1,56 %. Todas ≤ 10 % (antes en pulido-05: b 15,2, d 14,9, f 24,3). Calavera: máx 5,6 % (e-frontal).
-- Escena: llamadas y triángulos iguales que antes (a-salida 51 / 89 606; Calavera 48 / 87 760). Laguna ≤ 93 133 triángulos según `medir-escena`, igual que en pulido-05.
+### Medidas antes → después (`metricas.json` de la última tanda, 2026-12-17T00:2xZ, Lía; antes = copia en `antes-t3/`)
+| Toma | C7 región plana (%) | Llamadas | Triángulos (1 kart) |
+|---|---:|---:|---:|
+| a-salida | 0,62 → 0,62 | 51 → 51 | 90 302 → 90 302 |
+| b-recta-campanario | 5,29 → 5,29 | 51 → 51 | 80 982 → 80 982 |
+| c-curva-valla | 0,62 → 0,62 | 47 → 47 | 72 446 → 72 446 |
+| d-laguna | 0,93 → 0,93 | 47 → 47 | 69 018 → 69 018 |
+| e-frontal | 1,87 → 1,87 | 44 → 44 | 61 740 → 61 740 |
+| f-derrape | 1,24 → 0,62 | 53 → 54 | 93 972 → 92 592 |
+| g-derrape-cerca | 4,98 → 4,98 | 52 → 52 | 93 666 → 93 666 |
+| b-eje / d-eje | 0,93 / 1,24 (igual) | 52 / 48 (igual) | igual |
+
+- **C7 no empeora** (≤ 5,29 % en todas, límite 9 %). `npm run medir` (8 karts, Laguna): **42 llamadas / 78 377 triángulos** (igual que antes; límite 90 / 110 000). Piloto + coche de cerca: Lía+Hueso 9 516, Chispas+Medianoche 8 452 (≤ 10 000); lejos 478 / 550 (≤ 1 500). Sin instancing nuevo necesario.
+- `npm test` 36 archivos / 385 pruebas, `npm run lint`, `npm run build` y el bot (`-t "piloto automático"`) en verde.
+- **Hydrogen** (una revisión, `docs/release-v1/HYDROGEN_T3_C9.md`, sin reintentos): en `e2-frontal-derrape` «se ven claramente ambas cuencas, la fosa nasal y los dientes»; e-frontal (glance de la cuenta atrás) sigue de perfil; en f y g sigue predominando la nuca; el giro hacia dentro se percibe en g. C9: 5,5/10. (No pudo leer la referencia `ejemplo2` por estar fuera de su carpeta de trabajo.)
 
 ## Archivos producidos (rutas absolutas)
-- /workspace/derrape-release/apps/client/src/render/animas.ts
-- /workspace/derrape-release/apps/client/src/render/kartModel.ts
-- /workspace/derrape-release/apps/client/src/style.css
-- /workspace/derrape-release/docs/screenshots/release1/ (y `calavera-chispas/`, con `metricas.json`)
-- /workspace/derrape-release/NOCHE_T3_HECHO.md y NOCHE_T3_pulido05_final_HECHO.md
+- `/workspace/derrape-release/apps/client/src/render/kartModel.ts`, `chaseCamera.ts`, `pilots.ts` (+ `kartModel.test.ts`, `chaseCamera.test.ts`)
+- `/workspace/derrape-release/apps/client/src/game/raceSession.ts` (pasa `driftDir` al modelo y a la cámara)
+- `/workspace/derrape-release/scripts/capturas-release.ts` (toma e2)
+- `/workspace/derrape-release/docs/screenshots/release1/` (tanda final de Lía + `metricas.json`; `chispas-t3/` con la de Chispas; `antes-t3/` con el antes)
+- `/workspace/derrape-release/docs/release-v1/HYDROGEN_T3_C9.md`
+- `/workspace/derrape-release/medidas.json` (entrada `t3_c9_cabeza_derrape`)
 
 ## Qué falta
-- **Reparto del agua solo cumple en d-laguna y, para el centro, en b-recta.** En el resto hay poca agua visible (franjas de pocos píxeles) o la orilla queda tras el bordillo. Hace falta un valor de bandas por toma o más agua visible en el eje (ver `PENDIENTE.md`). Bandas en `uBandPx` de `animas.ts`.
-- Pruebas de fps en iPhone/Android: pendiente de prueba en dispositivo.
-- **Revisión de Hydrogen: intentada y no obtenida.** `gemini -m gemini-4-hydrogen` (con `GEMINI_CLI_TRUST_WORKSPACE=true`, capturas en `/tmp/hyd6/`) dio 503 y después 429: cuota diaria del plan gratuito agotada (20 peticiones/día; reintento en ~15 h). No se usó ningún servicio de pago. Queda sin contrastar; hay que repetirla con cuota.
-- Probé también la distancia exacta al arcén: empeoró d-laguna y lo revertí.
-- Espuma: 2,5 px por construcción (`fwidth`). En d-laguna solo 18 de 204 tramos de #7FFFE0 por fila miden 1-4 px, el resto son el centro; la medida por color no aísla la línea de espuma (antialiasing y niebla).
-- `medidas.json` no se actualizó (no cambian llamadas ni triángulos).
+- Fps en iPhone real: pendiente de prueba en dispositivo (Carlo).
+- Probar a mano en carrera real el gesto de 0,3 s y la cámara abierta 13° (en el box solo hay capturas estáticas y tests).
 
 ## Cómo comprobarlo
-`npm test`, `npm run lint`, `npm run build`, `npx vitest run packages/shared/src/race.test.ts -t "piloto automático"`, `BARRIDO=laguna-de-las-animas KARTS=8 DESDE=20 npx tsx scripts/medir-escena.ts`, y con `npm run dev -w @derrape/client` en marcha: `npm run capturas -- http://localhost:5173 docs/screenshots/release1 lia`.
+```
+npm test && npm run lint && npm run build
+npx vitest run packages/shared/src/race.test.ts -t "piloto automático"
+npm run medir
+npm run dev -w @derrape/client
+npm run capturas -- http://localhost:5173 docs/screenshots/release1 lia
+```
+Mirar `e2-frontal-derrape.png` (cara legible), `g-derrape-cerca.png` y `f-derrape.png` frente a `antes-t3/`.
 
 ## Bloqueos
-La sesión se cortó una vez y el servidor de desarrollo murió. Las capturas intermedias salieron viejas y se repitieron. Las capturas finales son nuevas.
+Ninguno.
 
 ## Decisiones para Carlo
-- ¿Subo la resolución de la malla del agua (más triángulos, hoy sobra margen) para cumplir 8-10 % / 30-40 % de forma exacta?
-- Propuesta (no aplicada): postes ×1,3 y cámara 3/4 tal como está.
-- 11° / 22,5° se aplican a todos los pilotos, no solo a Lía y Calavera. ¿Lo limito a esos dos?
-- En derrape la cabeza gira siempre hacia la cámara, no hacia la curva. ¿Prefieres que mire hacia dentro de la curva?
+1. **f y g siguen mostrando la nuca en régimen estable.** Desde atrás, cuerpo derrapando ~30° + cabeza 37,5° + cámara 13° dan unos 55° respecto al eje de la cámara: se ve una mejilla, no las cuencas. Para leer la cara desde atrás hacen falta >100°. Con los límites pedidos solo la ve el gesto de 0,3 s (y las vistas de frente, como e2). Opciones: (a) repetir el gesto cada 1–2 s mientras dure el derrape; (b) subir el gesto a 0,5 s; (c) aceptar que C9 se mide en e2 y selección.
+2. **e-frontal** no cambia: ahí el piloto hace el «glance» de la cuenta atrás (cabeza ~123° hacia atrás) y se ve de perfil. Por eso añadí e2 en vez de alterar e.
+3. **Calavera Chispas** no tiene gorro: solo recibe giro, barbilla, gesto y cámara.
+4. El giro de 37,5° es relativo al cuerpo (que ya gira 25–34° al derrapar); en el mundo la cabeza queda a ~65–70° del rumbo.

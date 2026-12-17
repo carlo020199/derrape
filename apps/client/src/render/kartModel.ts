@@ -24,6 +24,12 @@ const GLANCE_YAW = 1.95;
 // C9 (pulido-06): la cabeza va girada hacia la cámara 3/4 (que va a la izquierda): 11° en recta y 22,5° en derrape, sin pasar de 25°.
 const HEAD_YAW_STRAIGHT = (11 * Math.PI) / 180;
 const HEAD_YAW_DRIFT = (22.5 * Math.PI) / 180;
+// C9 (T3): solo en Lía y Chispas, en derrape la cabeza gira hacia DENTRO de la curva (37,5° respecto al cuerpo) con la barbilla 9° abajo,
+// y al entrar mira a la cámara durante 0,3 s (gesto suave: campana sin saltos).
+const PILOT_DRIFT_YAW = (37.5 * Math.PI) / 180;
+const PILOT_DRIFT_PITCH = (9 * Math.PI) / 180;
+const PILOT_GLANCE_YAW = (90 * Math.PI) / 180;
+const PILOT_GLANCE_TIME = 0.3;
 
 export type Mood = "idle" | "celebrate" | "angry" | "glance";
 
@@ -49,13 +55,15 @@ export interface KartModel {
   mood: Mood;
   /** Cerca de la cámara. Lejos se cambia al modelo barato. */
   readonly detail: boolean;
+  /** Lía o Calavera Chispas (pilotos del Release 1): giran la cabeza al derrapar y la cámara se abre en derrape. */
+  readonly hasRichPilot: boolean;
   setDetail(near: boolean): void;
   setMood(mood: Mood, time: number): void;
   /**
    * Animación por fotograma: el cuerpo se inclina al girar (±12°), la cabeza mira hacia el giro,
    * la coleta se balancea y hay un rebote de 0,1 s al recibir turbo.
    */
-  animate(heading: number, dt: number, boosting: boolean, time: number): void;
+  animate(heading: number, dt: number, boosting: boolean, time: number, driftDir?: number): void;
   setOutline(on: boolean): void;
 }
 
@@ -679,6 +687,10 @@ export function createKartModel(color: number = BRASA, characterId: string = DEF
   let steer = 0;
   let armsUp = 0;
   let glanceYaw = 0;
+  // Derrape visto por la cabeza de los pilotos del release: lado suavizado (−1..1) y tiempo del gesto hacia la cámara.
+  let driftHead = 0;
+  let driftSide = 0;
+  let glanceT = PILOT_GLANCE_TIME;
   let wasBoosting = false;
   let bounceT = 1;
   const baseEyeColor = eyeMat.color.getHex();
@@ -706,6 +718,7 @@ export function createKartModel(color: number = BRASA, characterId: string = DEF
     get mood() {
       return mood;
     },
+    hasRichPilot: !!pilot,
     get detail() {
       return near;
     },
@@ -718,7 +731,14 @@ export function createKartModel(color: number = BRASA, characterId: string = DEF
     setOutline(on) {
       for (const s of shells) s.visible = on && near;
     },
-    animate(heading, dt, boosting, time) {
+    animate(heading, dt, boosting, time, driftDir = 0) {
+      if (pilot) {
+        const side = Math.sign(driftDir);
+        if (side !== 0 && side !== driftSide) glanceT = 0;
+        driftSide = side;
+        glanceT = Math.min(PILOT_GLANCE_TIME, glanceT + dt);
+        driftHead += (side - driftHead) * Math.min(1, dt * 9);
+      }
       if (dt > 0 && lastHeading !== null) {
         const target = THREE.MathUtils.clamp(wrapPi(heading - lastHeading) / dt / 1.4, -1, 1);
         steer += (target - steer) * Math.min(1, dt * 8);
@@ -748,7 +768,16 @@ export function createKartModel(color: number = BRASA, characterId: string = DEF
       // Mirada por encima del hombro hacia la cámara (que va a la izquierda del kart): enseña cuencas y dientes.
       glanceYaw += ((next === "glance" ? GLANCE_YAW : 0) - glanceYaw) * Math.min(1, dt * 6);
       const drift = THREE.MathUtils.smoothstep(Math.abs(steer), 0.35, 0.8);
-      head.rotation.y = HEAD_YAW_STRAIGHT + (HEAD_YAW_DRIFT - HEAD_YAW_STRAIGHT) * drift + glanceYaw;
+      if (pilot) {
+        // Hacia dentro de la curva (signo de driftDir); el gesto añade una campana hacia el hombro de fuera, donde está la cámara.
+        const k = Math.abs(driftHead);
+        const bell = Math.sin((Math.PI * glanceT) / PILOT_GLANCE_TIME) ** 2;
+        const inward = HEAD_YAW_STRAIGHT * (1 - k) + Math.sign(driftHead) * PILOT_DRIFT_YAW * k;
+        const toCamera = HEAD_YAW_STRAIGHT - Math.sign(driftSide || driftHead) * PILOT_GLANCE_YAW;
+        head.rotation.order = "YXZ";
+        head.rotation.y = inward + (toCamera - inward) * bell * Math.min(1, k * 3) + glanceYaw;
+        head.rotation.x = PILOT_DRIFT_PITCH * k * (1 - bell);
+      } else head.rotation.y = HEAD_YAW_STRAIGHT + (HEAD_YAW_DRIFT - HEAD_YAW_STRAIGHT) * drift + glanceYaw;
       if (next === "celebrate") {
         driver.position.y = baseY + Math.abs(Math.sin(time * 8)) * 0.12 + bounce;
         driver.rotation.set(0, Math.sin(time * 6) * 0.35, 0);
