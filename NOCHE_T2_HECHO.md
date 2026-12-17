@@ -1,6 +1,6 @@
-ESTADO: COMPLETO
+ESTADO: PARCIAL
 
-(Con notas: f entre gestos se lee justo por el tamaño del piloto en pantalla; la revisión de Hydrogen no fue posible —cuota diaria agotada— y el fps y el gesto en un iPhone/carrera real quedan pendientes de prueba en dispositivo. El rango pedido era 55–65°; se usan 85° porque con ese rango entre gestos solo se veía la nuca.)
+(PARCIAL porque la lectura de la cara no queda demostrada en todo el derrape: f entre gestos se lee justo por el tamaño del piloto en pantalla; el ángulo usado (85°) se sale del rango 55–65° pedido; la revisión de Hydrogen no fue posible —cuota diaria agotada— y el fps y el gesto en un iPhone/carrera real quedan pendientes de prueba en dispositivo. El rango pedido era 55–65°; se usan 85° porque con ese rango entre gestos solo se veía la nuca.)
 
 Rama `release1/pulido-09`. No se tocó `main` ni `/workspace/derrape-cc/repo`; sin merges. `GEMINI_API_KEY` no se imprimió. La nota T2 anterior está en `NOCHE_T2_HECHO_pulido08_previo.md`.
 
