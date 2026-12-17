@@ -37,12 +37,17 @@ const SHOTS_BASE = [
   // altura (1,2–2,6 m) y giro (10–60°): lo único que lo baja es acercar la cámara; k,3.9,1.8,35 da 8,4 % y deja ver la cara de Lía, las
   // cuencas y los dientes del morro (algo recortado a la izquierda). 50 llamadas y 74 178 triángulos.
   { name: "e-frontal", foto: "14,0,0", vista: "k,3.9,1.8,35" },
-  // T3 (C9): la misma cámara frontal con el piloto en derrape (cabeza 37,5° hacia dentro, barbilla 9°): cuencas y dientes sin tapar.
-  { name: "e2-frontal-derrape", foto: "14,0,0", vista: "k,3.9,1.8,35", extra: "&derrape=1" },
+  // Pulido-09 (C9): cabeza 65° hacia dentro con 9° de barbilla y gesto de 0,3 s cada 3,5 s. `fijo` = fotogramas simulados (60 por s) de derrape.
+  // Con PILOT_GLANCE_PERIOD = 3,5 s el gesto de entrada tiene su pico a los 9 fotogramas (0,15 s) y el siguiente a los 219 (3,65 s);
+  // e2, f y g «gesto» se toman en ese pico (3,65 s) y «entre-gestos» a 1,0 s (60 fotogramas), con la cabeza en la pose estable.
+  { name: "e2-frontal-derrape", foto: "14,0,0", vista: "k,3.9,1.8,35", extra: "&derrape=1", fijo: 219 },
+  { name: "e2-frontal-derrape-entre-gestos", foto: "14,0,0", vista: "k,3.9,1.8,35", extra: "&derrape=1", fijo: 60 },
   // Derrape (&derrape=1: chasis girado y llama de derrape; la física sigue quieta): con la cámara de carrera y de cerca,
   // de cerca por detrás (5,2 m), para ver que las llamas salen de la boca de cada escape.
-  { name: "f-derrape", foto: "14,0,0", extra: "&derrape=1" },
-  { name: "g-derrape-cerca", foto: "14,0,0", vista: "k,5.2,2.2,180", extra: "&derrape=1" },
+  { name: "f-derrape", foto: "14,0,0", extra: "&derrape=1", fijo: 219 },
+  { name: "f-derrape-entre-gestos", foto: "14,0,0", extra: "&derrape=1", fijo: 60 },
+  { name: "g-derrape-cerca", foto: "14,0,0", vista: "k,5.2,2.2,180", extra: "&derrape=1", fijo: 219 },
+  { name: "g-derrape-cerca-entre-gestos", foto: "14,0,0", vista: "k,5.2,2.2,180", extra: "&derrape=1", fijo: 60 },
   // Las tomas b y d de antes de pulido-05 (kart en el eje y sin girar): para comparar el agua con el mismo encuadre.
   { name: "b-eje", foto: "60,0,0" },
   { name: "d-eje", foto: "230,0,0" },
@@ -58,7 +63,7 @@ const SHOTS_VUELTA = [
 ];
 const conVuelta = process.env.VUELTA ? process.env.VUELTA === "1" : character === "lia";
 // FOTOS="nombre:metros,lateral,giro;otra:…" sustituye las posiciones (para probar encuadres).
-const SHOTS: { name: string; foto: string; vista?: string; extra?: string }[] = process.env.FOTOS
+const SHOTS: { name: string; foto: string; vista?: string; extra?: string; fijo?: number }[] = process.env.FOTOS
   ? process.env.FOTOS.split(";").map((t) => ({ name: t.split(":")[0]!, foto: t.split(":")[1]!, vista: t.split(":")[2] }))
   : SHOTS_BASE;
 
@@ -339,7 +344,7 @@ page.on("console", (m) => m.type() === "error" && errores.push(m.text()));
 const todas = [...SHOTS.map((s) => ({ ...s, dir: out })), ...(conVuelta && !process.env.FOTOS ? SHOTS_VUELTA.map((s) => ({ ...s, vista: undefined as string | undefined, extra: undefined as string | undefined, dir: `${out}/vuelta` })) : [])];
 if (conVuelta) mkdirSync(`${out}/vuelta`, { recursive: true });
 for (const s of todas) {
-  await page.goto(`${base}/?track=${TRACK}&foto=${s.foto}${s.vista ? `&vista=${s.vista}` : ""}${process.env.SIN_FIJO || process.env.EXTRA?.includes("fijo=") ? "" : "&fijo=1"}${s.extra ?? ""}${process.env.EXTRA ?? ""}`, { timeout: 120000 });
+  await page.goto(`${base}/?track=${TRACK}&foto=${s.foto}${s.vista ? `&vista=${s.vista}` : ""}${process.env.SIN_FIJO || process.env.EXTRA?.includes("fijo=") ? "" : `&fijo=${s.fijo ?? 1}`}${s.extra ?? ""}${process.env.EXTRA ?? ""}`, { timeout: 120000 });
   await page.waitForFunction(() => (window as unknown as { __escena?: unknown }).__escena, null, { timeout: 60000 });
   // Modo determinista (&fijo=1): el cliente simula 120 fotogramas a 1/60 s y congela la escena. SIN_FIJO=1 vuelve al reloj real.
   if (process.env.SIN_FIJO) await page.waitForTimeout(Number(process.env.ASENTAR ?? 6000)); // cámara asentada (por software va a ~20 fps)

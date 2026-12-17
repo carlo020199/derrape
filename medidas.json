@@ -4427,5 +4427,15 @@
     },
     "cambio": "cuerda-vallas y linea-espectro recortadas por celdas (recorteCeldas.ts): 0 llamadas nuevas, mismo dibujo; ~-2 000 triángulos por toma",
     "fps": "pendiente de prueba en dispositivo"
+  },
+  "pulido09b_t2_c9_cabeza_derrape": {
+    "cambio": "PILOT_DRIFT_YAW 37,5° -> 65°; PILOT_GLANCE_PERIOD 1,85 s -> 3,5 s (gesto 0,3 s igual)",
+    "capturas": {
+      "gesto_pico": "219 fotogramas = 3,65 s de derrape",
+      "entre_gestos": "60 fotogramas = 1,0 s"
+    },
+    "c7_antes_despues": "idéntico en las 13 tomas previas (máx. 5,91 % en vuelta-25)",
+    "renderInfo": "mismas llamadas en todas las tomas; triángulos ±8 (e2 59 524 -> 59 532, f 90 656 -> 90 664)",
+    "medir_laguna_8_karts": "42 llamadas / 78 377 triángulos (sin cambio)"
   }
 }

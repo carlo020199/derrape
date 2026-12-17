@@ -24,14 +24,14 @@ const GLANCE_YAW = 1.95;
 // C9 (pulido-06): la cabeza va girada hacia la cámara 3/4 (que va a la izquierda): 11° en recta y 22,5° en derrape, sin pasar de 25°.
 const HEAD_YAW_STRAIGHT = (11 * Math.PI) / 180;
 const HEAD_YAW_DRIFT = (22.5 * Math.PI) / 180;
-// C9 (T3): solo en Lía y Chispas, en derrape la cabeza gira hacia DENTRO de la curva (37,5° respecto al cuerpo) con la barbilla 9° abajo,
-// y al entrar mira a la cámara durante 0,3 s (gesto suave: campana sin saltos).
-const PILOT_DRIFT_YAW = (37.5 * Math.PI) / 180;
+// C9 (pulido-09): solo en Lía y Chispas, en derrape la cabeza gira hacia DENTRO de la curva (65° respecto al cuerpo, tope del rango 55–65°: a 60° no se leía más perfil) con la barbilla 9° abajo,
+// para que entre gestos se lea al menos el perfil; al entrar mira a la cámara durante 0,3 s (gesto suave: campana sin saltos).
+const PILOT_DRIFT_YAW = (65 * Math.PI) / 180;
 const PILOT_DRIFT_PITCH = (9 * Math.PI) / 180;
 const PILOT_GLANCE_YAW = (155 * Math.PI) / 180;
 const PILOT_GLANCE_TIME = 0.3;
-// Mientras dura el derrape el gesto se repite cada 1,85 s (así la cara se lee varias veces por curva).
-const PILOT_GLANCE_PERIOD = 1.85;
+// Mientras dura el derrape el gesto se repite cada 3,5 s (más espaciado que los 1,85 s de pulido-08; el gesto de la entrada se mantiene).
+const PILOT_GLANCE_PERIOD = 3.5;
 
 export type Mood = "idle" | "celebrate" | "angry" | "glance";
 

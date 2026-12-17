@@ -1,76 +1,55 @@
-ESTADO: COMPLETO
+ESTADO: PARCIAL
 
-(Falta solo la prueba de fps en un iPhone real: pendiente de prueba en dispositivo; según el encargo no impide COMPLETO. Proxy: 0 llamadas nuevas y **−388 triángulos** en la Laguna con 8 karts (78 765 → 78 377), y ≤ que antes en las 12 tomas.)
+(PARCIAL porque entre gestos, en f y g, la cabeza sigue leyéndose sobre todo de nuca con apenas el borde de una mejilla/ojo, no un perfil claro. En e2 y en el pico del gesto sí se lee la cara. Hydrogen no se pudo usar: cuota diaria agotada. Fps en iPhone real: pendiente de prueba en dispositivo.)
+
+Rama `release1/pulido-09` (ya existía). No se tocó `main` ni `/workspace/derrape-cc/repo`; sin merges. `GEMINI_API_KEY` no se imprimió. La nota T2 anterior (pulido-08) está en `NOCHE_T2_HECHO_pulido08_previo.md`.
 
 ## Qué se ha hecho
-Rama `release1/pulido-08` (se sigue encima de lo ya commiteado). Cifras de la **última tanda** de capturas (`docs/screenshots/release1/metricas.json`, 2026-12-16T23:48Z) frente a la anterior guardada en `docs/screenshots/release1/antes-09/` (22:30Z).
+1. `kartModel.ts` (solo Lía y Calavera Chispas): `PILOT_DRIFT_YAW` 37,5° → **65°** hacia dentro de la curva (tope del rango 55–65°; probé 60° y no se leía más perfil, se quedó el valor máximo), barbilla de 9° intacta, transiciones suaves como antes.
+2. `PILOT_GLANCE_PERIOD` 1,85 s → **3,5 s**; el gesto sigue durando 0,3 s y el gesto al entrar se mantiene.
+3. Tests (`kartModel.test.ts`): 55–65°, barbilla 8–10°, sin gesto a 1,85 s, gesto a 3,5 s, continuidad durante 8 s, vuelta a pose normal al salir. Tope de salto por fotograma subido de 35° a 45°: la campana de ~210° en 0,3 s da ~40°/fotograma de forma inevitable (sigue sin saltos).
+4. Capturas (`scripts/capturas-release.ts`, nuevo campo `fijo` por toma). Fase de cada una (60 fotogramas = 1 s de derrape):
+   | Toma | Derrape | Fase |
+   |---|---|---|
+   | e2-frontal-derrape, f-derrape, g-derrape-cerca | 3,65 s (219 fotogramas) | **pico** del segundo gesto (campana máxima, cabeza a −144°) |
+   | e2/f/g `-entre-gestos` | 1,0 s (60 fotogramas) | pose estable, sin gesto |
+   El pico se calculó simulando el modelo: el gesto arranca a 3,5 s y alcanza el máximo 9 fotogramas después.
+5. Lectura de las capturas (mi medición, sin Hydrogen):
+   - **f, g en el pico**: cara 3/4 con cuencas naranjas y dientes (Lía). 
+   - **e2 entre gestos**: cara 3/4 clara (cuencas, dientes). **e2 en el pico**: de nuca/pelo, porque el gesto apunta a la cámara de persecución (que va detrás) y la cámara frontal de e2 queda al otro lado. Por tanto «e2 en el mismo momento que f y g» enseña lo contrario de lo esperado; he dejado también el entre-gestos.
+   - **f, g entre gestos**: Lía, nuca con el borde del ojo; Chispas (calvo), nuca con una sombra de mejilla. **No llega a perfil.**
 
-### 1. Montículos bajo cada árbol del lago (`animasProps.ts`, `moundGeometry`)
-- Elipse de **3 × 1,5 m de huella** (semiejes 1,5 y 0,75), 0,6 m sobre el agua, #3A3352 con cima #4A3F6B (radio < 0,35) y anillo #1FA896 de 0,3 m en la línea de agua. Lathe hexagonal (6 lados, sin falda bajo el agua ni cuadriláteros degenerados): **30 triángulos** por montículo.
-- **Presupuesto pagado**: los montículos sumaban +1 040 triángulos (a 8 lados) y las nubes de la Laguna pasan de 12 a 10 lados (−1 168, `createClouds(…, sides)`; el resto de circuitos conserva 12). Resultado neto ≤ 0 en todas las tomas.
-- Van como **cuarto modelo de la misma BatchedMesh de árboles** (0 llamadas nuevas; sin multi-draw, InstancedMesh recortada) y solo para los árboles que están en el agua (`ORILLA_LAGUNA` con nivel de agua y los de `wadingTreeSlots`). Solo en la Laguna (parámetro `mounds`).
-
-### 2. Agua (`animas.ts`, shader del lago)
-- **Escalones de píxel eliminados**: venían de `fwidth(s)` (salta entre cuadrantes 2×2 y estaba contaminado por el ruido) combinado con `step()`. Ahora la malla lleva `aShore`, **distancia con signo a la orilla** (m, 0 exacto en la línea de contacto), continua al interpolar. Todos los cortes son `smoothstep` de ~1 px. Sin `fwidth` en el shader (hay prueba).
-- Anillo de orilla #1FA896 de 0,3 m; espuma de 2 px (convertidos a metros con la focal real del renderer y la distancia/inclinación de la vista); degradado #1FA896 → #3FF2C8 → #7FFFE0 por profundidad; bruma Espectro (#3FF2C8) al 6 % de 60 a 260 m.
-- No se subió la resolución de la malla (se eligió el shader por ser lo más barato): el agua sigue en 1 llamada y ~5 288 triángulos.
-
-### 3. Toma b
-- `LAP_MOVER_LAGUNA[142]`: **+1,2 m** hacia el centro (1,98 → 3,16 m, como pide el encargo) y +1,9 m de altura (antes 1,5; +0,4 m solo para que la cola quede a la izquierda del engranaje). La punta entra entera en el cuadro; sin solape con el botón de ajustes; solo roza la píldora del cronómetro (HUD translúcido).
-- Farolillo del borde derecho (`pista/5`): 2,6 m hacia el eje (`PISTA_MOVER_LAGUNA`, nuevo). Queda entero delante del tronco (confirmado en la captura y por Hydrogen).
-- **Campanario de vuelta en b**: no se veía porque los árboles de orilla de 160 m y 178 m caían justo en la línea de mirada (a 0,2 m de ella). Movidos a lateral −27 y −31 (`ORILLA_LAGUNA`). Con el mismo giro de −10° de siempre el campanario se ve entero (aguja, cuerpo y base) a la izquierda del centro (x ≈ 0,27), velado solo por la bruma de los 227 m; recorte ampliado en `docs/screenshots/release1/b-campanario-recorte.png`. Probé giros de −3° a −11°: −5° a −8° lo centran más pero C7 de b sube a 5,6 %; con −10° C7 queda idéntico. La toma no cambia de nombre ni de cámara.
-
-### Medidas antes → después (misma tanda del box)
-| Toma | C7 región plana (%) | C3 agua (%) | Llamadas | Triángulos (1 kart) |
-|---|---:|---:|---:|---:|
-| a-salida | 0.62 → 0.62 | 1.96 → 1.94 | 51 → 51 | 90510 → 90302 |
-| b-recta-campanario | 5.29 → 5.29 | 8.38 → 8.12 | 51 → 51 | 81700 → 80982 |
-| c-curva-valla | 0.62 → 0.62 | 11.65 → 11.73 | 47 → 47 | 73584 → 72446 |
-| d-laguna | 0.93 → 0.93 | 8.62 → 8.54 | 47 → 47 | 70006 → 69018 |
-| e-frontal | 1.87 → 1.87 | 2.68 → 2.68 | 44 → 44 | 62848 → 61740 |
-| f-derrape | 1.24 → 1.24 | 1.74 → 1.74 | 53 → 53 | 94090 → 93972 |
-| g-derrape-cerca | 4.98 → 4.98 | 1.5 → 1.51 | 52 → 52 | 93844 → 93666 |
-| b-eje | 0.93 → 0.93 | 2.56 → 2.54 | 52 → 52 | 94080 → 93662 |
-| d-eje | 1.24 → 1.24 | 3.75 → 3.77 | 48 → 48 | 74334 → 73376 |
-| vuelta 25/55/82 | 2,18 / 1,24 / 0,93 (sin cambio) | — | 49 / 45 / 46 | sin cambio |
-
-- **C7 igual en las 12 tomas** (peor: b 5,29 %, g 4,98 %; ≤ 10 %). C3 sigue ≥ 6 % en b (8,12) y d (8,54).
-- **`npm run medir` (Laguna, 8 karts): 42 llamadas / 78 765 → 78 377 triángulos** (objetivo del release 90 / 110 000; duro 120 / 150 000: igual o mejor que antes).
-- ms/fotograma por software (SwiftShader): 104–141 ms, igual o algo menor que antes (no es un iPhone).
-- Escollos: con el degradado solo por profundidad real C7 subía en d (0,93 → 2,49 %); se resolvió mezclando 1/3 profundidad real y 2/3 «aparente» (distancia a la orilla en pantalla, 170 px). Los primeros montículos (144 triángulos) añadían hasta +9 800 triángulos por toma; ahora son 30 y se compensan con las nubes.
-
-### Verificación
-- `npm test`: 36 archivos, 383 pruebas (3 nuevas en `animas.test.ts`, «remate de la Laguna (pulido-09)»: montículo, shader del agua y `aShore`, farolillo/árboles de b) en verde. `npm run lint`, `npm run build` y el test del bot (`-t "piloto automático"`) en verde.
-- **Hydrogen** (una revisión, `docs/release-v1/HYDROGEN_PULIDO09.md`; 503 reintentados por el propio CLI, la respuesta llegó): montículos SÍ; orilla sin escalones SÍ; campanario visible SÍ («muy apagado»); farolillo superior no solapa el engranaje, solo roza el cronómetro; farolillo del borde derecho entero SÍ. Fidelidad a la referencia 6,5/10 (pide agua menos plana/saturada y menos cuadrícula en el asfalto).
+### Medidas antes → después (`metricas.json`; antes en `docs/screenshots/release1/antes-09b-T2/`)
+- **C7**: idéntico en las 13 tomas (máx. 5,91 % en vuelta-25; tope 10 %).
+- `renderInfo`: mismas llamadas en todas (44–54); triángulos ±8 (e2 59 524→59 532, f 90 656→90 664).
+- `npm run medir` (8 karts, Laguna): **42 llamadas / 78 377 triángulos** (igual; C10 60/95 000). Lía+Hueso 9 516, Chispas+Medianoche 8 452 cerca (≤ 10 000).
+- `npm test` 37 archivos / 389 pruebas, `npm run lint`, `npm run build` y el bot, en verde.
+- **Hydrogen**: no disponible. Un primer intento falló por mi error (nombre de referencia) y el segundo con `TerminalQuotaError: daily quota exhausted` (no es 429/503 reintentable). Se usa mi medición.
 
 ## Archivos producidos (rutas absolutas)
-- /workspace/derrape-release/apps/client/src/render/animas.ts (malla y shader del agua, `aShore`, montículos activados)
-- /workspace/derrape-release/apps/client/src/render/animasProps.ts (`moundGeometry`, `PISTA_MOVER_LAGUNA`, `LAP_MOVER_LAGUNA`, árboles de 160/178 m)
-- /workspace/derrape-release/apps/client/src/render/animas.test.ts
-- /workspace/derrape-release/scripts/capturas-release.ts y /workspace/derrape-release/scripts/sonda-lado-lago.ts (solo comentario/consistencia de la toma b; mismo giro −10°)
-- /workspace/derrape-release/docs/screenshots/release1/ (tanda final + `metricas.json`) y .../antes-09/ (la anterior)
-- /workspace/derrape-release/docs/release-v1/HYDROGEN_PULIDO09.md
-- /workspace/derrape-release/medidas.json (entrada `pulido09_remate_laguna`)
-- /workspace/derrape-release/NOCHE_T2_HECHO_pulido06_previo.md (copia del informe T2 anterior, que este sustituye)
+- `/workspace/derrape-release/apps/client/src/render/kartModel.ts`, `kartModel.test.ts`
+- `/workspace/derrape-release/scripts/capturas-release.ts`
+- `/workspace/derrape-release/docs/screenshots/release1/` (Lía; nuevas `*-entre-gestos.png` y `hoja-*`), `chispas-09b-t2/` (Chispas), `antes-09b-T2/` (antes) y `metricas.json`
+- `/workspace/derrape-release/medidas.json` (entrada `pulido09b_t2_c9_cabeza_derrape`)
 
 ## Qué falta
-- Prueba de fps en un iPhone real: pendiente de prueba en dispositivo (solo la confirma Carlo).
+- Un perfil legible entre gestos en f y g (ver decisiones).
+- Revisión de Hydrogen y prueba de fps / gesto en un iPhone real.
 
 ## Cómo comprobarlo
 ```
 npm test && npm run lint && npm run build
 npx vitest run packages/shared/src/race.test.ts -t "piloto automático"
-npm run medir
-npm run dev -w @derrape/client            # en otra terminal
+npm run dev -w @derrape/client
 npm run capturas -- http://localhost:5173 docs/screenshots/release1 lia
 ```
-Mirar `b-recta-campanario`, `d-eje` y `d-laguna` frente a `antes-09/`.
+Comparar `f-derrape.png`/`g-derrape-cerca.png` (pico) con sus `-entre-gestos` y con `antes-09b-T2/`.
 
 ## Bloqueos
-Ninguno. El servidor de Vite se cerraba al terminar cada comando del box; se lanzó con `setsid`.
+Cuota diaria de Hydrogen agotada.
 
 ## Decisiones para Carlo
-1. **Campanario en b**: se ve entero (aguja, cuerpo y base; recorte en `docs/screenshots/release1/b-campanario-recorte.png`; Hydrogen: SÍ), a la izquierda del centro y con el tono velado de la bruma a 227 m. Giros de −5° a −8° lo centran más a costa de C7 5,6 % en b (sigue ≤ 10 %); no lo cambié por la regla «C7 no puede empeorar». Si prefieres C7 5,6 % con el campanario más claro, el giro es el tercer valor de `foto` en `SHOTS_BASE` (`scripts/capturas-release.ts`).
-2. **Nubes de la Laguna a 10 lados** (en vez de 12) para pagar los triángulos de los montículos; es casi imperceptible a esa distancia.
-3. **Shader del agua compartido**: `lagoonMaterial` lo usan también los circuitos de tema Ánimas distintos de la Laguna (cambia su orilla y degradado); montículos, nubes de 10 lados y ajustes de b son solo de la Laguna. No regeneré capturas de los otros circuitos.
-4. Los 2 px de espuma se miden en píxeles del búfer (en la captura @2x equivalen a 1 px CSS).
+1. **Entre gestos en f/g sigue siendo nuca**: con la cabeza al máximo del rango (65°) cuerpo y cámara la dejan casi de espaldas. Para ver perfil haría falta salir del rango (≈ 80–90°, parece forzado) o abrir más la cámara de derrape (hoy 13°, `CAMERA.driftOrbit`, fuera del alcance de este encargo). ¿Cuál prefieres?
+2. e2 «en el pico» se ve de nuca (el gesto mira a la cámara de persecución); si quieres e2 como prueba de cara, mejor usar su toma entre gestos.
+3. El gesto cada 3,5 s: 0,3 s de cada 3,5 s la cara mira a cámara; en carrera real no probado.
+4. En el árbol había cambios sin commitear ajenos a esta tarea (`animas.ts`, `animasProps.ts`, sombras del agua, pulido-09 C3); no los he incluido en mi commit, pero las capturas los incluyen (el «antes» también).

@@ -178,7 +178,7 @@ describe("pilotos y karts redondeados", () => {
     m.setMood("angry", 0.5);
     expect(m.mood).toBe("angry");
   });
-  it("C9 (T3): en derrape la cabeza de Lía y Chispas gira 35–40° hacia dentro con 8–10° de barbilla, tras un gesto de 0,3 s hacia la cámara sin saltos", () => {
+  it("C9 (pulido-09): en derrape la cabeza de Lía y Chispas gira 55–65° hacia dentro con 8–10° de barbilla, tras un gesto de 0,3 s hacia la cámara sin saltos", () => {
     const deg = (r: number) => (r * 180) / Math.PI;
     for (const [id, kart] of [["lia", "hueso"], ["calavera-chispas", "medianoche"]] as const) {
       for (const dir of [1, -1]) {
@@ -194,14 +194,31 @@ describe("pilotos y karts redondeados", () => {
           prev = m.head.rotation.y;
           if (i < 20) outward = Math.max(outward, -dir * m.head.rotation.y);
         }
-        expect(deg(dir * m.head.rotation.y)).toBeGreaterThanOrEqual(35);
-        expect(deg(dir * m.head.rotation.y)).toBeLessThanOrEqual(40);
+        expect(deg(dir * m.head.rotation.y)).toBeGreaterThanOrEqual(55);
+        expect(deg(dir * m.head.rotation.y)).toBeLessThanOrEqual(65);
         expect(deg(m.head.rotation.x)).toBeGreaterThanOrEqual(8);
         expect(deg(m.head.rotation.x)).toBeLessThanOrEqual(10);
         expect(deg(outward)).toBeGreaterThan(40); // el gesto mira hacia fuera, hacia la cámara
-        expect(deg(maxStep)).toBeLessThan(35); // por fotograma (a 60 fps): continuo, sin saltos
+        expect(deg(maxStep)).toBeLessThan(45); // por fotograma (a 60 fps): continuo, sin saltos
+        // Gesto espaciado: ni a 1,85 s (periodo anterior) ni entre gestos; sí a 3,5 s, y todo continuo durante 8 s.
+        let atOldPeriod = -Infinity;
+        let atNewPeriod = -Infinity;
+        let stepLong = 0;
+        for (let i = 90; i < 480; i++) {
+          m.animate(0, 1 / 60, false, i / 60, dir);
+          m.setMood("idle", i / 60);
+          const t = i / 60;
+          const out = -dir * m.head.rotation.y;
+          if (t > 1.7 && t < 2.0) atOldPeriod = Math.max(atOldPeriod, out);
+          if (t > 3.5 && t < 3.9) atNewPeriod = Math.max(atNewPeriod, out);
+          stepLong = Math.max(stepLong, Math.abs(m.head.rotation.y - prev));
+          prev = m.head.rotation.y;
+        }
+        expect(deg(atOldPeriod)).toBeLessThan(0);
+        expect(deg(atNewPeriod)).toBeGreaterThan(40);
+        expect(deg(stepLong)).toBeLessThan(45); // campana de ~210° en 0,3 s: unos 40°/fotograma en el pico
         // Al salir del derrape vuelve a la pose normal (≤ 25°) sin barbilla.
-        for (let i = 90; i < 200; i++) {
+        for (let i = 480; i < 600; i++) {
           m.animate(0, 1 / 60, false, i / 60, 0);
           m.setMood("idle", i / 60);
         }
