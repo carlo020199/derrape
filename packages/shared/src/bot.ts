@@ -11,6 +11,27 @@ export interface BotDriver {
   lane: number;
   /** Metros por delante a los que apunta. */
   lookAhead: number;
+  /**
+   * Con `true` el piloto derrapa en las curvas largas (entra si el rumbo de la pista cambia más de 0,3 rad
+   * en 30 m, controla el rumbo con más ganancia para poder contravolantear, y suelta al acabar la curva).
+   * Por defecto no derrapa: los bots de los tests y de la carrera no cambian.
+   */
+  drift?: boolean;
+  /** Estado del derrape del piloto (lo escribe `botInput`): activo y lado (-1 derecha, 1 izquierda como `steer`). */
+  driftOn?: boolean;
+  driftSide?: number;
+}
+
+/** Entrada en derrape: cambio de rumbo de la pista (rad) en `DRIFT_SPAN` m, y salida por debajo de `DRIFT_EXIT`. */
+const DRIFT_ENTER = 0.3;
+const DRIFT_EXIT = 0.12;
+const DRIFT_SPAN = 30;
+const DRIFT_GAIN = 1.8;
+
+function wrapAngle(a: number): number {
+  while (a > Math.PI) a -= Math.PI * 2;
+  while (a < -Math.PI) a += Math.PI * 2;
+  return a;
 }
 
 function turnRadius(a: { x: number; z: number }, b: { x: number; z: number }, c: { x: number; z: number }) {
@@ -54,5 +75,18 @@ export function botInput(bot: BotDriver, s: KartState, track: Track): KartInput 
   while (diff < -Math.PI) diff += Math.PI * 2;
   // Rumbo positivo = izquierda = steer negativo.
   const steer = Math.max(-1, Math.min(1, -diff * (track.relief ? 3.4 : 2.5)));
-  return { steer, throttle: !brake, brake, drift: false, trick };
+  const input: KartInput = { steer, throttle: !brake, brake, drift: false, trick };
+  if (!bot.drift) return input;
+
+  // --- Capa de derrape (opcional) ---
+  const dh = wrapAngle(pointAt(track, c.distance + 8 + DRIFT_SPAN).heading - pointAt(track, c.distance + 8).heading);
+  const usable = !s.airborne && Math.abs(c.bank) < 25;
+  if (!bot.driftOn && Math.abs(dh) > DRIFT_ENTER && s.speed > KART.driftMinSpeed + 3 && usable && !brake) {
+    bot.driftOn = true;
+    bot.driftSide = dh > 0 ? -1 : 1;
+  } else if (bot.driftOn && (Math.abs(dh) < DRIFT_EXIT || s.airborne)) {
+    bot.driftOn = false;
+  }
+  if (!bot.driftOn) return input;
+  return { ...input, steer: Math.max(-1, Math.min(1, steer * DRIFT_GAIN)), drift: true, driftSide: bot.driftSide };
 }

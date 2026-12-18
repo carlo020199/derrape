@@ -4,6 +4,7 @@ import {
   collideKarts,
   createKart,
   driftLevel,
+  driftTurnRate,
   driftVisualSlip,
   giveBoost,
   hopHeight,
@@ -306,29 +307,81 @@ describe("contravolante", () => {
     expect(neutral).toBeCloseTo(KART.driftTurnBase, 1);
   });
 
-  it("contravolantear a tope no invierte el lado del derrape", () => {
+  it("contravolantear a tope nunca invierte el lado del derrape (driftDir) y solo abre un poco hacia el otro", () => {
     const s = drifting();
     run(s, hold(1), 2);
     expect(s.driftDir).toBe(1);
-    expect(turnRate(1)).toBeGreaterThan(0);
-    expect(KART.driftTurnBase).toBeGreaterThan(KART.driftTurnOpen);
+    // A tope el giro ya es negativo (abre), pero acotado a driftOpenMax · driftTurnBase.
+    expect(turnRate(1)).toBeCloseTo(-KART.driftOpenMax * KART.driftTurnBase, 2);
+    for (const steer of [-1, -0.5, 0, 0.3, 0.7, 1]) {
+      const k = drifting();
+      for (let i = 0; i < 60; i++) {
+        stepKart(k, hold(steer), PHYSICS_DT);
+        expect(k.driftDir).toBe(1);
+      }
+      const h = k.heading;
+      stepKart(k, hold(steer), PHYSICS_DT);
+      const w = (k.heading - h) / PHYSICS_DT;
+      expect(w).toBeGreaterThanOrEqual(-KART.driftOpenMax * KART.driftTurnBase - 1e-6);
+    }
+  });
+
+  it("el giro de derrape baja de forma continua con el contravolante (sin meseta) y pasa por 0", () => {
+    let prev = Infinity;
+    for (let c = 0; c <= 1.0001; c += 0.05) {
+      const w = driftTurnRate(-c);
+      expect(w).toBeLessThan(prev); // estrictamente decreciente: no hay tramo plano
+      prev = w;
+    }
+    expect(driftTurnRate(0)).toBeCloseTo(KART.driftTurnBase, 9);
+    expect(driftTurnRate(-KART.driftStraightAt)).toBeCloseTo(0, 9);
+    expect(driftTurnRate(-1)).toBeCloseTo(-KART.driftOpenMax * KART.driftTurnBase, 9);
+    expect(driftTurnRate(1)).toBeCloseTo(KART.driftTurnBase + KART.driftTurnClose, 9);
+    // Continuo en el cero del control y en el punto de recto.
+    expect(Math.abs(driftTurnRate(-1e-6) - driftTurnRate(1e-6))).toBeLessThan(1e-4);
+    expect(Math.abs(driftTurnRate(-KART.driftStraightAt - 1e-6) - driftTurnRate(-KART.driftStraightAt + 1e-6))).toBeLessThan(1e-4);
+  });
+
+  it("con el contravolante justo en driftStraightAt el kart va recto estando cruzado (rumbo < 3° en 3 s, ambos lados)", () => {
+    for (const side of [1, -1]) {
+      const s = createKart();
+      run(s, GAS, 4);
+      // side 1 = derrape a la izquierda (steer -1 al entrar).
+      run(s, { steer: -side, throttle: true, brake: false, drift: true }, KART.hopTime + 0.05);
+      expect(s.driftDir).toBe(side);
+      run(s, hold(side * KART.driftStraightAt), 1.5); // deja asentar el control
+      const h = s.heading;
+      const x0 = s.x;
+      const z0 = s.z;
+      run(s, hold(side * KART.driftStraightAt), 3);
+      expect(Math.abs(s.heading - h) * (180 / Math.PI)).toBeLessThan(3);
+      expect(s.driftDir).toBe(side);
+      // Fue recto de verdad: casi toda la distancia en el rumbo.
+      const d = Math.hypot(s.x - x0, s.z - z0);
+      expect(d).toBeGreaterThan(70);
+      expect(Math.abs((s.x - x0) * Math.cos(h) - (s.z - z0) * Math.sin(h))).toBeLessThan(2);
+    }
   });
 
   it("funciona igual con el derrape a la derecha (simétrico)", () => {
-    const s = createKart();
-    run(s, GAS, 4);
-    run(s, hold(1), KART.hopTime + 0.05);
-    expect(s.driftDir).toBe(-1);
-    run(s, hold(1), 1);
-    const h = s.heading;
-    run(s, hold(1), 0.5);
-    const close = (s.heading - h) / 0.5;
-    run(s, hold(-1), 1);
-    const h2 = s.heading;
-    run(s, hold(-1), 0.5);
-    const open = (s.heading - h2) / 0.5;
-    expect(close).toBeLessThan(open); // rumbo negativo = derecha: cerrar es más negativo
-    expect(open).toBeLessThan(0);
+    const l = createKart();
+    run(l, GAS, 4);
+    run(l, hold(-1), KART.hopTime + 0.05);
+    const r = createKart();
+    run(r, GAS, 4);
+    run(r, hold(1), KART.hopTime + 0.05);
+    expect(l.driftDir).toBe(1);
+    expect(r.driftDir).toBe(-1);
+    for (const c of [-1, -0.5, 0, 0.5, 0.77, 1]) {
+      run(l, hold(c), 1);
+      run(r, hold(-c), 1);
+      const hl = l.heading;
+      const hr = r.heading;
+      run(l, hold(c), 0.5);
+      run(r, hold(-c), 0.5);
+      expect(r.heading - hr).toBeCloseTo(-(l.heading - hl), 6);
+      expect(r.driftSlip).toBeCloseTo(-l.driftSlip, 6);
+    }
   });
 
   it("el giro se suaviza: no salta de golpe de cerrar a abrir", () => {
@@ -372,5 +425,104 @@ describe("contravolante", () => {
     expect(s.driftDir).toBe(0);
     expect(s.driftSteer).toBe(0);
     expect(s.driftZigzag).toBe(0);
+  });
+});
+
+describe("derrape V2: entrada suave, saltito, ángulo de carrocería y carga", () => {
+  const press = (steer: number): KartInput => ({ steer, throttle: true, brake: false, drift: true });
+  const fast = () => {
+    const s = createKart();
+    run(s, GAS, 6);
+    return s;
+  };
+
+  it("entrada suave: el giro sube sin saltos y llega al 90 % en 0,15–0,30 s", () => {
+    const s = fast();
+    let prev = s.heading;
+    let prevRate = 0;
+    let maxJump = 0;
+    const rates: number[] = [];
+    for (let i = 0; i < 90; i++) {
+      stepKart(s, press(-1), PHYSICS_DT);
+      const rate = (s.heading - prev) / PHYSICS_DT;
+      prev = s.heading;
+      maxJump = Math.max(maxJump, Math.abs(rate - prevRate));
+      prevRate = rate;
+      rates.push(rate);
+    }
+    expect(maxJump).toBeLessThanOrEqual(1.0);
+    const steady = rates[rates.length - 1]!;
+    const t90 = (rates.findIndex((r) => r >= 0.9 * steady) + 1) * PHYSICS_DT;
+    expect(t90).toBeGreaterThanOrEqual(0.15);
+    expect(t90).toBeLessThanOrEqual(0.3);
+  });
+
+  it("saltito: 0,30 ± 0,03 s y 0,40 ± 0,05 m, y sigue siendo solo visual (y = 0, sin aire)", () => {
+    const s = fast();
+    let steps = 0;
+    let maxH = 0;
+    do {
+      stepKart(s, press(-1), PHYSICS_DT);
+      steps++;
+      maxH = Math.max(maxH, hopHeight(s));
+      expect(s.y).toBe(0);
+      expect(s.airborne).toBe(false);
+    } while (s.hopTime > 0 && steps < 200);
+    expect(steps * PHYSICS_DT).toBeGreaterThanOrEqual(0.27);
+    expect(steps * PHYSICS_DT).toBeLessThanOrEqual(0.33);
+    expect(maxH).toBeGreaterThanOrEqual(0.35);
+    expect(maxH).toBeLessThanOrEqual(0.45);
+  });
+
+  it("ángulo de carrocería: 90 % en ≤ 0,25 s sin pasarse, no excede base+rango y vuelve a < 2° en ≤ 0,6 s al soltar", () => {
+    const s = fast();
+    const target = KART.driftSlipBase + KART.driftSlipRange; // cerrando a tope
+    let t90 = -1;
+    let max = 0;
+    for (let i = 0; i < 120; i++) {
+      stepKart(s, press(-1), PHYSICS_DT);
+      max = Math.max(max, Math.abs(s.driftSlip));
+      if (t90 < 0 && Math.abs(s.driftSlip) >= 0.9 * target) t90 = (i + 1) * PHYSICS_DT;
+    }
+    expect(t90).toBeGreaterThan(0);
+    expect(t90).toBeLessThanOrEqual(0.25);
+    expect(max).toBeLessThanOrEqual(target + 1e-9);
+    expect(max).toBeLessThanOrEqual(KART.driftSlipBase + KART.driftSlipRange + 1e-9);
+    expect(s.driftSlip).toBeGreaterThan(0); // el signo es el de driftDir
+    run(s, GAS, 0.6);
+    expect(s.driftDir).toBe(0);
+    expect(Math.abs(s.driftSlip) * (180 / Math.PI)).toBeLessThan(2);
+  });
+
+  it("el ángulo de carrocería es independiente del rumbo: con el recto cruzado sigue cruzado", () => {
+    const s = fast();
+    run(s, press(-1), KART.hopTime + 0.05);
+    run(s, press(KART.driftStraightAt), 2);
+    const deg = Math.abs(s.driftSlip) * (180 / Math.PI);
+    expect(deg).toBeGreaterThan(15);
+    expect(deg).toBeLessThan(25);
+  });
+
+  it("carga: cerrando, los niveles 1/2/3 no tardan más de lo de antes + 0,1 s; el contravolante carga a driftChargeSlow", () => {
+    const s = fast();
+    const levels: Record<number, number> = {};
+    let t = 0;
+    for (let i = 0; i < 60 * 6; i++) {
+      stepKart(s, press(-1), PHYSICS_DT);
+      t += PHYSICS_DT;
+      const l = driftLevel(s);
+      if (l > 0 && levels[l] === undefined) levels[l] = t;
+    }
+    expect(levels[1]).toBeLessThanOrEqual(1.25 + 0.1);
+    expect(levels[2]).toBeLessThanOrEqual(2.25 + 0.1);
+    expect(levels[3]).toBeLessThanOrEqual(3.25 + 0.1);
+
+    const c = fast();
+    run(c, press(-1), KART.hopTime + 0.1);
+    run(c, press(1), 1); // asienta el contravolante y deja pasar el zigzag
+    const before = c.driftCharge;
+    run(c, press(1), 1);
+    expect(c.driftCharge - before).toBeCloseTo(KART.driftChargeSlow, -1);
+    expect(KART.driftChargeSlow).toBeCloseTo(0.6 * 300, 5);
   });
 });

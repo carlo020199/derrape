@@ -37,6 +37,10 @@ export interface KartState {
   /** Último lado fuerte del contravolante (1 = cierra, -1 = abre, 0 = ninguno) y tiempo de zigzag restante (s). */
   driftSwingSide: number;
   driftZigzag: number;
+  /** Ángulo de la carrocería respecto al rumbo (rad, con el signo de `driftDir`). Visual y de red: el rumbo no cambia. */
+  driftSlip: number;
+  /** Tiempo en derrape (s): suaviza la entrada del giro. */
+  driftTime: number;
   /** Tiempo de salto restante (s). */
   hopTime: number;
   /** Duración total del salto en curso (para la curva de altura: derrape o rampa). */
@@ -106,6 +110,8 @@ export function createKart(x = 0, z = 0, heading = 0): KartState {
     driftSteer: 0,
     driftSwingSide: 0,
     driftZigzag: 0,
+    driftSlip: 0,
+    driftTime: 0,
     hopTime: 0,
     hopTotal: 0,
     driftHeld: false,
@@ -142,7 +148,10 @@ export function driftLevel(s: KartState, t: KartTuning = KART): number {
   return 0;
 }
 
-/** Ángulo visual del kart en derrape (rad), variable con el contravolante. */
+/**
+ * @deprecated El ángulo real de la carrocería es `KartState.driftSlip`. Esto solo se usa para dibujar un coche
+ * remoto cuyo mensaje no trae `slip` (cliente antiguo): da el ángulo fijo de siempre.
+ */
 export function driftVisualSlip(
   s: Pick<KartState, "driftDir" | "driftSteer">,
   _t: KartTuning = KART,
@@ -150,6 +159,19 @@ export function driftVisualSlip(
   if (s.driftDir === 0) return 0;
   const inside = Math.max(-1, Math.min(1, -s.driftSteer * s.driftDir));
   return s.driftDir * (0.44 + inside * 0.16);
+}
+
+/**
+ * Giro de trayectoria en derrape (rad/s, hacia el lado del derrape; negativo = abre hacia el otro lado) según
+ * el control `inside` (-1 contravolante a tope … 1 cerrando). Continuo y siempre decreciente al abrir:
+ * `driftTurnBase` en neutro, 0 en `-driftStraightAt` y `-driftOpenMax·driftTurnBase` a tope.
+ */
+export function driftTurnRate(inside: number, t: KartTuning = KART): number {
+  const i = Math.max(-1, Math.min(1, inside));
+  if (i >= 0) return t.driftTurnBase + t.driftTurnClose * i;
+  const a = -i;
+  if (a <= t.driftStraightAt) return t.driftTurnBase * (1 - a / t.driftStraightAt);
+  return (-t.driftOpenMax * t.driftTurnBase * (a - t.driftStraightAt)) / (1 - t.driftStraightAt);
 }
 
 /** Altura del salto (m) para dibujarlo. */
@@ -202,6 +224,7 @@ function endDrift(s: KartState, t: KartTuning, withBoost: boolean) {
   s.driftDir = 0;
   s.driftCharge = 0;
   s.driftSteer = 0;
+  s.driftTime = 0;
   s.driftSwingSide = 0;
   s.driftZigzag = 0;
 }
@@ -222,6 +245,7 @@ export function stepKart(s: KartState, input: KartInput, dt: number, t: KartTuni
     s.boostTime = 0;
     s.triTime = 0;
     s.speed = approach(s.speed, 0, ITEMS.spinDecel * dt);
+    s.driftSlip *= Math.exp(-dt / t.driftSlipTauOut);
     if (s.airborne) fly(s, dt);
     s.x += Math.sin(s.heading) * s.speed * dt;
     s.z += Math.cos(s.heading) * s.speed * dt;
@@ -257,6 +281,7 @@ export function stepKart(s: KartState, input: KartInput, dt: number, t: KartTuni
       // Girar a la izquierda (steer < 0) es rumbo positivo.
       s.driftDir = side < 0 ? 1 : -1;
       s.driftCharge = 0;
+      s.driftTime = 0;
       s.driftSteer = steer;
       s.driftSwingSide = 0;
       s.driftZigzag = 0;
@@ -313,11 +338,17 @@ export function stepKart(s: KartState, input: KartInput, dt: number, t: KartTuni
   // --- Giro ---
   let turn: number;
   if (s.driftDir !== 0) {
-    // Contravolante: el giro suavizado a favor del derrape lo cierra; en contra lo abre.
-    // El lado nunca se invierte: driftTurnOpen < driftTurnBase.
+    // Contravolante: el giro suavizado a favor del derrape lo cierra; en contra lo abre, pasa por 0 (recto cruzado)
+    // y a tope abre un poco hacia el otro lado (driftOpenMax). El lado del derrape (driftDir) no cambia.
+    s.driftTime += dt;
     s.driftSteer = approach(s.driftSteer, steer, t.driftSteerRate * dt);
     const inside = -s.driftSteer * s.driftDir; // -1 (abre) .. 1 (cierra)
-    turn = s.driftDir * (t.driftTurnBase + (inside >= 0 ? t.driftTurnClose : t.driftTurnOpen) * inside);
+    // Entrada suave: durante el saltito el giro sube de driftEntryMin a 1 (smoothstep).
+    const u = Math.min(1, s.driftTime / t.driftEntryTime);
+    turn = s.driftDir * driftTurnRate(inside, t) * (t.driftEntryMin + (1 - t.driftEntryMin) * u * u * (3 - 2 * u));
+    // El ángulo de la carrocería va aparte del rumbo.
+    const slipTarget = s.driftDir * (t.driftSlipBase + t.driftSlipRange * inside);
+    s.driftSlip += (slipTarget - s.driftSlip) * (1 - Math.exp(-dt / t.driftSlipTau));
     // Cerrar y abrir alternadamente (zigzag) acelera la carga un rato.
     const swing = inside >= t.driftZigzagThreshold ? 1 : inside <= -t.driftZigzagThreshold ? -1 : 0;
     if (swing !== 0) {
@@ -334,6 +365,7 @@ export function stepKart(s: KartState, input: KartInput, dt: number, t: KartTuni
     const low = Math.min(1, abs / t.turnFullSpeed);
     const high = 1 - (1 - t.turnAtTopSpeed) * Math.min(1, abs / t.maxSpeed);
     turn = -steer * t.turnRate * low * high * Math.sign(s.speed);
+    s.driftSlip *= Math.exp(-dt / t.driftSlipTauOut);
   }
   if (!s.airborne && s.bank !== 0 && turn !== 0 && Math.sign(turn) === Math.sign(s.bank)) {
     turn *= 1 + BANK.turnBonus * Math.sin(Math.abs((s.bank * Math.PI) / 180));

@@ -44,7 +44,6 @@ import {
   updateProgress,
   useItem,
   type BotDriver,
-  driftVisualSlip,
   type CountdownMessage,
   type ItemEvent,
   type ItemEventsMessage,
@@ -63,6 +62,9 @@ import {
 } from "@derrape/shared";
 import { sfx } from "../audio/sfx";
 import { readInput } from "../input";
+import { bodySlip } from "./driftVisual";
+import { fluidez } from "../input/fluidez";
+import { settings } from "../ui/settings";
 import { readKeyboard } from "../input/keyboard";
 import { showTouchHint, takeItemAction, touch } from "../input/touch";
 import { INTERP_DELAY, ItemsBuffer, SnapshotBuffer } from "../net/interpolation";
@@ -367,6 +369,8 @@ export function createRaceSession(view: GameView, opts: SessionOptions): RaceSes
   const countdownEl = $<HTMLDivElement>("#countdown");
   const wrongWayEl = $<HTMLDivElement>("#wrong-way");
   const fpsLabel = $<HTMLDivElement>("#fps");
+  const metricsLabel = $<HTMLDivElement>("#fluidez");
+  fluidez.reset();
 
   function resetLocals() {
     locals.forEach((r) => {
@@ -640,6 +644,7 @@ export function createRaceSession(view: GameView, opts: SessionOptions): RaceSes
       hop: hopHeight(s),
       y: player.y,
       vy: s.vy,
+      slip: Math.round(s.driftSlip * 1000) / 1000,
       boosting: isBoosting(s),
       spinning: s.spinTime > 0,
       shield: s.shieldTime > 0,
@@ -668,7 +673,7 @@ export function createRaceSession(view: GameView, opts: SessionOptions): RaceSes
 
   const idle = { steer: 0, throttle: false, brake: false, drift: false };
   function stepPhysics() {
-    const input = phase !== "countdown" && player.stall <= 0 && !paused ? readInput() : idle;
+    const input = phase !== "countdown" && player.stall <= 0 && !paused ? readInput(player.race.state.driftDir !== 0) : idle;
     for (const r of locals) {
       const s = r.race.state;
       Object.assign(r.prev, s);
@@ -802,6 +807,9 @@ export function createRaceSession(view: GameView, opts: SessionOptions): RaceSes
     view: {
       driftDir: number;
       driftSteer?: number;
+      /** Ángulo real de la carrocería (rad). Si falta, el ángulo fijo de siempre. `slipSmooth`: llega ya suavizado (jugador local). */
+      slip?: number;
+      slipSmooth?: boolean;
       level: number;
       spinning: boolean;
       boosting: boolean;
@@ -819,8 +827,9 @@ export function createRaceSession(view: GameView, opts: SessionOptions): RaceSes
     // Orientación final del kart ANTES de pintar el fuego: si no, las llamas salen con la pose sin
     // suavizar ni peraltar y barren alrededor del escape en cada curva.
     orientKart(m.root, r, heading, tilt.pitch, tilt.bank, dt);
-    const slip = driftVisualSlip({ driftDir: view.driftDir, driftSteer: view.driftSteer ?? 0 });
-    r.driftVisual += (slip - r.driftVisual) * Math.min(1, dt * 10);
+    // El ángulo real viene del modelo (jugador local: ya suavizado) o de la red; sin él, el ángulo fijo de siempre.
+    const slip = bodySlip(view);
+    r.driftVisual = view.slipSmooth ? slip : r.driftVisual + (slip - r.driftVisual) * Math.min(1, dt * 10);
     // Trompo: dos vueltas completas mientras dura.
     r.spinVisual = view.spinning ? r.spinVisual + dt * Math.PI * 4 : 0;
     m.body.rotation.y = r.driftVisual + r.spinVisual;
@@ -876,7 +885,7 @@ export function createRaceSession(view: GameView, opts: SessionOptions): RaceSes
         s.z,
         s.heading,
         { pitch, bank: air ? 0 : (rem.bank * Math.PI) / 180 },
-        { driftDir: s.driftDir, level: s.driftLevel, spinning: s.spinning, boosting: s.boosting, shield: s.shield, shieldLeft: 8, finished: rem.finished },
+        { driftDir: s.driftDir, slip: s.slip, level: s.driftLevel, spinning: s.spinning, boosting: s.boosting, shield: s.shield, shieldLeft: 8, finished: rem.finished },
         dt,
         time,
       );
@@ -1001,6 +1010,9 @@ export function createRaceSession(view: GameView, opts: SessionOptions): RaceSes
           : {
               driftDir: s.driftDir,
               driftSteer: s.driftSteer,
+              slip: s.driftSlip,
+              // El modelo ya lo suaviza (constante de tiempo propia): no se suaviza otra vez al dibujar.
+              slipSmooth: true,
               level: driftLevel(s),
               spinning: s.spinTime > 0,
               boosting: isBoosting(s),
@@ -1097,10 +1109,12 @@ export function createRaceSession(view: GameView, opts: SessionOptions): RaceSes
       return;
     }
     frames++;
+    fluidez.frame(now);
     if (now - fpsStart >= 500) {
       const fps = (frames * 1000) / (now - fpsStart);
       if (!(fotoPr > 0)) quality.report(fps, (now - fpsStart) / 1000);
       fpsLabel.textContent = `${Math.round(fps)} fps · x${quality.pixelRatio}`;
+      if (settings.showMetrics) metricsLabel.textContent = fluidez.text();
       frames = 0;
       fpsStart = now;
     }

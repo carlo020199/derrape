@@ -101,6 +101,11 @@ export interface NetKartState {
   y?: number;
   /** Velocidad vertical (m/s), para interpolar el vuelo. */
   vy?: number;
+  /**
+   * Ángulo de la carrocería respecto al rumbo (rad, con el signo de `driftDir`), acotado a [-1, 1].
+   * Si falta (cliente antiguo), quien dibuja usa el ángulo fijo de siempre (`driftVisualSlip`).
+   */
+  slip?: number;
   boosting: boolean;
   spinning: boolean;
   shield: boolean;

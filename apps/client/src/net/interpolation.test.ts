@@ -25,6 +25,28 @@ describe("interpolación", () => {
     expect(b.sample(1025)!.x).toBeCloseTo(0.5);
   });
 
+  it("interpola el ángulo de carrocería `slip` sin saltos", () => {
+    const b = new SnapshotBuffer();
+    b.push(1000, s(0, { driftDir: 1, slip: 0.2 }));
+    b.push(1050, s(1, { driftDir: 1, slip: 0.6 }));
+    const vals = [1000, 1010, 1020, 1030, 1040, 1050].map((t) => b.sample(t)!.slip!);
+    expect(vals[0]).toBeCloseTo(0.2);
+    expect(vals[5]).toBeCloseTo(0.6);
+    for (let i = 1; i < vals.length; i++) expect(vals[i]! - vals[i - 1]!).toBeCloseTo(0.08, 5);
+  });
+
+  it("compatible con clientes antiguos: sin `slip` sigue sin `slip` (el cliente usa el ángulo por defecto)", () => {
+    const b = new SnapshotBuffer();
+    b.push(1000, s(0, { driftDir: 1 }));
+    b.push(1050, s(1, { driftDir: 1 }));
+    expect(b.sample(1025)!.slip).toBeUndefined();
+    // Mezcla de uno antiguo y uno nuevo: no inventa un valor a medias.
+    const c = new SnapshotBuffer();
+    c.push(1000, s(0, { driftDir: 1 }));
+    c.push(1050, s(1, { driftDir: 1, slip: 0.4 }));
+    expect(c.sample(1025)!.slip).toBe(0.4);
+  });
+
   it("ignora instantáneas desordenadas", () => {
     const b = new SnapshotBuffer();
     b.push(1000, s(0));

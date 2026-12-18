@@ -1,0 +1,75 @@
+{
+  "saltito": {
+    "duracionS": 0.367,
+    "pasos": 22,
+    "alturaMaxM": 0.65,
+    "yFisicaMax": 0,
+    "aire": false
+  },
+  "giroEstacionario_rad_s": {
+    "cierra": 3.1,
+    "neutro": 2,
+    "contra_0_5": 1.45,
+    "contra_0_7": 1.23,
+    "contra_1": 0.9
+  },
+  "rectoCruzado": {
+    "contra_1": {
+      "giroGrados3s": 154.7,
+      "lateralM": 54,
+      "adelanteM": 11.7,
+      "sigueDerrapando": true,
+      "anguloCarroceriaGrados": 0
+    },
+    "contra_0_77": {
+      "giroGrados3s": 198.2,
+      "lateralM": 43,
+      "adelanteM": -7.3,
+      "sigueDerrapando": true,
+      "anguloCarroceriaGrados": 0
+    },
+    "contra_0_7": {
+      "giroGrados3s": 211.4,
+      "lateralM": 38.3,
+      "adelanteM": -11.2,
+      "sigueDerrapando": true,
+      "anguloCarroceriaGrados": 0
+    }
+  },
+  "entrada": {
+    "maxSaltoGiro_rad_s_por_paso": 3.1,
+    "tiempoA90pcGiroS": 0.02,
+    "rumboGiradoDuranteSaltitoGrados": 65.1
+  },
+  "anguloCarroceria_grados_cada100ms": "no existe (solo dibujo)",
+  "cargaNivelesS": {
+    "cierra": {
+      "1": 1.25,
+      "2": 2.25,
+      "3": 3.25
+    },
+    "neutro": {
+      "1": 1.4,
+      "2": 2.65,
+      "3": 3.9
+    },
+    "contravolante": {
+      "1": 1.27,
+      "2": 2.52,
+      "3": 3.77
+    }
+  },
+  "entradaTactil": {
+    "steerRangePx": 90,
+    "deadZone": 0.06,
+    "driftTrigger": 0.6,
+    "pxParaDerrape": 54,
+    "saltoAlSalirZonaMuerta": 0.067
+  },
+  "tuning": {
+    "hopTime": 0.36,
+    "hopHeight": 0.65,
+    "driftTurnBase": 2,
+    "driftTurnClose": 1.1
+  }
+}

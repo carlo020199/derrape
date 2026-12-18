@@ -72,6 +72,8 @@ export function respawnKart(s: KartState, p: LapProgress, track: Track): void {
   s.speed = 0;
   s.driftDir = 0;
   s.driftCharge = 0;
+  s.driftSlip = 0;
+  s.driftTime = 0;
   s.hopTime = 0;
   s.hopTotal = 0;
   s.spinTime = 0;
