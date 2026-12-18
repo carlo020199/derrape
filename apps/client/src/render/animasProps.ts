@@ -502,6 +502,8 @@ export const ORILLA_LAGUNA: readonly OrillaArbol[] = [
   [268, -31, 0, 1.6],
   [250, -16, 2, 1.4],
   [259, -23, 2, 1.7],
+  // c-curva-valla (330 m): árbol pequeño en el 15 % derecho (antes agua, un poste de valla y la colina).
+  [362, -19, 0, 1.3],
 ];
 
 /**
@@ -633,12 +635,18 @@ export function createTrees(track: Track, height: (x: number, z: number) => numb
   if (mounds) for (const t of inWater) slots.push({ x: t.x, y: t.y, z: t.z, model: MOUND_MODEL, s: 1, rot: t.rot });
   const m = new THREE.Matrix4();
   const up = new THREE.Vector3(0, 1, 0);
+  // Copas (x, z, radio) para oscurecer el agua bajo los árboles: sin montículos y sin modelos de relleno sin copa conocida.
+  const sombras: [number, number, number][] = slots.filter((s) => s.model < TREE_R.length).map((s) => [s.x, s.z, TREE_R[s.model]! * s.s]);
   const byModel = geos.map((_, model) =>
     slots.filter((s) => s.model === model).map((s) => m.clone().compose(new THREE.Vector3(s.x, s.y, s.z), new THREE.Quaternion().setFromAxisAngle(up, s.rot), new THREE.Vector3(s.s, s.s, s.s))),
   );
-  if (useTreeBatching()) return [batchedTrees(geos, byModel, mat)];
-  if (treeFallbackMode() === "recortados") return geos.flatMap((geo, model) => croppedInstances(geo, mat, byModel[model]!, `arboles-${model + 1}`));
-  return geos.flatMap((geo, model) => instancedByCell(geo, mat, byModel[model]!, `arboles-${model + 1}`, TREE_CELLS[model] ?? CELL));
+  const meshes = useTreeBatching()
+    ? [batchedTrees(geos, byModel, mat)]
+    : treeFallbackMode() === "recortados"
+      ? geos.flatMap((geo, model) => croppedInstances(geo, mat, byModel[model]!, `arboles-${model + 1}`))
+      : geos.flatMap((geo, model) => instancedByCell(geo, mat, byModel[model]!, `arboles-${model + 1}`, TREE_CELLS[model] ?? CELL));
+  if (meshes[0]) meshes[0].userData.sombras = sombras;
+  return meshes;
 }
 
 /**

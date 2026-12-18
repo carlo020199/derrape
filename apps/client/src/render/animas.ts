@@ -787,6 +787,7 @@ void main() {
 export const WATER_FRAG = /* glsl */ `
 uniform float uTime;
 uniform float uFocalPx;
+uniform vec3 uCopas[24]; // x, z y radio de copa de los árboles sobre el agua (radio 0 = sin usar)
 varying float vDepth;
 varying float vEdge;
 varying float vShore;
@@ -822,6 +823,15 @@ void main() {
   // Una sola onda de #3FF2C8 dentro del centro, de borde suave (toon sin escalón de píxel), para que el lago ancho no sea una losa lisa.
   float w = sin((vXZ.x * 0.35 + vXZ.y * 0.28) + n * 6.0 - uTime * 1.3);
   col = mix(col, mid, smoothstep(0.7, 0.78, w * 0.5 + 0.5) * smoothstep(0.2, 0.4, t));
+  // Pulido-09 (C3): el centro del agua baja un 24 % (la media de la imagen baja ~15 %; sale del degradado por profundidad, así que no hay escalones) y bajo las copas
+  // baja hasta un 38 % más, con borde suave. El anillo de orilla y la espuma se pintan después y no se tocan.
+  col *= mix(1.0, 0.76, smoothstep(0.3, 0.8, t));
+  float sombra = 0.0;
+  for (int i = 0; i < 24; i++) {
+    vec3 c = uCopas[i];
+    sombra = max(sombra, c.z > 0.0 ? 1.0 - smoothstep(0.4 * c.z, 1.15 * c.z, length(vXZ - c.xy)) : 0.0);
+  }
+  col *= 1.0 - 0.38 * sombra;
   // Anillo de orilla: #1FA896 de 0,3 m medidos desde la línea de contacto, con borde suave de 1 px.
   float soft = 1.0 / max(pxPerM, 1.0);
   col = mix(col, shore, 1.0 - smoothstep(0.3 - soft, 0.3 + soft, vShore));
@@ -839,7 +849,7 @@ void main() {
 
 function lagoonMaterial() {
   return new THREE.ShaderMaterial({
-    uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uTime: { value: 0 }, uFocalPx: { value: 844 } }]),
+    uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uTime: { value: 0 }, uFocalPx: { value: 844 }, uCopas: { value: Array.from({ length: 24 }, () => new THREE.Vector3()) } }]),
     vertexShader: WATER_VERT,
     fragmentShader: WATER_FRAG,
     fog: true,
@@ -1180,7 +1190,13 @@ export function decorateAnimas(scene: THREE.Object3D, track: Track, def: TrackDe
       Math.hypot(x - towerFoot.x, z - towerFoot.z) < 30 || [-16, 20, 60, 100].some((d) => distanceToSegment(x, z, pointAt(track, d), towerFoot) < 14),
       def.id === "laguna-de-las-animas" ? ORILLA_LAGUNA : [],
       def.id === "laguna-de-las-animas", // montículos bajo los árboles del agua (pulido-09)
-    )) scene.add(mesh);
+    )) {
+      scene.add(mesh);
+      // Copas que dan sombra al agua: las que caen sobre ella o a menos de su radio de la orilla, las 24 más cercanas al centro de la laguna.
+      const copas = (mesh.userData.sombras as [number, number, number][] | undefined) ?? [];
+      const sobreAgua = copas.filter(([x, z, r]) => lagoonDistance(shape, x, z).d < r * 0.8 && Math.hypot(x - spot.x, z - spot.z) < 400);
+      sobreAgua.slice(0, 24).forEach(([x, z, r], i) => (waterMat.uniforms.uCopas!.value as THREE.Vector3[])[i]!.set(x, z, r * 1.0));
+    }
     for (const mesh of createRocks(track, height, (x, z) => lagoonDistance(shape, x, z).d > 8)) scene.add(mesh);
     const lanterns = createLanterns(track, height, { x: shape.mid.x, z: shape.mid.z, y: waterY, rx: shape.rx, rz: shape.rz }, 30, def.id === "laguna-de-las-animas" ? LAP_MOVER_LAGUNA : {}, def.id === "laguna-de-las-animas" ? PISTA_MOVER_LAGUNA : {});
     scene.add(lanterns.bodies, lanterns.halos);
