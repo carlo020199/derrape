@@ -164,14 +164,19 @@ export function driftVisualSlip(
 /**
  * Giro de trayectoria en derrape (rad/s, hacia el lado del derrape; negativo = abre hacia el otro lado) según
  * el control `inside` (-1 contravolante a tope … 1 cerrando). Continuo y siempre decreciente al abrir:
- * `driftTurnBase` en neutro, 0 en `-driftStraightAt` y `-driftOpenMax·driftTurnBase` a tope.
+ * `driftTurnBase` en neutro, 0 en `-driftStraightAt` (con pendiente nula, cúbica) y `-driftOpenMax·driftTurnBase` a tope.
  */
 export function driftTurnRate(inside: number, t: KartTuning = KART): number {
   const i = Math.max(-1, Math.min(1, inside));
   if (i >= 0) return t.driftTurnBase + t.driftTurnClose * i;
   const a = -i;
-  if (a <= t.driftStraightAt) return t.driftTurnBase * (1 - a / t.driftStraightAt);
-  return (-t.driftOpenMax * t.driftTurnBase * (a - t.driftStraightAt)) / (1 - t.driftStraightAt);
+  const S = t.driftStraightAt;
+  if (a <= S) {
+    const r = 1 - a / S;
+    return t.driftTurnBase * r * r * r; // pendiente nula en S: banda ancha de recto cruzado
+  }
+  const q = (a - S) / (1 - S);
+  return -t.driftOpenMax * t.driftTurnBase * q * q * (3 - 2 * q);
 }
 
 /** Altura del salto (m) para dibujarlo. */

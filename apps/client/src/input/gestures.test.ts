@@ -115,7 +115,7 @@ describe("derrape por arrastre", () => {
     expect(g.driftSide).toBe(0);
   });
 
-  it("contravolante remapeado: el neutro está en el disparo, 13 px del origen ≈ -0,7, el origen = -1 y el rango = +1", () => {
+  it("contravolante remapeado: el neutro está en el disparo, el origen cae en la zona de recto cruzado y a tope pasado el origen", () => {
     for (const side of [-1, 1]) {
       const trig = TOUCH.driftTrigger * TOUCH.steerRange;
       const { g, t } = armed(side);
@@ -124,22 +124,23 @@ describe("derrape por arrastre", () => {
         g.move(200 + side * px, 500, t + 1);
         return g.inside;
       };
-      expect(mover(trig * 0.3)).toBeCloseTo(-0.7, 2); // ≈ 13 px con steerRange 80
-      expect(mover(0)).toBeCloseTo(-1, 5);
+      const k = trig + TOUCH.driftCounterRange * TOUCH.steerRange;
+      expect(mover(0)).toBeCloseTo(-TOUCH.driftTrigger / (TOUCH.driftTrigger + TOUCH.driftCounterRange), 5); // origen ≈ -0,55
+      expect(mover(0)).toBeLessThan(-0.5);
+      expect(mover(0)).toBeGreaterThan(-0.65); // cerca de -driftStraightAt: recto cruzado
+      expect(mover(-TOUCH.driftCounterRange * TOUCH.steerRange)).toBeCloseTo(-1, 5);
       expect(mover(TOUCH.steerRange)).toBeCloseTo(1, 5);
       expect(mover(trig)).toBeCloseTo(0, 5);
-      // Más cerca que el origen (al otro lado): sigue en -1.
-      expect(mover(-20)).toBe(-1);
+      expect(mover(-k)).toBe(-1); // más allá: sigue en -1
     }
   });
 
   it("el `steer` que llega al kart en derrape es el contravolante: contrario al lado del derrape cuando abre", () => {
     const side = -1; // izquierda: steer < 0 cierra
     const { g, t } = armed(side);
-    const trig = TOUCH.driftTrigger * TOUCH.steerRange;
-    g.move(200 + side * trig * 0.3, 500, t + FRAME);
+    g.move(200 + side * -TOUCH.driftCounterRange * TOUCH.steerRange, 500, t + FRAME);
     settle(g, t + FRAME, 600);
-    expect(g.steer).toBeGreaterThan(0.6); // de entrada hacia el lado contrario (derecha)
+    expect(g.steer).toBeGreaterThan(0.9); // de entrada hacia el lado contrario (derecha)
     g.move(200 + side * TOUCH.steerRange, 500, t + 2000);
     settle(g, t + 2000, 600);
     expect(g.steer).toBeCloseTo(-1, 2); // cerrando a tope = hacia el lado del derrape

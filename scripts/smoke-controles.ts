@@ -1,5 +1,5 @@
 // Smoke de los controles V2 en móvil 390×844 con un dedo simulado (CDP): arrastrar para girar, quedarse lejos para derrapar,
-// volver hacia el origen (contravolante / recto cruzado) y soltar. Vigila los errores de consola.
+// volver al origen (contravolante / recto cruzado) y soltar. Vigila los errores de consola.
 //
 // Uso (con el cliente en marcha: `npm run dev -w @derrape/client`):
 //   npx tsx scripts/smoke-controles.ts [urlBase] [pista]
@@ -42,8 +42,7 @@ await page.waitForTimeout(600);
 const girando = await kart();
 log.giroSuave = { driftDir: girando.driftDir, driftSteer: f(girando.driftSteer) };
 
-// Derrape: arrastrar a 60 px (> 44 px de disparo), quedarse un instante y volver hacia el origen (contravolante) a 13 px.
-// Se muestrea el kart cada ~40 ms: con WebGL por software el derrape puede acabar (muro) antes de poder mirarlo después.
+// Derrape: arrastrar a 60 px (> 44 px de disparo), quedarse un instante y volver al origen (0 px = recto cruzado).
 const muestras: { dir: number; slip: number; speed: number; h: number }[] = [];
 const muestrea = async (ms: number) => {
   for (let t = 0; t < ms; t += 40) {
@@ -54,8 +53,8 @@ const muestrea = async (ms: number) => {
 };
 for (let px = 25; px <= 60; px += 7) { await touch("touchMove", 195 + px); await page.waitForTimeout(25); }
 await muestrea(400);
-for (let px = 60; px >= 13; px -= 6) { await touch("touchMove", 195 + px); await page.waitForTimeout(25); }
-await touch("touchMove", 195 + 13);
+for (let px = 60; px >= 0; px -= 6) { await touch("touchMove", 195 + px); await page.waitForTimeout(25); }
+await touch("touchMove", 195);
 await muestrea(1500);
 const enDerrape = muestras.filter((m) => m.dir !== 0);
 log.derrape = {

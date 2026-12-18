@@ -145,7 +145,35 @@ const out: Record<string, unknown> = {};
   };
 }
 
-out.tuning = { hopTime: KART.hopTime, hopHeight: KART.hopHeight, driftTurnBase: KART.driftTurnBase, driftTurnClose: KART.driftTurnClose };
+// 8. Franja de recto cruzado: px del dedo (respecto al origen, derrape a la derecha) con |giro en 3 s| <= 10°
+{
+  const FR = 1000 / 60;
+  const giro3s = (px: number) => {
+    const s = fast();
+    const g = new FingerGesture(200, 500, 0);
+    let now = 0;
+    const paso = (x: number, wantDrift: boolean) => {
+      now += FR;
+      g.move(200 + x, 500, now);
+      stepKart(s, base({ drift: wantDrift && g.driftSide !== 0, steer: g.driftSide !== 0 ? g.steer : g.plainSteer, driftSide: g.driftSide }), DT);
+    };
+    const trig = TOUCH.driftTrigger * TOUCH.steerRange;
+    for (let i = 0; i < 90; i++) paso(Math.min(trig + 8, (i / 60) * (trig + 8)), true);
+    for (let i = 0; i < 90; i++) paso(px, true);
+    const h0 = s.heading;
+    for (let i = 0; i < 180; i++) paso(px, true);
+    return s.driftDir === 0 ? NaN : Math.abs(deg(s.heading - h0));
+  };
+  let minPx = Infinity, maxPx = -Infinity;
+  for (let px = -TOUCH.driftCounterRange * TOUCH.steerRange - 10; px <= trigPx(); px += 0.5) {
+    if (giro3s(px) <= 10) { minPx = Math.min(minPx, px); maxPx = Math.max(maxPx, px); }
+  }
+  out.franjaRectoCruzadoPx = { minPx, maxPx, anchoPx: f(maxPx - minPx, 1) };
+  out.contravolanteTope = { dedoPx: -TOUCH.driftCounterRange * TOUCH.steerRange, giroGrados3s: f(giro3s(-TOUCH.driftCounterRange * TOUCH.steerRange), 1) };
+}
+function trigPx() { return TOUCH.driftTrigger * TOUCH.steerRange; }
+
+out.tuning = { hopTime: KART.hopTime, hopHeight: KART.hopHeight, driftTurnBase: KART.driftTurnBase, driftTurnClose: KART.driftTurnClose, driftStraightAt: KART.driftStraightAt, driftOpenMax: KART.driftOpenMax, driftSlipBase: KART.driftSlipBase, driftSlipRange: KART.driftSlipRange, driftCounterRange: TOUCH.driftCounterRange };
 
 const json = JSON.stringify(out, null, 2);
 const dest = process.argv[2];

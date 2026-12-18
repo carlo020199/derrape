@@ -85,13 +85,14 @@ export class FingerGesture {
 
   /**
    * Control dentro del derrape, -1 (contravolante a tope) .. 1 (cerrando a tope); 0 si no hay derrape.
-   * El neutro está en el punto de disparo: más cerca del origen abre, más lejos cierra.
+   * El neutro está en el punto de disparo: más cerca del origen abre, más lejos cierra. El origen cae en la zona de
+   * recto cruzado y contravolante a tope está `driftCounterRange` pasado el origen, al lado contrario.
    */
   get inside(): number {
     if (this.driftSide === 0) return 0;
     const u = (this.driftSide * (this.lastX - this.originX)) / this.t.steerRange;
     const trig = this.t.driftTrigger;
-    const v = u < trig ? (u - trig) / trig : (u - trig) / (1 - trig);
+    const v = u < trig ? (u - trig) / (trig + this.t.driftCounterRange) : (u - trig) / (1 - trig);
     return Math.max(-1, Math.min(1, v));
   }
 

@@ -363,6 +363,44 @@ describe("contravolante", () => {
     }
   });
 
+  it("contravolante a tope abre poco: < 25° en 3 s (≈ 15°–22°) y el derrape no cambia de lado", () => {
+    const s = drifting();
+    run(s, hold(1), 1.5);
+    const h = s.heading;
+    run(s, hold(1), 3);
+    const grados = ((h - s.heading) * 180) / Math.PI;
+    expect(grados).toBeGreaterThan(15);
+    expect(grados).toBeLessThan(25);
+    expect(s.driftDir).toBe(1);
+  });
+
+  it("hay una banda cómoda de recto cruzado: |giro| ≤ 0,05 rad/s en al menos 0,3 de recorrido del control", () => {
+    let ancho = 0;
+    for (let c = 0; c <= 1; c += 0.001) if (Math.abs(driftTurnRate(-c)) <= 0.05) ancho += 0.001;
+    expect(ancho).toBeGreaterThan(0.3);
+    expect(Math.abs(driftTurnRate(-KART.driftStraightAt))).toBeLessThan(1e-9);
+  });
+
+  it("el ángulo de carrocería sigue cruzado (26°–30°) yendo recto cruzado y con contravolante a tope", () => {
+    for (const [c, min, max] of [[KART.driftStraightAt, 26.5, 30], [1, 25, 30]] as const) {
+      const s = drifting();
+      run(s, hold(c), 2);
+      const g = Math.abs(s.driftSlip) * (180 / Math.PI);
+      expect(g).toBeGreaterThan(min);
+      expect(g).toBeLessThan(max);
+    }
+  });
+
+  it("driftTurnRate es continuo y monótono decreciente al abrir (incluida la unión en -driftStraightAt)", () => {
+    let prev = driftTurnRate(1);
+    for (let i = 1; i <= 2000; i++) {
+      const w = driftTurnRate(1 - i / 1000);
+      expect(w).toBeLessThanOrEqual(prev + 1e-12);
+      expect(Math.abs(w - prev)).toBeLessThan(0.02);
+      prev = w;
+    }
+  });
+
   it("funciona igual con el derrape a la derecha (simétrico)", () => {
     const l = createKart();
     run(l, GAS, 4);
@@ -499,8 +537,8 @@ describe("derrape V2: entrada suave, saltito, ángulo de carrocería y carga", (
     run(s, press(-1), KART.hopTime + 0.05);
     run(s, press(KART.driftStraightAt), 2);
     const deg = Math.abs(s.driftSlip) * (180 / Math.PI);
-    expect(deg).toBeGreaterThan(15);
-    expect(deg).toBeLessThan(25);
+    expect(deg).toBeGreaterThan(26);
+    expect(deg).toBeLessThan(30);
   });
 
   it("carga: cerrando, los niveles 1/2/3 no tardan más de lo de antes + 0,1 s; el contravolante carga a driftChargeSlow", () => {
