@@ -16,7 +16,7 @@ Resultado según la regla del encargo: **HECHO con nota** (faltan Hydrogen —42
 | b-eje | 2,54 → 2,19 | 52/91 726 → 49/90 220 |
 | b-recta-campanario | 8,12 → 6,89 | 51/78 982 → 48/79 540 |
 | c-curva-valla | 11,74 → 10,68 | 47/70 254 → 44/68 748 |
-- Brillo medio del agua medido con un factor intermedio (0,82): d −10 %, b-eje −14 %. **No remedí el brillo con el factor final 0,76** (se espera algo más de bajada).
+- Brillo medio de los píxeles de agua, antes → final (factor 0,76; capturas y metricas.json de `docs/screenshots/release1/` son de la versión final): d-laguna 163,5 → 143,2 (−12,4 %), d-eje 155,3 → 137,8 (−11,3 %), b-eje 166,3 → 140,5 (−15,5 %), b-recta 175,7 → 144,3 (−17,9 %). Objetivo −15 %: b lo cumple; d queda 3 puntos corto (la media incluye orilla y zonas ya oscuras).
 - C3 pasa (b 6,89 %, d 8,43 %; umbral 6 % en a, b o d). El margen de b es más estrecho.
 - c, banda del 15 % derecho: agua 25,3 % → 11,3 %; árbol visible en el borde derecho sin tapar pista ni karts.
 - C10: máx. 51 llamadas / 90 220 triángulos en las tomas medidas (límite 60 / 95 000).
