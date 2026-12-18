@@ -1,12 +1,12 @@
 {
-  "fecha": "2026-12-18T00:33:01.587Z",
+  "fecha": "2026-12-18T00:47:57.386Z",
   "personaje": "calavera-chispas",
   "kart": "medianoche",
   "a-salida": {
     "c2_moradoPct": 86.94,
     "c2_casiNegroPct": 1.03,
-    "c3_lagunaPct": 1.61,
-    "c3_lagunaTercioMedioSuperiorPct": 1.01,
+    "c3_lagunaPct": 1.58,
+    "c3_lagunaTercioMedioSuperiorPct": 0.98,
     "c7_bloquesPlanosPctDelTerrenoVisible": 11.98,
     "c7_regionPlanaMayorPctPantalla": 4.36,
     "c7_bloquesPlanosRelativoPct": 0,
@@ -22,7 +22,7 @@
       "planosPct": 18.75,
       "bloquesBanda": 10,
       "planosBandaPct": 10,
-      "aguaBandaPct": 17.38
+      "aguaBandaPct": 17.32
     },
     "ancho": 780,
     "alto": 1688,
@@ -43,13 +43,13 @@
       "calls": 48,
       "triangles": 86536
     },
-    "msPorFotogramaSoftware": 141.2
+    "msPorFotogramaSoftware": 150.7
   },
   "b-recta-campanario": {
     "c2_moradoPct": 80.22,
     "c2_casiNegroPct": 1.01,
-    "c3_lagunaPct": 6.89,
-    "c3_lagunaTercioMedioSuperiorPct": 5.91,
+    "c3_lagunaPct": 6.79,
+    "c3_lagunaTercioMedioSuperiorPct": 5.82,
     "c7_bloquesPlanosPctDelTerrenoVisible": 21.35,
     "c7_regionPlanaMayorPctPantalla": 5.91,
     "c7_bloquesPlanosRelativoPct": 12.5,
@@ -58,14 +58,14 @@
       "planosPct": 25,
       "bloquesBanda": 10,
       "planosBandaPct": 0,
-      "aguaBandaPct": 7.3
+      "aguaBandaPct": 6.85
     },
     "c7_lateralDer": {
       "bloques": 32,
       "planosPct": 40.63,
       "bloquesBanda": 10,
       "planosBandaPct": 20,
-      "aguaBandaPct": 59.8
+      "aguaBandaPct": 59.63
     },
     "ancho": 780,
     "alto": 1688,
@@ -86,13 +86,13 @@
       "calls": 48,
       "triangles": 79540
     },
-    "msPorFotogramaSoftware": 130.7
+    "msPorFotogramaSoftware": 134.3
   },
   "c-curva-valla": {
-    "c2_moradoPct": 74.37,
+    "c2_moradoPct": 74.54,
     "c2_casiNegroPct": 0.81,
-    "c3_lagunaPct": 10.68,
-    "c3_lagunaTercioMedioSuperiorPct": 1.72,
+    "c3_lagunaPct": 10.45,
+    "c3_lagunaTercioMedioSuperiorPct": 1.48,
     "c7_bloquesPlanosPctDelTerrenoVisible": 12.5,
     "c7_regionPlanaMayorPctPantalla": 4.98,
     "c7_bloquesPlanosRelativoPct": 2.6,
@@ -108,7 +108,7 @@
       "planosPct": 28.13,
       "bloquesBanda": 10,
       "planosBandaPct": 10,
-      "aguaBandaPct": 11.25
+      "aguaBandaPct": 5.68
     },
     "ancho": 780,
     "alto": 1688,
@@ -129,15 +129,15 @@
       "calls": 44,
       "triangles": 68748
     },
-    "msPorFotogramaSoftware": 135.1
+    "msPorFotogramaSoftware": 134.6
   },
   "d-laguna": {
     "c2_moradoPct": 86.41,
     "c2_casiNegroPct": 1.31,
-    "c3_lagunaPct": 8.43,
-    "c3_lagunaTercioMedioSuperiorPct": 8.09,
-    "c7_bloquesPlanosPctDelTerrenoVisible": 14.06,
-    "c7_regionPlanaMayorPctPantalla": 2.8,
+    "c3_lagunaPct": 8.41,
+    "c3_lagunaTercioMedioSuperiorPct": 8.08,
+    "c7_bloquesPlanosPctDelTerrenoVisible": 13.02,
+    "c7_regionPlanaMayorPctPantalla": 2.18,
     "c7_bloquesPlanosRelativoPct": 2.6,
     "c7_lateralIzq": {
       "bloques": 32,
@@ -151,7 +151,7 @@
       "planosPct": 28.13,
       "bloquesBanda": 10,
       "planosBandaPct": 50,
-      "aguaBandaPct": 54.53
+      "aguaBandaPct": 54.31
     },
     "ancho": 780,
     "alto": 1688,
@@ -172,13 +172,13 @@
       "calls": 44,
       "triangles": 64916
     },
-    "msPorFotogramaSoftware": 111.5
+    "msPorFotogramaSoftware": 114.1
   },
   "e-frontal": {
     "c2_moradoPct": 88.02,
     "c2_casiNegroPct": 4.78,
-    "c3_lagunaPct": 1.27,
-    "c3_lagunaTercioMedioSuperiorPct": 1.25,
+    "c3_lagunaPct": 1.26,
+    "c3_lagunaTercioMedioSuperiorPct": 1.24,
     "c7_bloquesPlanosPctDelTerrenoVisible": 19.79,
     "c7_regionPlanaMayorPctPantalla": 4.67,
     "c7_bloquesPlanosRelativoPct": 4.69,
@@ -187,14 +187,14 @@
       "planosPct": 6.25,
       "bloquesBanda": 10,
       "planosBandaPct": 0,
-      "aguaBandaPct": 18.44
+      "aguaBandaPct": 18.4
     },
     "c7_lateralDer": {
       "bloques": 32,
       "planosPct": 15.63,
       "bloquesBanda": 10,
       "planosBandaPct": 0,
-      "aguaBandaPct": 0.94
+      "aguaBandaPct": 0.9
     },
     "ancho": 780,
     "alto": 1688,
@@ -215,13 +215,13 @@
       "calls": 41,
       "triangles": 57582
     },
-    "msPorFotogramaSoftware": 123.9
+    "msPorFotogramaSoftware": 123.7
   },
   "e2-frontal-derrape": {
     "c2_moradoPct": 86.52,
     "c2_casiNegroPct": 4.45,
-    "c3_lagunaPct": 1.26,
-    "c3_lagunaTercioMedioSuperiorPct": 1.24,
+    "c3_lagunaPct": 1.25,
+    "c3_lagunaTercioMedioSuperiorPct": 1.23,
     "c7_bloquesPlanosPctDelTerrenoVisible": 18.23,
     "c7_regionPlanaMayorPctPantalla": 4.67,
     "c7_bloquesPlanosRelativoPct": 5.73,
@@ -230,14 +230,14 @@
       "planosPct": 3.13,
       "bloquesBanda": 10,
       "planosBandaPct": 10,
-      "aguaBandaPct": 18.44
+      "aguaBandaPct": 18.4
     },
     "c7_lateralDer": {
       "bloques": 32,
       "planosPct": 12.5,
       "bloquesBanda": 10,
       "planosBandaPct": 0,
-      "aguaBandaPct": 0.94
+      "aguaBandaPct": 0.9
     },
     "ancho": 780,
     "alto": 1688,
@@ -258,13 +258,13 @@
       "calls": 41,
       "triangles": 57678
     },
-    "msPorFotogramaSoftware": 138.7
+    "msPorFotogramaSoftware": 126.3
   },
   "e2-frontal-derrape-entre-gestos": {
     "c2_moradoPct": 86.76,
     "c2_casiNegroPct": 4.58,
-    "c3_lagunaPct": 1.26,
-    "c3_lagunaTercioMedioSuperiorPct": 1.24,
+    "c3_lagunaPct": 1.25,
+    "c3_lagunaTercioMedioSuperiorPct": 1.23,
     "c7_bloquesPlanosPctDelTerrenoVisible": 17.71,
     "c7_regionPlanaMayorPctPantalla": 4.67,
     "c7_bloquesPlanosRelativoPct": 5.73,
@@ -273,14 +273,14 @@
       "planosPct": 3.13,
       "bloquesBanda": 10,
       "planosBandaPct": 10,
-      "aguaBandaPct": 18.44
+      "aguaBandaPct": 18.4
     },
     "c7_lateralDer": {
       "bloques": 32,
       "planosPct": 12.5,
       "bloquesBanda": 10,
       "planosBandaPct": 0,
-      "aguaBandaPct": 0.94
+      "aguaBandaPct": 0.9
     },
     "ancho": 780,
     "alto": 1688,
@@ -301,13 +301,13 @@
       "calls": 41,
       "triangles": 57678
     },
-    "msPorFotogramaSoftware": 131.9
+    "msPorFotogramaSoftware": 135.9
   },
   "f-derrape": {
     "c2_moradoPct": 91.77,
     "c2_casiNegroPct": 1.22,
-    "c3_lagunaPct": 0.38,
-    "c3_lagunaTercioMedioSuperiorPct": 0.33,
+    "c3_lagunaPct": 0.37,
+    "c3_lagunaTercioMedioSuperiorPct": 0.32,
     "c7_bloquesPlanosPctDelTerrenoVisible": 13.02,
     "c7_regionPlanaMayorPctPantalla": 4.04,
     "c7_bloquesPlanosRelativoPct": 0.52,
@@ -344,13 +344,13 @@
       "calls": 51,
       "triangles": 88810
     },
-    "msPorFotogramaSoftware": 126
+    "msPorFotogramaSoftware": 129.8
   },
   "f-derrape-entre-gestos": {
-    "c2_moradoPct": 91.69,
+    "c2_moradoPct": 91.7,
     "c2_casiNegroPct": 1.18,
-    "c3_lagunaPct": 0.39,
-    "c3_lagunaTercioMedioSuperiorPct": 0.34,
+    "c3_lagunaPct": 0.38,
+    "c3_lagunaTercioMedioSuperiorPct": 0.33,
     "c7_bloquesPlanosPctDelTerrenoVisible": 11.46,
     "c7_regionPlanaMayorPctPantalla": 4.04,
     "c7_bloquesPlanosRelativoPct": 0.52,
@@ -366,7 +366,7 @@
       "planosPct": 21.88,
       "bloquesBanda": 10,
       "planosBandaPct": 0,
-      "aguaBandaPct": 1.21
+      "aguaBandaPct": 1.2
     },
     "ancho": 780,
     "alto": 1688,
@@ -387,13 +387,13 @@
       "calls": 51,
       "triangles": 88810
     },
-    "msPorFotogramaSoftware": 130.4
+    "msPorFotogramaSoftware": 131.6
   },
   "g-derrape-cerca": {
     "c2_moradoPct": 87.35,
     "c2_casiNegroPct": 2.77,
-    "c3_lagunaPct": 0.48,
-    "c3_lagunaTercioMedioSuperiorPct": 0.45,
+    "c3_lagunaPct": 0.47,
+    "c3_lagunaTercioMedioSuperiorPct": 0.44,
     "c7_bloquesPlanosPctDelTerrenoVisible": 25.52,
     "c7_regionPlanaMayorPctPantalla": 5.6,
     "c7_bloquesPlanosRelativoPct": 6.77,
@@ -409,7 +409,7 @@
       "planosPct": 28.13,
       "bloquesBanda": 10,
       "planosBandaPct": 10,
-      "aguaBandaPct": 6.24
+      "aguaBandaPct": 6.15
     },
     "ancho": 780,
     "alto": 1688,
@@ -430,13 +430,13 @@
       "calls": 49,
       "triangles": 89948
     },
-    "msPorFotogramaSoftware": 156.1
+    "msPorFotogramaSoftware": 136.9
   },
   "g-derrape-cerca-entre-gestos": {
-    "c2_moradoPct": 87.36,
+    "c2_moradoPct": 87.37,
     "c2_casiNegroPct": 2.73,
-    "c3_lagunaPct": 0.49,
-    "c3_lagunaTercioMedioSuperiorPct": 0.46,
+    "c3_lagunaPct": 0.48,
+    "c3_lagunaTercioMedioSuperiorPct": 0.45,
     "c7_bloquesPlanosPctDelTerrenoVisible": 25,
     "c7_regionPlanaMayorPctPantalla": 5.6,
     "c7_bloquesPlanosRelativoPct": 6.77,
@@ -452,7 +452,7 @@
       "planosPct": 28.13,
       "bloquesBanda": 10,
       "planosBandaPct": 10,
-      "aguaBandaPct": 6.24
+      "aguaBandaPct": 6.15
     },
     "ancho": 780,
     "alto": 1688,
@@ -473,13 +473,13 @@
       "calls": 49,
       "triangles": 89948
     },
-    "msPorFotogramaSoftware": 154.8
+    "msPorFotogramaSoftware": 142.7
   },
   "b-eje": {
     "c2_moradoPct": 90.91,
     "c2_casiNegroPct": 0.9,
-    "c3_lagunaPct": 2.19,
-    "c3_lagunaTercioMedioSuperiorPct": 2.16,
+    "c3_lagunaPct": 2.08,
+    "c3_lagunaTercioMedioSuperiorPct": 2.06,
     "c7_bloquesPlanosPctDelTerrenoVisible": 10.42,
     "c7_regionPlanaMayorPctPantalla": 3.42,
     "c7_bloquesPlanosRelativoPct": 1.04,
@@ -488,14 +488,14 @@
       "planosPct": 12.5,
       "bloquesBanda": 10,
       "planosBandaPct": 0,
-      "aguaBandaPct": 23.76
+      "aguaBandaPct": 22.81
     },
     "c7_lateralDer": {
       "bloques": 32,
       "planosPct": 18.75,
       "bloquesBanda": 10,
       "planosBandaPct": 0,
-      "aguaBandaPct": 28.5
+      "aguaBandaPct": 27.24
     },
     "ancho": 780,
     "alto": 1688,
@@ -516,13 +516,13 @@
       "calls": 49,
       "triangles": 90220
     },
-    "msPorFotogramaSoftware": 126.3
+    "msPorFotogramaSoftware": 131.1
   },
   "d-eje": {
-    "c2_moradoPct": 89.96,
+    "c2_moradoPct": 89.9,
     "c2_casiNegroPct": 0.9,
-    "c3_lagunaPct": 3.29,
-    "c3_lagunaTercioMedioSuperiorPct": 3.27,
+    "c3_lagunaPct": 3.24,
+    "c3_lagunaTercioMedioSuperiorPct": 3.21,
     "c7_bloquesPlanosPctDelTerrenoVisible": 16.67,
     "c7_regionPlanaMayorPctPantalla": 3.42,
     "c7_bloquesPlanosRelativoPct": 0.52,
@@ -531,14 +531,14 @@
       "planosPct": 15.63,
       "bloquesBanda": 10,
       "planosBandaPct": 0,
-      "aguaBandaPct": 21.83
+      "aguaBandaPct": 21.45
     },
     "c7_lateralDer": {
       "bloques": 32,
       "planosPct": 9.38,
       "bloquesBanda": 10,
       "planosBandaPct": 0,
-      "aguaBandaPct": 13.52
+      "aguaBandaPct": 13.5
     },
     "ancho": 780,
     "alto": 1688,
@@ -559,12 +559,9 @@
       "calls": 45,
       "triangles": 69742
     },
-    "msPorFotogramaSoftware": 115.2
+    "msPorFotogramaSoftware": 149.4
   },
   "erroresDeConsola": [
-    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
-    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
-    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
     "Failed to load resource: net::ERR_CONNECTION_REFUSED",
     "Failed to load resource: net::ERR_CONNECTION_REFUSED",
     "Failed to load resource: net::ERR_CONNECTION_REFUSED",

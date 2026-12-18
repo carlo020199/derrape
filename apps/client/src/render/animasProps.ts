@@ -503,7 +503,7 @@ export const ORILLA_LAGUNA: readonly OrillaArbol[] = [
   [250, -16, 2, 1.4],
   [259, -23, 2, 1.7],
   // c-curva-valla (330 m): árbol pequeño en el 15 % derecho (antes agua, un poste de valla y la colina).
-  [362, -19, 0, 1.3],
+  [370, -20, 0, 1.2],
 ];
 
 /**

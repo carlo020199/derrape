@@ -823,9 +823,9 @@ void main() {
   // Una sola onda de #3FF2C8 dentro del centro, de borde suave (toon sin escalón de píxel), para que el lago ancho no sea una losa lisa.
   float w = sin((vXZ.x * 0.35 + vXZ.y * 0.28) + n * 6.0 - uTime * 1.3);
   col = mix(col, mid, smoothstep(0.7, 0.78, w * 0.5 + 0.5) * smoothstep(0.2, 0.4, t));
-  // Pulido-09 (C3): el centro del agua baja un 24 % (la media de la imagen baja ~15 %; sale del degradado por profundidad, así que no hay escalones) y bajo las copas
+  // Pulido-09 (C3): el centro del agua baja un 30 % (la media de la imagen baja ~15 %; sale del degradado por profundidad, así que no hay escalones) y bajo las copas
   // baja hasta un 38 % más, con borde suave. El anillo de orilla y la espuma se pintan después y no se tocan.
-  col *= mix(1.0, 0.76, smoothstep(0.3, 0.8, t));
+  col *= mix(1.0, 0.70, smoothstep(0.3, 0.8, t));
   float sombra = 0.0;
   for (int i = 0; i < 24; i++) {
     vec3 c = uCopas[i];
