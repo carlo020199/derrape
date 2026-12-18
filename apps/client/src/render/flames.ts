@@ -117,16 +117,16 @@ export class Fire {
     this.slots.push({ x: at.x, y: at.y, z: at.z, hex, size, life: 0, maxLife: 0, spark: false, vx: 0, vy: 0, vz: 0 });
   }
 
-  spark(at: THREE.Vector3, hex: number, count = 1, speed = 4) {
+  spark(at: THREE.Vector3, hex: number, count = 1, speed = 4, sizeScale = 1, life = 0.22) {
     for (let k = 0; k < count && this.slots.length < MAX; k++) {
       this.slots.push({
         x: at.x,
         y: at.y,
         z: at.z,
         hex,
-        size: 0.08 + azarEscena() * 0.05,
-        life: 0.22,
-        maxLife: 0.22,
+        size: (0.08 + azarEscena() * 0.05) * sizeScale,
+        life,
+        maxLife: life,
         spark: true,
         vx: (azarEscena() - 0.5) * speed,
         vy: speed * 0.35 + azarEscena() * speed * 0.4,

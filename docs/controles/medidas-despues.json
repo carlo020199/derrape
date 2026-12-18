@@ -10,27 +10,27 @@
     "cierra": 2.8,
     "neutro": 1.6,
     "contra_0_5": 0.007,
-    "contra_0_7": -0.017,
-    "contra_1": -0.112
+    "contra_0_7": -0.01,
+    "contra_1": -0.064
   },
   "rectoCruzado": {
     "contra_1": {
-      "giroGrados3s": -19.3,
-      "lateralM": -12.8,
-      "adelanteM": 75,
+      "giroGrados3s": -11,
+      "lateralM": -7.4,
+      "adelanteM": 76,
       "sigueDerrapando": true,
       "anguloCarroceriaGrados": 25.8
     },
     "contra_0_77": {
-      "giroGrados3s": -7.5,
-      "lateralM": -5,
-      "adelanteM": 76.2,
+      "giroGrados3s": -4.3,
+      "lateralM": -2.9,
+      "adelanteM": 76.4,
       "sigueDerrapando": true,
       "anguloCarroceriaGrados": 26.7
     },
     "contra_0_7": {
-      "giroGrados3s": -3,
-      "lateralM": -2,
+      "giroGrados3s": -1.7,
+      "lateralM": -1.2,
       "adelanteM": 76.4,
       "sigueDerrapando": true,
       "anguloCarroceriaGrados": 27
@@ -91,13 +91,13 @@
     "latenciaFlick90pcMs": 83
   },
   "franjaRectoCruzadoPx": {
-    "minPx": -20,
+    "minPx": -30,
     "maxPx": 11.5,
-    "anchoPx": 31.5
+    "anchoPx": 41.5
   },
   "contravolanteTope": {
     "dedoPx": -36,
-    "giroGrados3s": 19.3
+    "giroGrados3s": 11
   },
   "tuning": {
     "hopTime": 0.3,
@@ -105,7 +105,7 @@
     "driftTurnBase": 1.6,
     "driftTurnClose": 1.2,
     "driftStraightAt": 0.6,
-    "driftOpenMax": 0.07,
+    "driftOpenMax": 0.04,
     "driftSlipBase": 0.52,
     "driftSlipRange": 0.07,
     "driftCounterRange": 0.45

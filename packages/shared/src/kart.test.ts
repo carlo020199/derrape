@@ -363,14 +363,14 @@ describe("contravolante", () => {
     }
   });
 
-  it("contravolante a tope abre poco: < 25° en 3 s (≈ 15°–22°) y el derrape no cambia de lado", () => {
+  it("contravolante a tope abre solo un poco: 6°–15° en 3 s (≈ 11°) y el derrape no cambia de lado", () => {
     const s = drifting();
     run(s, hold(1), 1.5);
     const h = s.heading;
     run(s, hold(1), 3);
     const grados = ((h - s.heading) * 180) / Math.PI;
-    expect(grados).toBeGreaterThan(15);
-    expect(grados).toBeLessThan(25);
+    expect(grados).toBeGreaterThan(6);
+    expect(grados).toBeLessThan(15);
     expect(s.driftDir).toBe(1);
   });
 

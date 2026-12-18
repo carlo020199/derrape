@@ -61,7 +61,7 @@ export const KART = {
    */
   driftTurnClose: 1.2,
   driftStraightAt: 0.6,
-  driftOpenMax: 0.07,
+  driftOpenMax: 0.04,
   /** Entrada: durante el saltito el giro sube de `driftEntryMin` (fracción) a 1 en `driftEntryTime` s (smoothstep). */
   driftEntryMin: 0.3,
   driftEntryTime: 0.3,

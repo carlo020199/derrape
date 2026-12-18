@@ -1,17 +1,17 @@
-// Graba una partida real con entrada táctil simulada (CDP) mostrando las 5 fases del contravolante
-// en la recta principal de Laguna de las Ánimas:
-// 1) Acelerar y abrirse suavemente a la izquierda (sin derrapar)
-// 2) Iniciar derrape a la derecha y cerrar curva (+62 px) hasta quedar alineado con la recta
-// 3) Contravolante: recto cruzado (dedo en el origen, 0 px) durante ~3 s (chispas azul -> naranja -> morado)
-// 4) Contravolante a tope (dedo a -36 px, lado contrario) durante ~1.8 s (abre solo un poco sin cambiar de lado)
-// 5) Soltar el dedo -> mini-turbo
+// Graba una partida real con entrada táctil simulada (CDP) en Laguna de las Ánimas (d = 0..200 m),
+// 100 % sobre asfalto (sin salir a hierba, sin choques ni caídas):
+// 1) Acelerar y prepararse en la recta
+// 2) Iniciar derrape a la izquierda (saltito) y cerrar curva (-58 px) hasta alinearse con la recta
+// 3) Contravolante: recto cruzado (dedo en el origen, 0 px) durante ~2,8 s (chispas azul -> naranja -> morado)
+// 4) Contravolante a tope (+36 px, lado contrario) durante ~1,5 s (abre solo un poco sin salirse del asfalto)
+// 5) Soltar el dedo -> mini-turbo morado y seguir la curva a izquierdas dentro de la pista
 import { chromium } from "playwright-core";
 import { mkdirSync } from "node:fs";
 
 const base = process.argv[2] ?? "http://localhost:5199";
 const track = process.argv[3] ?? "laguna-de-las-animas";
-const outDir = process.argv[4] ?? "/tmp/video-contravolante";
-const foto = process.argv[5] ?? "10,-5,0";
+const outDir = process.argv[4] ?? "/tmp/video-contravolante-v2";
+const foto = process.argv[5] ?? "0,2,0";
 mkdirSync(outDir, { recursive: true });
 
 const browser = await chromium.launch({
@@ -72,18 +72,20 @@ const touch = async (type: "touchStart" | "touchMove" | "touchEnd", x: number, y
   await cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y, id: 1 }] });
 };
 
-type Sample = { t: number; phase: string; dx: number; speed: number; heading: number; driftDir: number; slipDeg: number; charge: number; boostTime: number };
+type Sample = { t: number; phase: string; dx: number; speed: number; heading: number; driftDir: number; slipDeg: number; charge: number; boostTime: number; surface: string; along: number };
 const kart = () =>
   page.evaluate(() => {
-    const k = (window as unknown as { __escena: { kart: Record<string, number> } }).__escena.kart;
+    const k = (window as unknown as { __escena: { kart: Record<string, unknown> } }).__escena.kart;
     return {
-      speed: k.speed,
-      heading: k.heading,
-      driftDir: k.driftDir,
-      driftSlip: k.driftSlip,
-      driftSteer: k.driftSteer,
-      charge: k.driftCharge,
-      boostTime: k.boostTime,
+      speed: Number(k.speed),
+      heading: Number(k.heading),
+      driftDir: Number(k.driftDir),
+      driftSlip: Number(k.driftSlip),
+      driftSteer: Number(k.driftSteer),
+      charge: Number(k.driftCharge),
+      boostTime: Number(k.boostTime),
+      surface: String(k.surface ?? "road"),
+      along: Number(k.along ?? -1),
     };
   });
 
@@ -102,7 +104,7 @@ const recordOne = async (phase: string, activeTouch = true) => {
   const dx = curX - OX;
   const info = `dedo ${activeTouch ? (dx >= 0 ? "+" : "") + Math.round(dx) + "px" : "suelto"} · cruzado ${slipDeg.toFixed(1)}° · v ${k.speed.toFixed(1)} m/s · carga ${Math.round(k.charge)}`;
   await setOverlay(phase, activeTouch ? curX : null, info);
-  samples.push({ t: (Date.now() - t0) / 1000, phase, dx: activeTouch ? dx : 0, speed: k.speed, heading: k.heading, driftDir: k.driftDir, slipDeg, charge: k.charge, boostTime: k.boostTime });
+  samples.push({ t: (Date.now() - t0) / 1000, phase, dx: activeTouch ? dx : 0, speed: k.speed, heading: k.heading, driftDir: k.driftDir, slipDeg, charge: k.charge, boostTime: k.boostTime, surface: k.surface, along: k.along });
   return k;
 };
 
@@ -117,41 +119,46 @@ const sampleFor = async (phase: string, ms: number, activeTouch = true) => {
 // 1. Acelerar recto hasta ~20 m/s
 const h0 = (await kart()).heading;
 await touch("touchStart", OX);
-for (let i = 0; i < 120; i++) {
+for (let i = 0; i < 100; i++) {
   const k = await kart();
   await setOverlay("1. Acelerar", OX, `v ${k.speed.toFixed(1)} m/s`);
   if (k.speed >= 20) break;
   await page.waitForTimeout(60);
 }
 
-// Giro suave a la izquierda (-36 px, sin derrape porque < 44 px) hasta +26°
-await touch("touchMove", OX - 36);
-for (let i = 0; i < 40; i++) {
+// Apertura suave a la derecha (+32 px, sin derrapar porque < 44 px) hasta -16° para tener margen al cerrar a izquierdas
+await touch("touchMove", OX + 32);
+for (let i = 0; i < 35; i++) {
   const k = await kart();
-  await setOverlay("1. Preparar entrada", curX, `rumbo +${angleDiffDeg(k.heading, h0).toFixed(1)}°`);
-  if (angleDiffDeg(k.heading, h0) >= 26) break;
+  await setOverlay("1. Preparar curva", curX, `rumbo ${angleDiffDeg(k.heading, h0).toFixed(1)}°`);
+  if (angleDiffDeg(k.heading, h0) <= -14) break;
   await page.waitForTimeout(25);
 }
 
-// 2. Iniciar derrape a la derecha y cerrar curva (+62 px) hasta quedar alineado (~+4° respecto a la recta)
-await touch("touchMove", OX + 62);
+// 2. Iniciar derrape a la izquierda (saltito) y cerrar curva (-58 px) hasta volver a rumbo ~-1° respecto a la recta
+await touch("touchMove", OX - 58);
 for (let i = 0; i < 50; i++) {
-  const k = await recordOne("2. Derrape cerrando (+62 px)");
-  if (k.driftDir !== 0 && angleDiffDeg(k.heading, h0) <= 0) break;
+  const k = await recordOne("2. Derrape izq cerrando (-58 px)");
+  if (k.driftDir !== 0 && angleDiffDeg(k.heading, h0) >= -9) break;
   await page.waitForTimeout(25);
 }
 
-// 3. Contravolante: recto cruzado (volver de golpe al origen 0 px) durante ~3.2 s
+// 3. Contravolante: recto cruzado (dedo al origen 0 px) durante ~2,6 s por la recta
 await touch("touchMove", OX);
-await sampleFor("3. Contravolante recto cruzado (0 px)", 3200);
+await sampleFor("3. Contravolante recto cruzado (0 px)", 2900);
 
-// 4. Contravolante a tope (-36 px, lado contrario) durante ~1.8 s
-await touch("touchMove", OX - 36);
-await sampleFor("4. Contravolante a tope (-36 px)", 1800);
+// 4. Contravolante a tope (+36 px, lado contrario) durante ~1,5 s: abre solo un poco sin salirse del asfalto
+await touch("touchMove", OX + 36);
+await sampleFor("4. Contravolante a tope (+36 px)", 1850);
 
-// 5. Soltar dedo para recibir el mini-turbo
+// 5. Soltar dedo para recibir el mini-turbo morado y tomar suavemente la curva a izquierdas dentro de la pista
 await touch("touchEnd", curX);
-await sampleFor("5. Soltar -> Mini-turbo", 2200, false);
+await sampleFor("5. Soltar -> Mini-turbo", 350, false);
+// Giro suave a la izquierda sin derrape (-30 px) para acompañar la curva d=125..175m dentro del asfalto
+await touch("touchStart", OX);
+await touch("touchMove", OX - 34);
+await sampleFor("5. Soltar -> Mini-turbo", 1000, true);
+await touch("touchEnd", curX);
 
 const videoPath = await page.video()?.path();
 await ctx.close();
@@ -167,13 +174,16 @@ for (const p of phases) {
   const dhDeg = angleDiffDeg(last.heading, first.heading);
   const slips = arr.map((a) => Math.abs(a.slipDeg));
   const dirs = [...new Set(arr.map((a) => a.driftDir))];
+  const surfaces = [...new Set(arr.map((a) => a.surface))];
   summary[p] = {
     muestras: arr.length,
     duracionS: Number((last.t - first.t).toFixed(2)),
+    dInicioFin: [Math.round(first.along), Math.round(last.along)],
     deltaRumboGrados: Number(dhDeg.toFixed(1)),
     slipMedioGrados: Number((slips.reduce((a, b) => a + b, 0) / slips.length).toFixed(1)),
     slipMaxGrados: Number(Math.max(...slips).toFixed(1)),
     driftDirs: dirs,
+    surfaces,
     velMin: Number(Math.min(...arr.map((a) => a.speed)).toFixed(1)),
     velMax: Number(Math.max(...arr.map((a) => a.speed)).toFixed(1)),
     cargaMax: Math.round(Math.max(...arr.map((a) => a.charge))),

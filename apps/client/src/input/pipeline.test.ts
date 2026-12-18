@@ -70,15 +70,15 @@ describe("del dedo al kart", () => {
     }
   });
 
-  it("contravolante a tope (dedo 36 px al lado contrario del origen) abre solo un poco: < 25° en 3 s", () => {
+  it("contravolante a tope (dedo 36 px al lado contrario del origen) abre solo un poco: 6°–15° en 3 s", () => {
     const px = -TOUCH.driftCounterRange * TOUCH.steerRange;
     const { s, trace } = jugar((t) => (t < 1 ? aDisparo(t, 1) : t < 1.4 ? trig + 8 + ((t - 1) / 0.4) * (px - trig - 8) : px), 6);
     const a = trace.find((p) => p.t >= 3)!;
     const b = trace[trace.length - 1]!;
     const grados = (Math.abs(b.heading - a.heading) * (180 / Math.PI) * 3) / (b.t - a.t);
     expect(s.driftDir).toBe(-1);
-    expect(grados).toBeGreaterThan(8);
-    expect(grados).toBeLessThan(25);
+    expect(grados).toBeGreaterThan(6);
+    expect(grados).toBeLessThan(15);
   });
 
   it("soltar el dedo acaba el derrape y el ángulo vuelve a 0", () => {

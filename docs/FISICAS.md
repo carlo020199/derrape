@@ -39,7 +39,7 @@ Efecto: arranque muy fuerte y llegada suave a la punta.
   - cerrando a tope: base + `driftTurnClose` 1,2 = 2,8 rad/s (radio 9,3 m a 26 m/s);
   - con `driftStraightAt` 0,6 de contravolante el giro es **0** (`base·(1−a/S)³` antes, smoothstep después): |giro| ≤ 0,05 rad/s
     (< 9° en 3 s) en un tramo de ≈ 0,36 de `inside`;
-  - a tope abre un poco al otro lado: −`driftOpenMax` 0,07·base = −0,112 rad/s (≈ 19° en 3 s). **`driftDir` no cambia** (el derrape,
+  - a tope abre un poco al otro lado: −`driftOpenMax` 0,04·base = −0,064 rad/s (≈ 11° en 3 s). **`driftDir` no cambia** (el derrape,
     el mini-turbo y el lado del coche siguen siendo los mismos).
   - Entrada suave: el giro sube de `driftEntryMin` 0,3 a 1 en `driftEntryTime` 0,3 s (smoothstep): ya no «se tira»
     a la curva (salto de velocidad angular por paso 0,86 rad/s frente a 3,1; 90 % del giro en 0,23 s frente a 0,02 s).

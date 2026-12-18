@@ -768,11 +768,14 @@ export function createRaceSession(view: GameView, opts: SessionOptions): RaceSes
     }
     if (view.driftDir !== 0 && view.level > 0) {
       const col = TURBO_COLORS[Math.min(2, view.level - 1)] ?? PALETTE.llama;
-      const n = quality.pixelRatio >= 1.5 ? 2 : 1;
+      const n = (quality.pixelRatio >= 1.5 ? 3 : 2) + view.level;
       for (const w of m.rearWheels) {
         wheelWorld.copy(w);
         m.body.localToWorld(wheelWorld);
-        fire.spark(wheelWorld, col, n, 4);
+        // Destello en el contacto de la rueda y ráfaga de chispas grandes (misma instancia, sin llamadas nuevas).
+        fire.flame(wheelWorld, col, 0.42 + view.level * 0.14);
+        fire.flame(wheelWorld, 0xffffff, 0.18 + view.level * 0.06);
+        fire.spark(wheelWorld, col, n, 5.5, 2.6, 0.3);
       }
     }
     if (view.spinning && Math.floor(time * 2) !== Math.floor((time - dt) * 2)) {
