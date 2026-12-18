@@ -9,7 +9,7 @@ Resultado según la regla del encargo: **HECHO con nota** (faltan Hydrogen —42
 - `NOCHE_T4_HECHO_pulido08_previo.md` y `antes-09b-T4/` ya existían; no los toqué.
 
 ## Antes → después (metricas.json final; antes = antes-09b-T4)
-- Brillo medio de los píxeles de agua (factor final 0,70): d-laguna −17,5 %, d-eje −15,9 %, b-eje −22,9 % (objetivo −15 %: cumplido).
+- Brillo medio de los píxeles de agua (factor final 0,67): d-laguna −17,5 %, d-eje −15,9 %, b-eje −22,9 % (objetivo −15 %: cumplido).
 - C3 (umbral 6 % en a, b o d): b 6,72 %, d 8,39 % → pasa. Antes: b 8,12 %, d 8,52 %.
 - C10: máx. 51 llamadas / 90 220 triángulos en las tomas medidas (límite 60 / 95 000); sin llamadas nuevas.
 - C7: región plana mayor máx. 5,91 % (tope 10 %); igual que el `metricas.json` de pulido-08 (4,36 en a, 4,98 en c). La discrepancia con `antes-09b-T4/metricas.json` se explica por las fechas de los ficheros (comprobadas, la causa exacta no se ha re-ejecutado): ese fichero es de una pasada anterior (fecha 2026-12-17T00:50, no la de 23:54 que quedó commiteada en pulido-08), no de un cambio de esta tanda.
