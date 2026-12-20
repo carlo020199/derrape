@@ -29,8 +29,8 @@ Efecto: arranque muy fuerte y llegada suave a la punta.
   puede empezar se guarda 120 ms y luego se descarta hasta soltar el dedo.
 - **Trayectoria y ángulo de carrocería separados (V2):** el rumbo (`heading`) sigue siendo la dirección de movimiento;
   el ángulo con el que se ve cruzado el coche es `driftSlip` (estado propio, solo dibujo y red). Objetivo
-  `driftDir·(driftSlipBase 0,52 + driftSlipRange 0,07·inside)` rad: **30°** neutro, 34° cerrando, 27,5° recto
-  cruzado y 26° con contravolante a tope (siempre claramente cruzado), con constante de tiempo 0,10 s al derrapar y 0,12 s al soltar (90 % en 0,23 s; < 2° a los
+  `driftDir·(driftSlipBase 0,70 + (cerrando driftSlipRange 0,30 | abriendo driftSlipRangeOpen 0,32)·inside)` rad: **40°** neutro, 57° cerrando, ~29° recto
+  cruzado y 22° con contravolante a tope (rango cerrar↔abrir ≈ 35°, como la referencia de Mario Kart 8), con constante de tiempo 0,10 s al derrapar y 0,12 s al soltar (90 % en 0,23 s; < 2° a los
   0,6 s; sin sobreoscilación). Referencia: en MK Wii la carrocería llega a 45° del vector de movimiento.
 - **Giro derrapando.** `inside` ∈ [−1, 1] = −`driftSteer`·`driftDir` (1 = cerrando, −1 = contravolante a tope).
   El giro de trayectoria `driftTurnRate(inside)` es continuo y monótono decreciente al abrir, con dos cúbicas de pendiente
@@ -39,7 +39,7 @@ Efecto: arranque muy fuerte y llegada suave a la punta.
   - cerrando a tope: base + `driftTurnClose` 1,2 = 2,8 rad/s (radio 9,3 m a 26 m/s);
   - con `driftStraightAt` 0,6 de contravolante el giro es **0** (`base·(1−a/S)³` antes, smoothstep después): |giro| ≤ 0,05 rad/s
     (< 9° en 3 s) en un tramo de ≈ 0,36 de `inside`;
-  - a tope abre un poco al otro lado: −`driftOpenMax` 0,04·base = −0,064 rad/s (≈ 11° en 3 s). **`driftDir` no cambia** (el derrape,
+  - a tope abre claramente al otro lado: −`driftOpenMax` 0,13·base = −0,208 rad/s (≈ 35° en 3 s). **`driftDir` no cambia** (el derrape,
     el mini-turbo y el lado del coche siguen siendo los mismos).
   - Entrada suave: el giro sube de `driftEntryMin` 0,3 a 1 en `driftEntryTime` 0,3 s (smoothstep): ya no «se tira»
     a la curva (salto de velocidad angular por paso 0,86 rad/s frente a 3,1; 90 % del giro en 0,23 s frente a 0,02 s).

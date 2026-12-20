@@ -352,7 +352,7 @@ export function stepKart(s: KartState, input: KartInput, dt: number, t: KartTuni
     const u = Math.min(1, s.driftTime / t.driftEntryTime);
     turn = s.driftDir * driftTurnRate(inside, t) * (t.driftEntryMin + (1 - t.driftEntryMin) * u * u * (3 - 2 * u));
     // El ángulo de la carrocería va aparte del rumbo.
-    const slipTarget = s.driftDir * (t.driftSlipBase + t.driftSlipRange * inside);
+    const slipTarget = s.driftDir * (t.driftSlipBase + (inside >= 0 ? t.driftSlipRange : t.driftSlipRangeOpen) * inside);
     s.driftSlip += (slipTarget - s.driftSlip) * (1 - Math.exp(-dt / t.driftSlipTau));
     // Cerrar y abrir alternadamente (zigzag) acelera la carga un rato.
     const swing = inside >= t.driftZigzagThreshold ? 1 : inside <= -t.driftZigzagThreshold ? -1 : 0;

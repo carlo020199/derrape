@@ -6,11 +6,11 @@
 // 4) Contravolante a tope (+36 px, lado contrario) durante ~1,5 s (abre solo un poco sin salirse del asfalto)
 // 5) Soltar el dedo -> mini-turbo morado y seguir la curva a izquierdas dentro de la pista
 import { chromium } from "playwright-core";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 
 const base = process.argv[2] ?? "http://localhost:5199";
 const track = process.argv[3] ?? "laguna-de-las-animas";
-const outDir = process.argv[4] ?? "/tmp/video-contravolante-v2";
+const outDir = process.argv[4] ?? "/tmp/video-contravolante-v3";
 const foto = process.argv[5] ?? "0,2,0";
 mkdirSync(outDir, { recursive: true });
 
@@ -126,40 +126,35 @@ for (let i = 0; i < 100; i++) {
   await page.waitForTimeout(60);
 }
 
-// Apertura suave a la derecha (+32 px, sin derrapar porque < 44 px) hasta -16° para tener margen al cerrar a izquierdas
-await touch("touchMove", OX + 32);
-for (let i = 0; i < 35; i++) {
-  const k = await kart();
-  await setOverlay("1. Preparar curva", curX, `rumbo ${angleDiffDeg(k.heading, h0).toFixed(1)}°`);
-  if (angleDiffDeg(k.heading, h0) <= -14) break;
-  await page.waitForTimeout(25);
-}
-
-// 2. Iniciar derrape a la izquierda (saltito) y cerrar curva (-58 px) hasta volver a rumbo ~-1° respecto a la recta
-await touch("touchMove", OX - 58);
-for (let i = 0; i < 50; i++) {
-  const k = await recordOne("2. Derrape izq cerrando (-58 px)");
-  if (k.driftDir !== 0 && angleDiffDeg(k.heading, h0) >= -9) break;
-  await page.waitForTimeout(25);
-}
-
-// 3. Contravolante: recto cruzado (dedo al origen 0 px) durante ~2,6 s por la recta
+// 2. Esperar a d ~ 136 m (justo antes de la curva a izquierdas) y entrar en derrape a la izquierda: dedo a 44 px (neutro)
 await touch("touchMove", OX);
-await sampleFor("3. Contravolante recto cruzado (0 px)", 2900);
+for (let i = 0; i < 400; i++) {
+  const k = await kart();
+  await setOverlay("1. Acelerar recto", OX, "d " + k.along.toFixed(0) + " m · v " + k.speed.toFixed(1) + " m/s");
+  if (k.along >= 132) break;
+  await page.waitForTimeout(20);
+}
+await touch("touchMove", OX - 44);
+await sampleFor("2. Derrape izq (saltito + neutro, -44 px)", 250);
 
-// 4. Contravolante a tope (+36 px, lado contrario) durante ~1,5 s: abre solo un poco sin salirse del asfalto
+// 3. Recto cruzado un instante (dedo al origen, 0 px)
+await touch("touchMove", OX);
+await sampleFor("3. Contravolante recto cruzado (0 px)", 250);
+
+// 4. Contravolante a tope (+36 px, lado contrario) durante ~3 s: abre ~35° hacia el lado contrario sin salirse del asfalto
 await touch("touchMove", OX + 36);
-await sampleFor("4. Contravolante a tope (+36 px)", 1850);
+await sampleFor("4. Contravolante a tope (+36 px)", 3000);
 
 // 5. Soltar dedo para recibir el mini-turbo morado y tomar suavemente la curva a izquierdas dentro de la pista
 await touch("touchEnd", curX);
-await sampleFor("5. Soltar -> Mini-turbo", 350, false);
+await sampleFor("5. Soltar -> Mini-turbo", 150, false);
 // Giro suave a la izquierda sin derrape (-30 px) para acompañar la curva d=125..175m dentro del asfalto
 await touch("touchStart", OX);
-await touch("touchMove", OX - 34);
-await sampleFor("5. Soltar -> Mini-turbo", 1000, true);
+await touch("touchMove", OX - 43);
+await sampleFor("5. Soltar -> Mini-turbo", 1300, true);
 await touch("touchEnd", curX);
 
+writeFileSync("/tmp/video-contravolante-v3/samples.json", JSON.stringify(samples));
 const videoPath = await page.video()?.path();
 await ctx.close();
 await browser.close();

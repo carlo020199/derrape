@@ -61,13 +61,16 @@ export const KART = {
    */
   driftTurnClose: 1.2,
   driftStraightAt: 0.6,
-  driftOpenMax: 0.04,
+  driftOpenMax: 0.13,
   /** Entrada: durante el saltito el giro sube de `driftEntryMin` (fracción) a 1 en `driftEntryTime` s (smoothstep). */
   driftEntryMin: 0.3,
   driftEntryTime: 0.3,
   /** Ángulo de la carrocería respecto al rumbo (rad): neutro y variación con el control. Va aparte del rumbo. */
-  driftSlipBase: 0.52,
-  driftSlipRange: 0.07,
+  driftSlipBase: 0.7,
+  /** Cerrando a tope la carrocería sube a base + driftSlipRange (≈57°). */
+  driftSlipRange: 0.3,
+  /** Con contravolante a tope baja a base - driftSlipRangeOpen (≈22°): rango total cerrar↔abrir ≈35° (referencia Mario Kart). */
+  driftSlipRangeOpen: 0.32,
   /** Constante de tiempo (s) con la que el ángulo llega al objetivo al derrapar y vuelve a 0 al soltar. */
   driftSlipTau: 0.1,
   driftSlipTauOut: 0.12,

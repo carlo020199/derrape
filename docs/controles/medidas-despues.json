@@ -10,30 +10,30 @@
     "cierra": 2.8,
     "neutro": 1.6,
     "contra_0_5": 0.007,
-    "contra_0_7": -0.01,
-    "contra_1": -0.064
+    "contra_0_7": -0.032,
+    "contra_1": -0.208
   },
   "rectoCruzado": {
     "contra_1": {
-      "giroGrados3s": -11,
-      "lateralM": -7.4,
-      "adelanteM": 76,
+      "giroGrados3s": -35.8,
+      "lateralM": -23.2,
+      "adelanteM": 71.5,
       "sigueDerrapando": true,
-      "anguloCarroceriaGrados": 25.8
+      "anguloCarroceriaGrados": 21.8
     },
     "contra_0_77": {
-      "giroGrados3s": -4.3,
-      "lateralM": -2.9,
-      "adelanteM": 76.4,
+      "giroGrados3s": -13.9,
+      "lateralM": -9.3,
+      "adelanteM": 75.7,
       "sigueDerrapando": true,
-      "anguloCarroceriaGrados": 26.7
+      "anguloCarroceriaGrados": 26
     },
     "contra_0_7": {
-      "giroGrados3s": -1.7,
-      "lateralM": -1.2,
-      "adelanteM": 76.4,
+      "giroGrados3s": -5.6,
+      "lateralM": -3.7,
+      "adelanteM": 76.3,
       "sigueDerrapando": true,
-      "anguloCarroceriaGrados": 27
+      "anguloCarroceriaGrados": 27.3
     }
   },
   "entrada": {
@@ -43,24 +43,24 @@
   },
   "anguloCarroceria_grados_cada100ms": {
     "alDerrapar": [
-      21.4,
-      29.2,
-      32.1,
-      33.2,
-      33.6,
-      33.7,
-      33.8,
-      33.8,
-      33.8,
-      33.8
+      36.2,
+      49.5,
+      54.4,
+      56.2,
+      56.9,
+      57.2,
+      57.2,
+      57.3,
+      57.3,
+      57.3
     ],
     "trasSoltar": [
-      14.7,
-      6.4,
-      2.8,
-      1.2,
-      0.5,
-      0.2
+      24.9,
+      10.8,
+      4.7,
+      2,
+      0.9,
+      0.4
     ]
   },
   "cargaNivelesS": {
@@ -91,13 +91,13 @@
     "latenciaFlick90pcMs": 83
   },
   "franjaRectoCruzadoPx": {
-    "minPx": -30,
+    "minPx": -15,
     "maxPx": 11.5,
-    "anchoPx": 41.5
+    "anchoPx": 26.5
   },
   "contravolanteTope": {
     "dedoPx": -36,
-    "giroGrados3s": 11
+    "giroGrados3s": 35.8
   },
   "tuning": {
     "hopTime": 0.3,
@@ -105,9 +105,9 @@
     "driftTurnBase": 1.6,
     "driftTurnClose": 1.2,
     "driftStraightAt": 0.6,
-    "driftOpenMax": 0.04,
-    "driftSlipBase": 0.52,
-    "driftSlipRange": 0.07,
+    "driftOpenMax": 0.13,
+    "driftSlipBase": 0.7,
+    "driftSlipRange": 0.3,
     "driftCounterRange": 0.45
   }
 }

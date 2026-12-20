@@ -363,14 +363,14 @@ describe("contravolante", () => {
     }
   });
 
-  it("contravolante a tope abre solo un poco: 6°–15° en 3 s (≈ 11°) y el derrape no cambia de lado", () => {
+  it("contravolante a tope abre claramente: 28°–45° en 3 s (≈ 35°) y el derrape no cambia de lado", () => {
     const s = drifting();
     run(s, hold(1), 1.5);
     const h = s.heading;
     run(s, hold(1), 3);
     const grados = ((h - s.heading) * 180) / Math.PI;
-    expect(grados).toBeGreaterThan(6);
-    expect(grados).toBeLessThan(15);
+    expect(grados).toBeGreaterThan(28);
+    expect(grados).toBeLessThan(45);
     expect(s.driftDir).toBe(1);
   });
 
@@ -381,8 +381,8 @@ describe("contravolante", () => {
     expect(Math.abs(driftTurnRate(-KART.driftStraightAt))).toBeLessThan(1e-9);
   });
 
-  it("el ángulo de carrocería sigue cruzado (26°–30°) yendo recto cruzado y con contravolante a tope", () => {
-    for (const [c, min, max] of [[KART.driftStraightAt, 26.5, 30], [1, 25, 30]] as const) {
+  it("ángulo de carrocería: ~29° yendo recto cruzado, ~22° con contravolante a tope, ~40° neutro y ~57° cerrando (rango ≈ 35°)", () => {
+    for (const [c, min, max] of [[KART.driftStraightAt, 27, 31], [1, 20, 24], [0, 38, 42], [-1, 54, 60]] as const) {
       const s = drifting();
       run(s, hold(c), 2);
       const g = Math.abs(s.driftSlip) * (180 / Math.PI);
