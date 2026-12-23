@@ -1,4 +1,4 @@
-ESTADO: COMPLETO
+ESTADO: PARCIAL
 
 ## Qué se ha hecho
 - Rama `release1/pulido-10` creada desde `release1/pulido-09` (fa898a3). Antes de tocar código, copia de capturas y `metricas.json` previos en `docs/screenshots/release1/antes-10-T1/` (eran de Calavera+Medianoche, como avisó Dalí).
@@ -31,6 +31,10 @@ Calavera+Medianoche (nueva tanda): llamadas máx. 51, triángulos máx. 90 220, 
 - /workspace/derrape-release/NOCHE_T1_HECHO.md
 
 ## Qué falta
+- Motivo del PARCIAL: el campanario no queda «claramente legible» (Hydrogen 5,5/10, mejora medida modesta) y los 60 fps no se pueden verificar en el box. Lo demás del criterio (TOWER_FOG 0,45, C3 ≥ 6 %, C7 ≤ 10 %, tandas separadas, tests/build/lint/bot) está cumplido.
+- Hydrogen se lanzó una vez con los tres `@` (b-recta-campanario, b-campanario-recorte, ejemplo1); su respuesta cita el recorte (campana gris en el vano) y la referencia, pero no hay forma de comprobar más allá de eso que leyera los tres.
+- Lectura de documentos: CLAUDE.md venía en contexto; GOAL.md, DALI_direccion_arte.md y la revisión C1–C10 del 18/12 los leí/consulté después de empezar, no antes. La revisión ya sugería exactamente TOWER_FOG 0,45 y avisaba de que el campanario quedaba «mejorado, parcial».
+- `antes-10-T1/` es de Calavera+Medianoche porque era lo que había en la carpeta; no existe un «antes» de Lía+Hueso con el mismo estado salvo `antes-09b-T1/` (pulido-08).
 - fps reales en iPhone: pendiente de prueba en dispositivo (solo hay métricas proxy).
 - El campanario mejora poco (Hydrogen 5,5/10); ver decisiones.
 
