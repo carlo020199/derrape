@@ -15,6 +15,10 @@ const out = process.argv[3] ?? "docs/release-v1/capturas";
 const character = process.argv[4] ?? "lia";
 // Cada piloto del release va con su coche (Lía + Hueso, Calavera Chispas + Medianoche).
 const kart = process.argv[5] ?? (character === "calavera-chispas" ? "medianoche" : "hueso");
+// La tanda principal (docs/screenshots/release1) es SIEMPRE Lía+Hueso; otros pilotos van a su subcarpeta.
+if (character !== "lia" && /(^|\/)docs\/screenshots\/release1\/?$/.test(out)) {
+  throw new Error(`La carpeta principal es de Lía+Hueso: usa ${out}/${character} para ${character}`);
+}
 const TRACK = process.env.TRACK ?? "laguna-de-las-animas";
 
 // ?foto=<metros>,<lateral>,<giro°>. Ajustar al trazado si cambia la Laguna.

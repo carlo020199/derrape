@@ -102,7 +102,7 @@ export function campanarioGeometry(): THREE.BufferGeometry {
 }
 
 /** Fracción de niebla que se aplica al campanario de la Laguna (a 227 m la niebla normal es ~93 % y lo funde con el fondo). */
-export const TOWER_FOG = 0.6;
+export const TOWER_FOG = 0.45;
 
 /** Copia del material de hueso con menos niebla (pulido-09, C1–C6: el campanario se separa de la bruma sin cambiar de estilo ni de tono). */
 function towerMaterial(base: THREE.Material): THREE.Material {
